@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ariadne</title>
+<meta name="claude:search" content="Landing page for Ariadne, a set of interactive 3D concept-graph glossaries. Choose an edition: Agent Lexicon, about AI coding agents, or Middle-earth Lexicon, a whimsical Tolkien field guide. Minimal grey and parchment cards on a grainy background.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@700&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ebeae6;--ink:#161616;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#131312;--ink:#e9e8e3}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:clamp(40px,9vw,110px) max(5vw,16px)}
+h1{font:700 clamp(44px,8vw,84px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.045em;margin:0 0 14px}
+p.l{font-size:18px;max-width:46ch;margin:0 0 44px;color:color-mix(in srgb,var(--ink) 75%,var(--bg))}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+a.c{display:block;text-decoration:none;color:inherit;border:1px solid color-mix(in srgb,var(--ink) 14%,var(--bg));border-radius:14px;padding:26px;min-height:220px;position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
+a.c:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--ink) 35%,var(--bg))}
+a.c h2{margin:0 0 8px;font:700 30px/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em}
+a.c p{margin:0;max-width:30ch;color:color-mix(in srgb,var(--ink) 70%,var(--bg))}
+a.me{background:#ece3d0;color:#2a2017;border-color:#d8ccb2}
+a.me h2{font:600 34px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:0}
+a.me p{color:#5c4d3b;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-style:italic}
+svg.d{position:absolute;right:-20px;bottom:-24px;width:190px;height:150px;opacity:.9}
+footer{margin-top:48px;font-size:14px;color:color-mix(in srgb,var(--ink) 55%,var(--bg))}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ariadne</h1>
+  <p class="l">Glossaries you can wander through. Every term is a sphere, every reference a thread. Pick one and follow it.</p>
+  <div class="g">
+    <a class="c" href="editions/agent-lexicon/"><h2>Agent Lexicon</h2><p>63 terms of agentic AI coding, from tokens to handoffs, in plain language.</p>
+      <svg class="d" viewBox="0 0 190 150" aria-hidden="true"><g fill="currentColor"><circle cx="70" cy="70" r="16" opacity=".85"/><circle cx="120" cy="40" r="10" opacity=".45"/><circle cx="140" cy="95" r="20" opacity=".6"/><circle cx="40" cy="120" r="9" opacity=".35"/><circle cx="100" cy="125" r="12" opacity=".5"/></g><g stroke="currentColor" stroke-width=".8" opacity=".35"><path d="M70 70 120 40M70 70l70 25M70 70l-30 50M70 70l30 55"/></g></svg></a>
+    <a class="c me" href="editions/middle-earth/"><h2>Middle-earth Lexicon</h2><p>58 people, places, rings and deeds, with fireflies and a password at the door.</p>
+      <svg class="d" viewBox="0 0 190 150" aria-hidden="true"><circle cx="85" cy="75" r="15" fill="none" stroke="#a8761c" stroke-width="6"/><g fill="#2a2017"><circle cx="140" cy="45" r="11" opacity=".5"/><circle cx="150" cy="105" r="18" opacity=".7"/><circle cx="40" cy="115" r="10" opacity=".4"/></g><g stroke="#2a2017" stroke-width=".8" opacity=".35"><path d="M85 75 140 45M85 75l65 30M85 75l-45 40"/></g><g fill="#b0823a"><circle cx="30" cy="40" r="1.6"/><circle cx="170" cy="20" r="1.4"/><circle cx="110" cy="20" r="1.2"/></g></svg></a>
+  </div>
+  <footer>By Shubham. Inspired by <a href="https://www.aicodingdictionary.com/">The AI Coding Dictionary</a>. Source on <a href="https://github.com/SM-7603/ariadne">GitHub</a>.</footer>
+</main>
+</body>
+</html>

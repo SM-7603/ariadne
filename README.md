@@ -1,7 +1,63 @@
 # Ariadne
 
-**Follow the thread.** A glossary as a living 3D constellation: every term is a sphere, every reference a thread. Pick one to fly there and read it.
+**Follow the thread.** Ariadne turns a glossary into a living 3D constellation: every term is a sphere, every reference is a thread, and picking one flies you to it and opens a quiet reading panel. The graph makes you curious; the writing makes you stay.
 
-First edition: **Agent Lexicon**, 63 terms of agentic AI coding in plain language. Open `editions/agent-lexicon/index.html`.
+Named for Ariadne, whose thread led the way through Daedalus's labyrinth. It is a working sketch of the knowledge explorer imagined for [Circe](docs/circe-vision.md).
 
-Inspired by [The AI Coding Dictionary](https://www.aicodingdictionary.com/) by Matt Pocock. All writing here is original.
+![Middle-earth Lexicon: an entry open beside the graph](docs/journey/09-middle-earth-entry.jpg)
+
+## Editions
+
+Each edition is one self-contained `index.html` with no build step and no dependencies apart from Google Fonts.
+
+| Edition | What it is | Open |
+|---|---|---|
+| **Agent Lexicon** | 63 terms of agentic AI coding (tokens, harnesses, context, handoffs), in plain language. Grey, grainy, minimal. | [`editions/agent-lexicon/`](editions/agent-lexicon/index.html) |
+| **Middle-earth Lexicon** | 58 people, places, rings and deeds of Tolkien's world, with a book-versus-film note on each. Parchment, fireflies, a golden One Ring, and a password at the Doors of Durin. | [`editions/middle-earth/`](editions/middle-earth/index.html) |
+
+<p>
+<img src="docs/journey/04-agent-lexicon-entry.jpg" width="49%" alt="Agent Lexicon entry">
+<img src="docs/journey/10-middle-earth-mordor-ring.jpg" width="49%" alt="Mordor palette with the One Ring">
+</p>
+
+## What you can do
+
+- **Orbit and zoom**: drag to turn, scroll or pinch to zoom. The graph drifts on its own when left alone.
+- **Hover** a sphere to light up its threads and read a one-line definition. **Click** to fly there and open the entry: short definition, full text with links to other entries, an example exchange, a "beware" note, and its connections.
+- **Search** with `/`, then move through results with the arrow keys and open one with Enter. **Filter** by family from the legend.
+- **Step** through entries with ← and →, or press **R** to jump to one you haven't read.
+- **Track progress**: a dot in a sphere marks an entry you've read. Your count shows at the top right, and you can reset it from About. Progress stays in your browser.
+- **Share** an entry with its link (`#environment`, `#the-one-ring`), or copy it as markdown.
+- **Sound** (off by default) and **paper colours**: grey, rose and night for Agent Lexicon; Red Book, Shire, Rivendell and Mordor for Middle-earth.
+- Works on phones: the entry becomes a bottom sheet.
+
+## Run it
+
+Open an edition's `index.html` in a browser. To host it, turn on GitHub Pages (Settings → Pages → deploy from `main`, root); the root `index.html` links both editions.
+
+## Make your own edition
+
+Copy an edition and replace `CATS` (the six families) and `RAW` (one row per entry) in the script. Write links inline as `[[entry-id]]` or `[[entry-id:shown text]]`, plus a space-separated list of related ids at the end of each row. The test suite checks that every link resolves. See [PROJECT-NOTES.md](PROJECT-NOTES.md) for the row format.
+
+## Tests
+
+```sh
+python3 tests/run_tests.py     # ends with ALL GOOD
+```
+
+The suite needs Python with Playwright and Chromium. See [tests/README.md](tests/README.md).
+
+## Docs
+
+| File | What's in it |
+|---|---|
+| [docs/handoff-brief.md](docs/handoff-brief.md) | Where things stand and how to pick up in a new session |
+| [PROJECT-NOTES.md](PROJECT-NOTES.md) | Decisions and why, data format, change log |
+| [HISTORY.md](HISTORY.md) | Milestones by version |
+| [docs/journey/](docs/journey/README.md) | The build in pictures, from first reference to now |
+| [docs/circe-vision.md](docs/circe-vision.md) | What this prototype suggests for Circe |
+| [docs/release-checklist.md](docs/release-checklist.md) | Steps before and after each version |
+
+## Credits
+
+Written and built by Shubham. Inspired by [The AI Coding Dictionary](https://www.aicodingdictionary.com/), written by Matt Pocock with the site designed by Vojta Holík. All definitions here are original writing. The Middle-earth edition is a fan-made companion, not affiliated with the Tolkien Estate or the films, and it quotes neither.

@@ -1,0 +1,69 @@
+# Project notes
+
+Last updated: 2026-12-08 (v0.3)
+
+## Facts
+
+| Fact | Source |
+|---|---|
+| Inspiration is aicodingdictionary.com (Matt Pocock's writing, Vojta Holík's site). Shubham liked its minimalism most, including the About modal. | From Shubham, 2026-12-08 (screen recording + screenshots) |
+| The reference has 71–72 terms in 7 sections, a 3D graph, a side panel (category, n / total, title, short definition, full definition with read more, "heard in the wild" chat, avoid, connects to, actions, prev/next), plus search, sound and theme buttons. | Measured from the recording and the page |
+| Circe's `docs/inspiration.md` already names this site as a design reference for its future explorer. | Read from SM-7603/circe, 2026-12-08 |
+| Both editions also run as private Claude artifacts: Agent Lexicon (`0e772ada-…`) and Middle-earth Lexicon (`78a24c82-…`). | Publish results |
+
+## Decisions and why
+
+- **One self-contained HTML file per edition, no framework or build step.** It opens anywhere, hosts on Pages and publishes as an artifact unchanged. Ruled out: three.js or d3-force-3d. The custom canvas projection is about 150 lines and fast enough for around 60 nodes.
+- **Layout is computed once at load:** a 3D force pass (repulsion, springs on links, a pull toward one anchor per family), then scaled to fit. Nothing moves except camera rotation and a gentle bob, which keeps it calm.
+- **Depth is shown with tone, not just size:** near spheres are dark and far ones fade toward the paper, like the reference, plus a small random tone per node for texture.
+- **Original writing only.** The reference's definitions are not copied; Middle-earth quotes neither the books nor the films. "Beware" notes point out where the films differ from the books.
+- **Repo name "Ariadne"** (proposed by Claude, 2026-12-08): the thread through Daedalus's labyrinth, next to Circe and Daedalus. Easy to rename if Shubham prefers.
+- **Middle-earth v2 is a reskin of the same engine** (built by a patch script on v1). It is duplicated code for now; splitting engine and data comes later (see Later ideas).
+- **Reset progress needs a second tap within 3.5 s.** `confirm()` is blocked inside artifacts, and a one-tap wipe is too easy to hit.
+- **Meant to be public** (created private, because that's all Claude can create; Shubham flips it). **No licence chosen yet.** Without a licence file the code is "all rights reserved". Shubham to decide (MIT for code is the usual choice).
+
+### Improvements over the reference
+
+Search results list with keyboard selection and highlighted matches; family legend that highlights on hover and filters on click; hover tooltip with the short definition; read-tracking dots and an explored counter (with reset); "your trail" breadcrumb; R for a random unread entry; ← and → paging; links that deep-link and support the back button; camera fly-to that centres the node in the visible area beside the panel; phone bottom sheet; pinch-zoom; reduced-motion support; sound off by default with soft tones per family; several paper colours.
+
+## Data format
+
+```js
+const CATS = ["Family 1", …];              // six families, the legend order
+const RAW = [
+  [name, familyIndex, short, full, more, question, answer, beware, "id id id"],
+];
+```
+
+- `id` = name lowercased, accents and apostrophes removed, other runs of characters turned into `-` (`Helm's Deep` becomes `helms-deep`, `AGENTS.md` becomes `agents-md`).
+- In `full` and `more`, `[[id]]` links with the entry's display name and `[[id:text]]` links with custom text. Links are made two-way automatically.
+- `more` may be `""` (then there is no Read more).
+
+## Later ideas
+
+- Split into `engine.js` and `editions/*/data.js`, with a tiny build that inlines them. That would make new editions a data-only change.
+- A data importer from markdown (one file per entry), so an edition can be written as notes. This is the obvious bridge to Circe.
+- A time dimension (entries placed by date) and "versions of an idea" for Circe.
+- Self-host the fonts for offline use.
+- Real touch testing on a phone and tablet.
+
+## Change log
+
+### v0.3: fixes, read-tracking clarity, reset, tests (2026-12-08)
+- **Fixed:** with the panel open, the bottom-right controls were hidden under it. `--pw` was used but never set. Now `body.open{--pw:min(600px,44vw)}`, and 0 on phones.
+- Phone: the camera sits further back when an entry is open, and the explored counter hides behind the sheet.
+- About now explains the dot inside visited spheres (Shubham asked what the "donuts" were) and has **Reset progress** with a confirming second tap (Shubham's idea).
+- Added `tests/run_tests.py`: 48 checks over both editions (data integrity, every entry by hash, keys, search, filter, reset, password, palettes, phone layout).
+- **Tested:** the full suite in headless Chromium at 1400×860 and 390×844. The suite fails on v0.2, which proves the controls check catches the bug.
+- **Not tested:** a real phone or tablet, Safari, the published artifacts' web fonts (the test browser is offline and uses fallback fonts), audio output.
+- **Found, not fixed:** none.
+
+### v0.2: Middle-earth edition (2026-12-08)
+- Shubham asked for something fun with the same feel, "maybe better": 58 entries in six families, parchment with Shire, Rivendell and Mordor palettes, serif type (Cormorant Garamond, EB Garamond, Cormorant SC), drifting fireflies (embers in Mordor), a vignette, the One Ring drawn as a glowing gold ring, a compass that turns with the camera (click to reset the view), harp-like tones, and a `mellon` password that opens Moria.
+- Panel sections renamed: Lore, Overheard at the Prancing Pony, Beware (book vs film), Roads lead to, Your road so far, Wander.
+- **Tested:** screenshots at desktop, Mordor and phone sizes; the password; no script errors. **Not tested:** web fonts online.
+
+### v0.1: Agent Lexicon (2026-12-08)
+- Rebuilt the reference's feel from Shubham's screen recording: an intro title reveal, a rotating 3D graph with grain, depth-toned spheres and monospace labels, a focus state with threads and moving particles, and the slide-in panel with every section of the original.
+- Added the improvements listed above. 63 original entries in six families.
+- **Tested:** screenshots, search, panel. **Not tested:** phone.
