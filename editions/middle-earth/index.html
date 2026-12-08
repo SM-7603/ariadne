@@ -374,6 +374,7 @@ function frame(now){
     o.d=Math.max(0,Math.min(1,(zc-(cam.dist-300))/600));
   }
   order.sort((a,b)=>PJ[b].z-PJ[a].z);
+  if(sel!=null){const k=order.indexOf(sel);order.splice(k,1);order.push(sel)}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   /* fireflies, or embers in Mordor */
   {const ember=BG[0]<80;for(const f of FF){if(!RM){f.y-=dt*f.s*(ember?.022:.008);f.x+=Math.sin(now/2600+f.p)*dt*.006;if(f.y<-.02){f.y=1.02;f.x=Math.random()}}
@@ -399,7 +400,7 @@ function frame(now){
     if(i===sel)c=.04;else if(i===hv)c=Math.min(c,.14);
     if(i===RING){const g=.5+.5*Math.sin(now/900),fade=(fs&&!fs.has(i))||(fset&&!fset.has(i))?.35:1;
       const hal=ctx.createRadialGradient(o.x,o.y,o.r*.6,o.x,o.y,o.r*(2.6+g*.5));hal.addColorStop(0,rgba(GOLD,.32*a*fade));hal.addColorStop(1,rgba(GOLD,0));ctx.fillStyle=hal;ctx.beginPath();ctx.arc(o.x,o.y,o.r*3.2,0,6.2832);ctx.fill();
-      ctx.lineWidth=Math.max(1.6,o.r*.36);ctx.strokeStyle=rgba(GOLD,a*fade);ctx.beginPath();ctx.arc(o.x,o.y,o.r*.8,0,6.2832);ctx.stroke();
+      ctx.fillStyle=mix(1,a);ctx.beginPath();ctx.arc(o.x,o.y,o.r*.8,0,6.2832);ctx.fill();ctx.lineWidth=Math.max(1.6,o.r*.36);ctx.strokeStyle=rgba(GOLD,a*fade);ctx.beginPath();ctx.arc(o.x,o.y,o.r*.8,0,6.2832);ctx.stroke();
       ctx.lineWidth=Math.max(.8,o.r*.09);ctx.strokeStyle=`rgba(255,240,200,${.55*a*fade})`;ctx.beginPath();ctx.arc(o.x,o.y,o.r*.86,-2.6+now/2200,-1.3+now/2200);ctx.stroke();continue}
     ctx.fillStyle=mix(c,a);ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,6.2832);ctx.fill();
     if(visited.has(i)&&o.r>5&&i!==sel){ctx.fillStyle=mix(1,.75*a);ctx.beginPath();ctx.arc(o.x,o.y,Math.max(1.2,o.r*.16),0,6.2832);ctx.fill()}

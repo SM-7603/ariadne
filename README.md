@@ -4,7 +4,7 @@
 
 Named for Ariadne, whose thread led the way through Daedalus's labyrinth. It is a working sketch of the knowledge explorer imagined for [Circe](docs/circe-vision.md).
 
-![Middle-earth Lexicon: an entry open beside the graph](docs/journey/09-middle-earth-entry.jpg)
+![Middle-earth Lexicon: the One Ring open beside the graph](docs/journey/13-middle-earth-one-ring.jpg)
 
 ## Editions
 

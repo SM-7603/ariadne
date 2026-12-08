@@ -371,6 +371,7 @@ function frame(now){
     o.d=Math.max(0,Math.min(1,(zc-(cam.dist-300))/600));
   }
   order.sort((a,b)=>PJ[b].z-PJ[a].z);
+  if(sel!=null){const k=order.indexOf(sel);order.splice(k,1);order.push(sel)}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   const hv=chipHov!=null?chipHov:hov;
   const focus=sel!=null?sel:hv;
