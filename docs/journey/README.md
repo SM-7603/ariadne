@@ -1,0 +1,32 @@
+# The journey
+
+How Ariadne came together, in pictures. All screenshots show the real pages with their own sample content. Ours were taken in an offline test browser, so Agent Lexicon uses locally installed Inter and Middle-earth uses a fallback serif rather than the Google fonts.
+
+## Stage 1: the spark
+
+| Picture | What it shows |
+|---|---|
+| ![](01-reference-ai-coding-dictionary.jpg) | **Reference: The AI Coding Dictionary.** Shubham sent a screen recording and screenshots. What stood out: how minimal it is, down to the About modal. The graph invites curiosity and the panel rewards it. Browser chrome cropped out. |
+
+## Stage 2: Agent Lexicon (v0.1)
+
+| Picture | What it shows |
+|---|---|
+| ![](02-agent-lexicon-intro.jpg) | **Intro, v0.1.** The title rises letter by letter through a mask, then the spheres bloom out from the centre. |
+| ![](03-agent-lexicon-graph.jpg) | **The constellation, v0.1.** Depth shown by tone, grain over everything, labels thinned so they never collide. The family legend sits bottom left. |
+| ![](04-agent-lexicon-entry.jpg) | **An entry, v0.1.** The camera flies to the term and keeps it centred beside the panel, with its threads lit and particles travelling along them. |
+| ![](05-agent-lexicon-search.jpg) | **Search, v0.1.** A results list with keyboard selection; matches stay lit, the rest fade, and the camera frames the matches. |
+| ![](06-visited-dots-question.jpg) | **"Why do some orbs have donuts?", v0.3.** Shubham spotted the read-tracking dots. They were working, but nothing explained them, which led to the About line and Reset progress. |
+
+## Stage 3: Middle-earth Lexicon (v0.2)
+
+| Picture | What it shows |
+|---|---|
+| ![](07-middle-earth-intro.jpg) | **Intro, v0.2.** The same reveal in Cormorant Garamond on parchment. |
+| ![](08-middle-earth-graph.jpg) | **The constellation, v0.2.** Fireflies drift, and the One Ring is drawn as an actual gold ring. The compass at bottom right turns as you orbit. |
+| ![](09-middle-earth-entry.jpg) | **An entry, v0.2.** Lore, an exchange overheard at the Prancing Pony, and a "Beware" note on where the films differ. |
+| ![](10-middle-earth-mordor-ring.jpg) | **Mordor palette, v0.2.** The night variant: embers rise instead of fireflies, and the Ring glows warmer. |
+| ![](11-middle-earth-phone.jpg) | **Phone, v0.3.** The entry becomes a bottom sheet with the graph above. v0.3 pulled the camera back so the neighbourhood fits. |
+| ![](12-about-with-reset.jpg) | **About, v0.3.** Stats, keys, the dot explainer, and Reset progress (tap twice). |
+
+Add later screenshots here as `13-…`.

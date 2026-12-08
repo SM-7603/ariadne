@@ -1,0 +1,134 @@
+"""Ariadne test suite. Run from the repo root:  python3 tests/run_tests.py
+Needs Python 3 with Playwright and a Chromium build. Works offline (web fonts fall back).
+Prints one PASS/FAIL line per check and ends with ALL GOOD when everything passes."""
+import asyncio, pathlib, re, sys, unicodedata
+from playwright.async_api import async_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EDITIONS = {
+    "agent-lexicon": ROOT / "editions/agent-lexicon/index.html",
+    "middle-earth": ROOT / "editions/middle-earth/index.html",
+}
+fails = 0
+count = 0
+
+def check(name, ok, detail=""):
+    global fails, count
+    count += 1
+    if not ok:
+        fails += 1
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok or not detail else f"  ({detail})"))
+
+def slug(s):
+    s = unicodedata.normalize("NFD", s)
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn").replace("'", "").replace("’", "")
+    return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", s.lower()))
+
+def parse(html):
+    raw = html[html.index("const RAW=["):html.index("/* ---------- build graph")]
+    rows = re.findall(r'^\["((?:[^"\\]|\\.)*)",(\d),(.*)\],?$', raw, re.M)
+    names = [r[0] for r in rows]
+    links = []
+    for r in rows:
+        cols = re.findall(r'"((?:[^"\\]|\\.)*)"', r[2])
+        links.append((cols[-1].split(), re.findall(r"\[\[([a-z0-9-]+)", r[2])))
+    return names, links
+
+def data_checks(ed, html):
+    names, links = parse(html)
+    ids = [slug(n) for n in names]
+    check(f"{ed}: parsed entries", len(names) > 40, str(len(names)))
+    check(f"{ed}: ids are unique", len(set(ids)) == len(ids))
+    missing = sorted({x for l, inl in links for x in l + inl if x not in ids})
+    check(f"{ed}: every link and [[ref]] resolves", not missing, ", ".join(missing))
+    deg = {i: set() for i in ids}
+    for me, (l, inl) in zip(ids, links):
+        for x in l + inl:
+            if x in deg and x != me:
+                deg[me].add(x); deg[x].add(me)
+    lonely = [i for i, s in deg.items() if not s]
+    check(f"{ed}: no entry is unconnected", not lonely, ", ".join(lonely))
+    check(f"{ed}: has a claude:search meta", 'name="claude:search"' in html)
+    return names, ids
+
+async def page_checks(b, ed, path, names, ids):
+    pg = await b.new_page(viewport={"width": 1400, "height": 860})
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    url = path.as_uri()
+    await pg.goto(url + "#" + ids[0])
+    await pg.wait_for_timeout(1200)
+    check(f"{ed}: deep link opens the entry", (await pg.inner_text("#pt")) == names[0])
+    bad = []
+    for n, i in zip(names, ids):
+        await pg.evaluate(f"location.hash='{i}'")
+        await pg.wait_for_timeout(15)
+        if (await pg.inner_text("#pt")) != n:
+            bad.append(i)
+    check(f"{ed}: every entry opens by hash ({len(ids)})", not bad, ", ".join(bad[:5]))
+    await pg.evaluate(f"location.hash='{ids[0]}'"); await pg.wait_for_timeout(50)
+    await pg.keyboard.press("ArrowRight"); await pg.wait_for_timeout(50)
+    check(f"{ed}: right arrow goes to the next entry", (await pg.inner_text("#pt")) == names[1])
+    await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(50)
+    check(f"{ed}: left arrow goes back", (await pg.inner_text("#pt")) == names[0])
+    await pg.click("#pin .chips button"); await pg.wait_for_timeout(50)
+    check(f"{ed}: a connection chip opens another entry", (await pg.inner_text("#pt")) != names[0])
+    covered = await pg.evaluate("""()=>['#palB','#sndB'].every(s=>{const b=document.querySelector(s).getBoundingClientRect();const el=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return el&&el.closest(s)})""")
+    check(f"{ed}: bottom-right buttons stay clickable with the panel open", covered)
+    await pg.keyboard.press("Escape"); await pg.wait_for_timeout(100)
+    check(f"{ed}: Esc closes the panel", not await pg.evaluate("document.body.classList.contains('open')"))
+    await pg.keyboard.press("/"); await pg.keyboard.type(names[3][:4])
+    await pg.wait_for_timeout(100)
+    items = await pg.locator("#res li[data-id]").count()
+    check(f"{ed}: search lists matches", items >= 1, str(items))
+    await pg.keyboard.press("Enter"); await pg.wait_for_timeout(100)
+    check(f"{ed}: Enter opens the top match", await pg.evaluate("document.body.classList.contains('open')"))
+    await pg.keyboard.press("Escape")
+    await pg.fill("#q", ""); await pg.dispatch_event("#q", "input")
+    seen = await pg.inner_text("#seen")
+    check(f"{ed}: explored counter counts visits", seen.split("/")[0].strip() not in ("", "0"), seen)
+    await pg.click("#leg button[data-c='2']"); await pg.wait_for_timeout(50)
+    check(f"{ed}: family filter updates the count", "·" in await pg.inner_text("#cnt"))
+    await pg.click("#leg button[data-c='2']")
+    await pg.click("#infoB"); await pg.wait_for_timeout(100)
+    check(f"{ed}: About opens", await pg.evaluate("document.getElementById('about').classList.contains('on')"))
+    await pg.click("#rstB"); await pg.wait_for_timeout(50)
+    armed = (await pg.inner_text("#rstB")).startswith("Tap again")
+    still = (await pg.inner_text("#seen")).split("/")[0].strip() != "0"
+    check(f"{ed}: reset asks for a second tap first", armed and still)
+    await pg.click("#rstB"); await pg.wait_for_timeout(50)
+    check(f"{ed}: second tap resets progress", (await pg.inner_text("#seen")).split("/")[0].strip() == "0")
+    await pg.keyboard.press("Escape")
+    if ed == "middle-earth":
+        await pg.keyboard.press("/"); await pg.keyboard.type("mellon"); await pg.wait_for_timeout(150)
+        check(f"{ed}: the password opens Moria", (await pg.inner_text("#pt")) == "Moria")
+        await pg.keyboard.press("Escape")
+        for _ in range(3):
+            await pg.click("#palB"); await pg.wait_for_timeout(60)
+        check(f"{ed}: palette cycles to Mordor", (await pg.evaluate("document.documentElement.dataset.pal")) == "mordor")
+    check(f"{ed}: no script errors (desktop)", not errs, "; ".join(errs))
+    await pg.close()
+    m = await b.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    merrs = []
+    m.on("pageerror", lambda e: merrs.append(str(e)))
+    await m.goto(url + "#" + ids[2]); await m.wait_for_timeout(1200)
+    wide = await m.evaluate("document.documentElement.scrollWidth > innerWidth")
+    check(f"{ed}: phone has no sideways scroll", not wide)
+    sheet = await m.evaluate("document.getElementById('panel').getBoundingClientRect().top > 100")
+    check(f"{ed}: phone shows the entry as a bottom sheet", sheet)
+    check(f"{ed}: no script errors (phone)", not merrs, "; ".join(merrs))
+    await m.close()
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        for ed, path in EDITIONS.items():
+            html = path.read_text(encoding="utf-8")
+            names, ids = data_checks(ed, html)
+            await page_checks(b, ed, path, names, ids)
+        await b.close()
+    print(f"\n{count - fails}/{count} checks passed")
+    print("ALL GOOD" if not fails else "SOMETHING FAILED")
+    sys.exit(1 if fails else 0)
+
+asyncio.run(main())

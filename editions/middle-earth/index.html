@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Middle-earth Lexicon</title>
+<meta name="claude:search" content="A whimsical, fan-made field guide to the people, places, rings and deeds of Middle-earth, drawn as a slowly turning 3D constellation on warm parchment with drifting fireflies. Click a name to fly to it and read its lore, an overheard exchange, a book-versus-film note and the roads it connects to. Search, filter by family, wander at random, switch between Shire, Rivendell and Mordor palettes. A Tolkien glossary, encyclopedia or concept map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+SC:wght@500;600;700&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE hushed and whimsical, like a well-thumbed appendix
+   IDEA the Red Book of Westmarch: a lexicon whose entries hang in the night like stars
+   PICTURE the full-screen 3D constellation; the One Ring drawn as a ring of gold
+   COLOUR parchment and iron-gall ink; Shire green, Rivendell silver, Mordor ember
+   TYPE Cormorant Garamond display, EB Garamond text, Cormorant SC labels
+   LAYOUT graph full-bleed; entry panel right on desktop, bottom sheet on phones */
+:root{--bg:#ece3d0;--ink:#2a2017;--gold:#a8761c;--fly:#b0823a;--pw:0px;color-scheme:light;--sans:"EB Garamond",Georgia,serif;--disp:"Cormorant Garamond",Georgia,serif;--mono:"Cormorant SC","Cormorant Garamond",Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-pal]){--bg:#17110d;--ink:#f0e2cb;--gold:#e8ac3c;--fly:#ff7b2e;color-scheme:dark}}
+:root[data-theme=dark]:not([data-pal]),:root[data-pal=mordor]{--bg:#17110d;--ink:#f0e2cb;--gold:#e8ac3c;--fly:#ff7b2e;color-scheme:dark}
+:root[data-pal=parchment]{--bg:#ece3d0;--ink:#2a2017;--gold:#a8761c;--fly:#b0823a;color-scheme:light}
+:root[data-pal=shire]{--bg:#e2e5cf;--ink:#1d2716;--gold:#9a7614;--fly:#c4a72a;color-scheme:light}
+:root[data-pal=rivendell]{--bg:#e3e7ea;--ink:#18222e;--gold:#8c7a44;--fly:#7f97b4;color-scheme:light}
+:root{--mute:color-mix(in srgb,var(--ink) 52%,var(--bg));--faint:color-mix(in srgb,var(--ink) 28%,var(--bg));--line:color-mix(in srgb,var(--ink) 13%,var(--bg));--soft:color-mix(in srgb,var(--ink) 4%,var(--bg))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;transition:background-color .5s,color .5s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:lowercase;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#g{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;z-index:0}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 55%,color-mix(in srgb,var(--ink) 11%,transparent) 100%)}
+#g.drag{cursor:grabbing}#g.hot{cursor:pointer}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .45 0 0 0 0 .45 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-pal=mordor] .grain{mix-blend-mode:screen;opacity:.16}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-pal]) .grain{mix-blend-mode:screen;opacity:.16}}
+:root[data-theme=dark]:not([data-pal]) .grain{mix-blend-mode:screen;opacity:.16}
+.ui{position:fixed;z-index:10}
+.circ{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);transition:border-color .2s,background .2s}
+.circ:hover{border-color:var(--faint)}
+.circ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+</style>
+<canvas id="g" aria-label="Graph of terms. Use search or the keyboard to explore."></canvas>
+<div class="grain"></div><div class="vig"></div>
+
+<style>
+#srch{top:22px;left:24px;width:min(300px,calc(100vw - 120px))}
+.sbox{display:flex;align-items:center;height:36px;width:36px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(6px);transition:width .45s cubic-bezier(.2,.8,.2,1),border-color .2s;overflow:hidden}
+#srch.on .sbox{width:100%;border-color:var(--faint)}
+.sbox label{flex:none;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.sbox svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7}
+#q{flex:1;border:0;background:none;outline:none;font:italic 17px var(--disp);color:var(--ink);padding:0 4px 0 0;height:34px}
+#q::placeholder{color:var(--mute)}
+#qx{width:30px;height:30px;flex:none;display:none;color:var(--mute);font-size:18px;line-height:1}
+#srch.has #qx{display:block}
+#cnt{margin:9px 0 0 4px;color:var(--mute);height:12px}
+#res{list-style:none;margin:8px 0 0;padding:6px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);display:none;max-height:50vh;overflow:auto}
+#srch.list #res{display:block}
+#res li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:16px}
+#res li em{font:normal 600 12px var(--mono);letter-spacing:.1em;text-transform:lowercase;color:var(--mute);white-space:nowrap}
+#res li.act,#res li:hover{background:var(--soft)}
+#res li mark{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px}
+#res .none{color:var(--mute);cursor:default}
+#tr{top:22px;right:calc(24px + var(--pw));display:flex;align-items:center;gap:14px;transition:right .55s cubic-bezier(.2,.8,.2,1)}
+#seen{color:var(--mute)}#seen b{color:var(--ink);font-weight:500}
+</style>
+<div class="ui" id="srch">
+  <div class="sbox"><label for="q" title="Search ( / )"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></label><input id="q" type="text" placeholder="Speak, friend, and search" autocomplete="off" spellcheck="false" aria-label="Search terms"><button id="qx" aria-label="Clear search">×</button></div>
+  <div id="cnt" class="mono"></div>
+  <ul id="res" role="listbox" aria-label="Matching terms"></ul>
+</div>
+<div class="ui" id="tr"><span id="seen" class="mono"></span><button class="circ" id="infoB" aria-label="About this lexicon" title="About ( ? )"><svg viewBox="0 0 24 24"><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></button></div>
+
+<style>
+#bl{left:24px;bottom:22px}
+#leg{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+#leg button{display:flex;align-items:center;gap:9px;padding:3px 0;color:var(--mute);text-align:left;transition:color .2s}
+#leg button i{width:7px;height:7px;border-radius:50%;border:1px solid currentColor;transition:background .2s}
+#leg button b{font-weight:400;opacity:.6}
+#leg button:hover,#leg button.on{color:var(--ink)}
+#leg button.on i{background:currentColor}
+.brand{font:700 17px var(--disp);letter-spacing:0}.brand span{font-weight:500;color:var(--mute)}
+#br{right:calc(24px + var(--pw));bottom:22px;display:flex;gap:8px;transition:right .55s cubic-bezier(.2,.8,.2,1)}
+#sndB.off .w{display:none}#sndB:not(.off) .x{display:none}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:260px;padding:10px 13px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font:600 12px var(--mono);letter-spacing:.12em;text-transform:lowercase;opacity:.65;margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;transition:all .3s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:720px){#leg{display:none}#srch{left:16px;top:16px}#tr{top:16px;right:16px}#bl{left:16px;bottom:16px}#br{right:16px;bottom:16px}.circ{width:40px;height:40px}.sbox{height:40px;width:40px;border-radius:20px}.sbox label{width:38px;height:38px}body.open #bl,body.open #br,body.open #seen{opacity:0;pointer-events:none}}
+</style>
+<div class="ui" id="bl"><nav id="leg" aria-label="Term families"></nav><div class="brand">Middle-earth Lexicon <span>by Shubham</span></div></div>
+<div class="ui" id="br">
+  <button class="circ" id="cmpB" aria-label="Compass: reset the view" title="Compass (reset view)"><svg viewBox="0 0 24 24" id="cmpS" style="width:20px;height:20px"><path d="M12 3.5 14 12h-4z" fill="var(--gold)" stroke="none"/><path d="M12 20.5 10 12h4z" fill="currentColor" stroke="none" opacity=".35"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></button>
+  <button class="circ" id="palB" aria-label="Change paper colour" title="Paper colour"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  <button class="circ off" id="sndB" aria-label="Toggle sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M5 10h3l4-4v12l-4-4H5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10"/><path class="x" d="m16 10 4 4m0-4-4 4"/></svg></button>
+</div>
+<div id="tip"></div>
+<div id="toast" class="mono"></div>
+
+<style>
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(600px,44vw);z-index:20;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .6s cubic-bezier(.2,.8,.2,1),background-color .5s}
+body.open #panel{transform:none}
+body.open{--pw:min(600px,44vw)}
+@media (max-width:720px){body.open{--pw:0px}}
+.pin{flex:1;overflow-y:auto;padding:30px 44px 36px;overscroll-behavior:contain}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ph .idx{margin-left:auto;color:var(--mute)}.ph .idx b{color:var(--ink);font-weight:500}
+#xB{width:34px;height:34px}
+.ct{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.ct h2{font:600 clamp(44px,4.8vw,68px)/.95 var(--disp);letter-spacing:-.015em;margin:30px 0 16px;text-wrap:balance}
+.lede{font:italic 500 21px/1.35 var(--disp);max-width:30ch;margin:0 0 30px;text-wrap:pretty}
+.sec{border-top:1px solid var(--line);padding:18px 0 22px}
+.lab{color:var(--mute);margin-bottom:12px;display:block}
+.full,.more p{font-size:16px;line-height:1.7;margin:0;color:color-mix(in srgb,var(--ink) 86%,var(--bg))}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.more>div{overflow:hidden}.more.on{grid-template-rows:1fr}.more p{padding-top:12px}
+.rm{margin-top:12px;color:var(--mute);display:inline-flex;gap:6px;align-items:center}.rm:hover{color:var(--ink)}
+.rm svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .3s}.rm.on svg{transform:rotate(180deg)}
+a.tl{color:inherit;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color .2s}
+a.tl:hover{text-decoration-color:var(--ink)}
+.chat{display:flex;flex-direction:column;gap:10px}
+.chat p{margin:0;font-size:15px;line-height:1.5;padding:10px 14px;border-radius:7px;max-width:88%}
+.chat .q{align-self:flex-start;border:1px solid var(--line);background:var(--soft)}
+.chat .a{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.avoid{margin:0;font-size:15px;font-style:italic;line-height:1.6;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);border-radius:5px;padding:4px 11px;font-size:15px;transition:border-color .2s,background .2s}
+.chips button:hover{border-color:var(--ink);background:var(--soft)}
+.chips button.v::after{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--mute);margin-left:6px;vertical-align:middle}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:22px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);font-size:15px;font-weight:500;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--faint)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+.trail{margin-top:22px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.trail button{color:var(--mute);font:inherit;letter-spacing:inherit;text-transform:inherit}.trail button:hover{color:var(--ink)}
+.trail i{font-style:normal;opacity:.5}
+.pf{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);flex:none}
+.pf button{display:flex;align-items:center;gap:14px;padding:16px 40px;min-height:72px;text-align:left;transition:background .2s}
+.pf button:hover{background:var(--soft)}
+.pf button+button{justify-content:flex-end;text-align:right;border-left:1px solid var(--line)}
+.pf .ar{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.pf .ar svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+.pf small{display:block;color:var(--mute)}.pf span{font:600 18px var(--disp)}
+@media (max-width:720px){
+ #panel{top:auto;left:0;width:100%;height:68svh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(102%);box-shadow:0 -12px 40px rgba(0,0,0,.08)}
+ #panel::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+ .pin{padding:22px 20px 28px}.ct h2{margin-top:22px}.pf button{padding:12px 16px;gap:10px}
+}
+</style>
+<aside id="panel" aria-label="Term entry" aria-hidden="true">
+  <div class="pin" id="pin"></div>
+  <div class="pf">
+    <button id="prevB"><span class="ar"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span><div><small class="mono">Prev</small><span id="prevN"></span></div></button>
+    <button id="nextB"><div><small class="mono">Next</small><span id="nextN"></span></div><span class="ar"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></span></button>
+  </div>
+</aside>
+
+<style>
+#about{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 40%,transparent);backdrop-filter:blur(3px) grayscale(.4);opacity:0;pointer-events:none;transition:opacity .35s}
+#about.on{opacity:1;pointer-events:auto}
+.card{position:relative;width:min(440px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:30px 30px 26px;box-shadow:0 30px 80px -20px rgba(0,0,0,.25);transform:translateY(12px) scale(.98);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#about.on .card{transform:none}
+.card h3{font:600 34px/1 var(--disp);letter-spacing:-.01em;margin:12px 0 14px}
+.card p{font-size:15.5px;line-height:1.65;margin:0 0 12px;color:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+.card .x{position:absolute;top:18px;right:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;margin:18px 0}
+.stats div{padding:12px 14px}.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font:600 28px var(--disp);letter-spacing:-.02em}.stats span{color:var(--mute)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px;margin:4px 0 18px;align-items:center}
+kbd{font:600 12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 7px;justify-self:start;white-space:nowrap}
+.rst{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-6px 0 18px;color:var(--mute);font-size:13.5px}
+.rst .btn.warn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cred{border-top:1px solid var(--line);padding-top:16px;font-size:14.5px;color:var(--mute)}
+.cred a{color:var(--ink)}
+</style>
+<div id="about" role="dialog" aria-modal="true" aria-labelledby="abT">
+  <div class="card">
+    <span class="mono" style="color:var(--mute)">About this book</span>
+    <button class="circ x" id="abX" aria-label="Close about"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+    <h3 id="abT">Middle-earth Lexicon</h3>
+    <p>Hobbits, wizards, rings and roads. The names pile up fast, and the films and books don't always agree.</p>
+    <p>This is a small field guide to Middle-earth, written fresh in plain words and wired together, so you can see who touches whom and how one road leads to another. Pick a star and follow it. The books come first; where the films differ, the entry says so.</p>
+    <div class="stats"><div><b id="sT"></b><span class="mono">Entries</span></div><div><b id="sE"></b><span class="mono">Roads</span></div><div><b id="sV"></b><span class="mono">Discovered</span></div></div>
+    <div class="rst"><span id="rstT">Progress is saved in this browser only.</span><button class="btn" id="rstB">Reset progress</button></div>
+    <div class="keys">
+      <kbd>/</kbd><span>Search</span>
+      <kbd>← →</kbd><span>Previous and next entry</span>
+      <kbd>R</kbd><span>Wander to an entry you haven't read</span>
+      <kbd>Esc</kbd><span>Close panel or search</span>
+      <kbd>&#9673;</kbd><span>A dot in a sphere marks entries you have read</span>
+      <kbd>Drag · Scroll</kbd><span>Orbit and zoom the graph</span>
+    </div>
+    <div class="cred">Written and built by Shubham. A fan-made companion, not affiliated with the Tolkien Estate or the films. The graph engine began as Agent Lexicon, inspired by <a href="https://www.aicodingdictionary.com/" target="_blank" rel="noopener">The AI Coding Dictionary</a> by Matt Pocock. And there is a word for friend; try it in the search.</div>
+  </div>
+</div>
+
+<style>
+#intro{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:var(--bg);transition:opacity .8s ease;cursor:pointer}
+#intro.gone{opacity:0;pointer-events:none}
+.iw{text-align:center}
+.iw .mono{color:var(--mute);display:block;margin-bottom:14px;opacity:0;animation:fade .6s .1s forwards}
+.ln{display:block;overflow:hidden;font:600 clamp(50px,10vw,136px)/1 var(--disp);letter-spacing:-.02em;padding:0 .06em .06em}
+.ln+.ln{font-style:italic;font-weight:500}
+.ln span{display:inline-block;transform:translateY(108%);animation:up .9s cubic-bezier(.2,.85,.25,1) forwards;animation-delay:calc(var(--i) * 45ms + .2s)}
+#intro.out .ln span{animation:out .55s cubic-bezier(.7,0,.85,.3) forwards;animation-delay:calc(var(--i) * 25ms)}
+#intro.out .mono{animation:unfade .4s forwards}
+@keyframes up{to{transform:none}}@keyframes out{from{transform:none}to{transform:translateY(-108%)}}
+@keyframes fade{to{opacity:1}}@keyframes unfade{from{opacity:1}to{opacity:0}}
+</style>
+<div id="intro" aria-hidden="true"><div class="iw"><span class="mono">Shubham's</span><span class="ln" data-w="Middle-earth"></span><span class="ln" data-w="Lexicon"></span></div></div>
+
+<script>
+{
+/* ---------- content: [name, family, short, full, more, question, answer, avoid, links] ---------- */
+const CATS=["The Fellowship","Friends & allies","The Shadow","Realms & places","Rings & relics","Peoples & deeds"];
+const RAW=[
+["Frodo",0,"The hobbit of Bag End who carries the One Ring from the Shire to the fires of Mount Doom.","Bilbo's younger cousin and heir, Frodo inherits Bag End and, with it, [[the-one-ring]]. He volunteers at the [[council-of-elrond]] to bear it to [[mordor]], and after the [[breaking-of-the-fellowship]] goes on with only [[sam]] and, later, [[gollum]] as a guide. At the very edge of the fire, he cannot let it go.","The quest leaves wounds the Shire can't heal: the Morgul-blade at Weathertop, [[shelob]]'s sting, the weight of the Ring itself. Two years after coming home he sails from the [[grey-havens]] with [[bilbo]] and the other Ring-bearers.","Why does he leave at the end? They won.","He saved the Shire but couldn't stay in it. Some hurts only the West can mend.","calling him Bilbo's nephew outright. They're cousins on both sides; Bilbo simply calls him nephew.","bilbo sam the-one-ring gollum the-shire mount-doom nazgul hobbits"],
+["Sam",0,"Samwise Gamgee, Frodo's gardener and fiercest friend. He carries the Ring for a while, and carries Frodo up the mountain.","Caught eavesdropping under the window, Sam is sent along as punishment, the best decision anyone makes all book. He drives off [[shelob]], briefly bears [[the-one-ring]] and gives it back, and on [[mount-doom]] carries [[frodo]] the last stretch. He comes home to marry Rosie Cotton and later serves as Mayor of [[the-shire]].","He uses [[galadriel]]'s little box of earth to replant the Shire after the [[scouring-of-the-shire]], and a mallorn springs up in the Party Field. As the last of the Ring-bearers, the tradition goes, he too eventually sails west.","Who's the real hero of the story?","Tolkien once named Sam the chief hero. Hard to argue with someone who carried his friend up a volcano.","treating him as comic relief. The Ring tempts him with a garden the size of a kingdom, and he laughs it off.","frodo shelob the-one-ring hobbits scouring-of-the-shire galadriel phial-of-galadriel grey-havens"],
+["Gandalf",0,"A wizard, one of the Istari, sent to stir the Free Peoples against Sauron. First Grey, then White.","Gandalf is a Maia wearing an old man's shape, one of the five [[istari]]. He coaxes [[bilbo]] out of his front door, works out what Bilbo's ring truly is, and guides the Fellowship until he falls with the [[balrog]] in [[moria]]. Sent back as Gandalf the White, he breaks [[saruman]]'s staff at [[isengard]].","All along he quietly wears Narya, one of the [[three-rings]], given to him by Círdan at the Havens. It's a ring of fire, and kindling courage in others is exactly what he does best.","Did he really die in Moria?","He did, and was sent back. His time ran out, and then it didn't.","thinking he was merely wounded. The books are clear that he died and was returned.","istari balrog moria saruman three-rings bilbo minas-tirith"],
+["Aragorn",0,"Ranger of the North and heir of Isildur, who becomes King Elessar of Gondor and Arnor.","Known in [[bree]] as Strider, Aragorn guides the hobbits to [[rivendell]], carries the reforged [[anduril]], and takes the Paths of the Dead to raise the force that turns the tide at [[pelennor-fields]]. He is crowned before [[minas-tirith]] and weds [[arwen]].","Raised in Rivendell by [[elrond]] under the name Estel, meaning hope, he could only marry Arwen as king of both realms. He's 87 during the quest, and lives to 210.","Why is the ranger at the inn so old?","Númenórean blood. Eighty-seven is young for his line.","the films' reluctant king. In the books he's worked toward the throne for decades, patiently.","anduril arwen elrond gondor minas-tirith bree pelennor-fields rivendell boromir"],
+["Legolas",0,"Elf of Mirkwood, son of King Thranduil, archer of the Fellowship and Gimli's unlikely best friend.","Legolas speaks for the northern [[elves]] at the [[council-of-elrond]]. His eyes and bow serve the company from [[moria]] to [[helms-deep]], where he and [[gimli]] keep a running tally of foes. After the war he brings Elves to Ithilien and, much later, sails west with Gimli aboard.","","An Elf and a Dwarf in one boat to the West?","So the records say. Their friendship outlasted the old feud between their peoples.","picturing a detailed portrait from the books. Tolkien says almost nothing about how he looks.","gimli elves council-of-elrond helms-deep lothlorien"],
+["Gimli",0,"Dwarf of the Lonely Mountain, son of Glóin, axe of the Fellowship, and utterly charmed by Galadriel.","Gimli joins the Fellowship for the [[dwarves]] and mourns his kin's lost realm in [[moria]]. In [[lothlorien]] he asks [[galadriel]] for a single strand of her hair, and she gives him three. His friendship with [[legolas]] becomes a legend of its own.","After the war he leads a colony to the Glittering Caves behind [[helms-deep]], which he describes with more poetry than anyone expected of a Dwarf.","Three hairs. Is that a lot?","Long ago a far mightier Elf asked her for one and was refused. Gimli asked for one and got three.","playing him only for laughs. He may be the most open-hearted of the nine.","legolas galadriel dwarves moria helms-deep lothlorien"],
+["Boromir",0,"Son of the Steward of Gondor. Brave and proud, and the first of the company to give way to the Ring.","A dream sends Boromir north to [[rivendell]] seeking answers. He wants to wield [[the-one-ring]] against [[sauron]] for [[gondor]]'s sake, and finally tries to take it from [[frodo]], setting off the [[breaking-of-the-fellowship]]. He dies defending [[merry]] and [[pippin]] from [[orcs]], his honour restored.","","Was he a traitor?","He was tempted and repented within the hour. Then he died for two hobbits.","forgetting the dream came first to his brother [[faramir]]. Boromir claimed the journey for himself.","gondor faramir the-one-ring breaking-of-the-fellowship merry pippin orcs"],
+["Merry",0,"Meriadoc Brandybuck, the sharp-witted hobbit who plotted to follow Frodo and ended up a knight of Rohan.","Merry runs the friendly conspiracy that helps [[frodo]] slip away from [[the-shire]]. Captured with [[pippin]] by Uruk-hai, he escapes into [[treebeard]]'s forest, then rides to war hidden beside [[eowyn]], where his blade strikes the [[witch-king]] and makes his fall possible.","","How does a hobbit wound a lord of the Nazgûl?","With an old blade from the Barrow-downs, forged long ago against that very enemy.","thinking he stays behind in Rohan. He refuses, and is smuggled into battle.","pippin eowyn witch-king theoden rohan treebeard hobbits pelennor-fields tom-bombadil"],
+["Pippin",0,"Peregrin Took, youngest of the Fellowship. Curious, impulsive, and a Guard of the Citadel by the end.","Pippin drops a stone down a well in [[moria]], peeks into the [[palantir]] and is nearly caught by [[sauron]]. In [[minas-tirith]] he swears service to the Steward, helps save [[faramir]] from his father's despair, and fights before the Black Gate.","","What did he see in the stone?","The Eye. And Sauron saw a hobbit and drew exactly the wrong conclusion.","remembering only the mischief. He grows up into a soldier and, later, Thain of the Shire.","merry palantir minas-tirith faramir gandalf moria hobbits"],
+["Bilbo",1,"The hobbit who won the Ring in Gollum's cave and kept it sixty years without quite knowing what it was.","Hired as a burglar for a company of dwarves, Bilbo wins [[the-one-ring]] from [[gollum]] in a game of riddles. At his eleventy-first birthday he vanishes from [[the-shire]], leaves the Ring to [[frodo]] with [[gandalf]]'s firm urging, and retires to [[rivendell]] to write. Later he gives Frodo [[sting]] and a coat of [[mithril]].","","Why didn't the Ring ruin him?","He began his ownership with pity, sparing Gollum, and in the end gave it up freely. Almost no one else managed that.","thinking he found it purely by luck. Gandalf suspects it was meant to be found.","frodo gollum the-one-ring sting mithril rivendell grey-havens hobbits"],
+["Elrond",1,"Half-elven lord of Rivendell, healer and loremaster, host of the council that sets the quest in motion.","Elrond chose to be counted among the [[elves]]. His house at [[rivendell]] shelters weary travellers, and his [[council-of-elrond]] decides the Ring must be destroyed. He wears Vilya, mightiest of the [[three-rings]], and is father to [[arwen]].","","Was he there when Isildur kept the Ring?","He was. He urged Isildur to destroy it, and watched him refuse.","thinking he resents Aragorn. He raised him as a foster son.","rivendell arwen aragorn three-rings council-of-elrond elves grey-havens"],
+["Galadriel",1,"Lady of Lothlórien, one of the oldest and mightiest Elves left in Middle-earth, keeper of one of the Three.","Galadriel saw the light of the Two Trees in the West before the Sun first rose. With Nenya, one of the [[three-rings]], she guards [[lothlorien]]. When [[frodo]] offers her [[the-one-ring]], she glimpses the dreadful queen she could become, refuses, and accepts that she will fade and go into the West.","Her parting gifts carry the quest forward: the [[phial-of-galadriel]] for Frodo, a box of earth for [[sam]], three hairs for [[gimli]], and [[lembas]] and grey cloaks for everyone.","Why does she say she passed the test?","Refusing the Ring meant giving up her realm. She chose to diminish rather than rule.","seeing her as only a forest queen. She has lived through every age of the world's wars.","lothlorien three-rings phial-of-galadriel gimli the-one-ring elves frodo"],
+["Arwen",1,"Elrond's daughter, the Evenstar of her people, who gives up Elven immortality to marry Aragorn.","Arwen Undómiel is said to recall the beauty of Lúthien of old. Her choice of a mortal life binds her fate to [[aragorn]]'s; she weaves him a royal banner, and they wed in [[minas-tirith]] after the war. To [[frodo]] she gives a white gem and her blessing to pass over the Sea in her stead.","","Who rescued Frodo at the Ford?","In the book it's Glorfindel's horse that carries him, and Elrond's flood that does the rest.","the films' chase to the Ford. Arwen stays in Rivendell for most of the book.","aragorn elrond rivendell minas-tirith elves frodo"],
+["Faramir",1,"Boromir's younger brother, Captain of Gondor, who meets the Ring and turns away from it.","Faramir catches [[frodo]] and [[sam]] in Ithilien, learns what they carry and lets them go without touching it. Scorned by his father the Steward, he's gravely wounded, nearly burned alive in [[minas-tirith]], saved by [[pippin]] and [[gandalf]], and later marries [[eowyn]].","","Did he drag Frodo off to Osgiliath?","Not in the book. He sees the danger at once and sends them on with food and blessing.","the film detour. In the book, Faramir is the clearest picture of wisdom refusing the Ring.","boromir eowyn gondor minas-tirith the-one-ring frodo pippin"],
+["Éowyn",1,"Shieldmaiden of Rohan who rides to war in disguise and destroys the Witch-king.","Niece of [[theoden]], Éowyn is left to govern while the riders go to war. She rides anyway as Dernhelm, carrying [[merry]], and at [[pelennor-fields]] stands over her fallen uncle against the [[witch-king]]. In the Houses of Healing she meets [[faramir]].","","Wasn't the Witch-king safe from any man?","From any man. She was no man, and Merry's blade had already struck.","leaving Merry out. Without his blow, her stroke would not have undone the wraith.","theoden merry witch-king faramir rohan pelennor-fields nazgul"],
+["Théoden",1,"King of Rohan, roused from despair, who leads his riders to save Gondor.","Théoden withers under [[wormtongue]]'s poisoned counsel until [[gandalf]] wakes him. He holds [[helms-deep]], answers Gondor's call and leads the charge at [[pelennor-fields]], where he falls beneath his horse Snowmane facing the [[witch-king]].","","Was he possessed by Saruman?","In the films. In the book it's whispered despair, not a spell.","the films' exorcism scene. Gandalf simply leads him out into the daylight.","rohan eowyn wormtongue helms-deep pelennor-fields witch-king merry gandalf"],
+["Treebeard",1,"Fangorn, eldest of the Ents, shepherd of trees. Thinks slowly and acts slowly, until he doesn't.","[[merry]] and [[pippin]] stumble into his forest and he carries them home. After an Entmoot lasting days, the [[ents]] march on [[isengard]], tear down its walls and drown its pits, ending [[saruman]]'s war on the trees.","","How long is a hasty Ent decision?","Three days of talking. Treebeard thought that was rushing.","thinking the hobbits tricked him into marching. In the book, the Ents decide for themselves.","ents isengard saruman merry pippin"],
+["Tom Bombadil",1,"The merry, ageless master of the Old Forest, untouched by the Ring and quite uninterested in it.","Tom rescues the hobbits from Old Man Willow and again from the Barrow-wight, then arms them with ancient blades. He slips on [[the-one-ring]] and does not vanish. Asked later, Gandalf judges Tom would simply lose it. What he is, the story leaves a riddle.","","So who is he, really?","Tolkien kept that a mystery on purpose. Even Elrond calls him oldest and fatherless.","being sore he's missing from the films. He'd stop the plot cold for a song.","the-one-ring hobbits frodo merry"],
+["Sauron",2,"The Dark Lord, maker of the One Ring, who rules from Barad-dûr and hunts for it with everything he has.","Once a Maia and servant of the first Dark Lord, Sauron forged [[the-one-ring]] to master the other [[rings-of-power]], pouring much of his own strength into it. Overthrown but not destroyed when Isildur cut it from his hand, he rebuilds in [[mordor]], and falls for good when the Ring is unmade in [[mount-doom]].","He never imagines anyone would try to destroy the Ring rather than use it. That blind spot is the West's entire strategy.","Is he really a giant burning eye?","The Eye is his emblem and his gaze. In the books he has a form, though few ever see it.","picturing a literal lighthouse eye atop the tower. That's a film image.","the-one-ring mordor mount-doom nazgul rings-of-power saruman palantir orcs"],
+["Saruman",2,"Head of the wizards' order, who studied the enemy's craft too long and set himself up as a rival power.","Saruman the White leads the [[istari]] and the White Council, but his ring-lore turns into wanting [[the-one-ring]] himself. Through a [[palantir]] he falls under [[sauron]]'s sway, breeds Uruk-hai at [[isengard]], and is undone by the [[ents]]. He ends his days tormenting [[the-shire]] as Sharkey.","","Did he die at Orthanc?","In one film cut. In the book he lives to wreck the Shire, and dies at Wormtongue's hand.","skipping the Scouring. It's where his story actually ends.","isengard istari palantir sauron gandalf wormtongue scouring-of-the-shire ents orcs"],
+["Gollum",2,"Once a river-hobbit named Sméagol, twisted by five hundred years with the Ring into something wretched and split.","Sméagol kills his friend Déagol for [[the-one-ring]] and vanishes under the Misty Mountains until [[bilbo]] takes it. He trails it for decades, guides [[frodo]] and [[sam]] into [[mordor]], betrays them to [[shelob]], and at [[mount-doom]] bites the Ring free and tumbles into the fire with it.","","Why did Gandalf want him spared?","He sensed Gollum still had a part to play. He was right, at the very last second.","thinking the quest succeeded by Frodo's willpower. It succeeded because of mercy shown long before.","the-one-ring bilbo frodo sam shelob mount-doom hobbits"],
+["Nazgûl",2,"The nine Ringwraiths, once kings of Men, enslaved by the rings Sauron gave them. His most feared servants.","Each accepted one of the nine [[rings-of-power]] and slowly faded into a wraith bound to [[sauron]]'s will. They hunt [[frodo]] from [[the-shire]] to the Ford of Bruinen, and later ride winged beasts. Their captain is the [[witch-king]].","","Can they see?","Poorly by daylight. They feel the Ring's pull and sense the living.","thinking they're dead. They're faded and endless, and fall only when the Ring does.","witch-king rings-of-power sauron mordor frodo the-shire"],
+["Witch-king",2,"Lord of the Nazgûl, once king of Angmar, who leads Sauron's host against Minas Tirith.","He stabs [[frodo]] at Weathertop with a Morgul-blade, breaks the gate of [[minas-tirith]] and strikes down [[theoden]]. An old foretelling said no man would bring him down; [[merry]] and [[eowyn]] do it together at [[pelennor-fields]].","","Did he shatter Gandalf's staff?","Only in an extended film scene. In the book they face each other at the gate, and the horns of Rohan answer.","the staff scene. It isn't in the book.","nazgul eowyn merry theoden pelennor-fields minas-tirith frodo"],
+["Balrog",2,"A demon of shadow and flame from the ancient days, woken by the dwarves of Moria.","Delving after [[mithril]], the [[dwarves]] woke it, and it drove them from [[moria]]. It meets the Fellowship on the Bridge of Khazad-dûm, and [[gandalf]] falls with it, fighting from the deepest roots of the mountain to its peak.","","Does it have wings?","The text says its shadow spread like wings. Readers have argued ever since.","settling the wings debate either way with confidence.","moria gandalf dwarves mithril istari"],
+["Shelob",2,"A vast, ancient spider in the pass of Cirith Ungol, older than Sauron's rule there, serving only her hunger.","[[gollum]] leads [[frodo]] and [[sam]] into her lair, hoping she'll leave him the Ring. She stings Frodo; Sam drives her off with [[sting]] and the light of the [[phial-of-galadriel]].","","Is she one of Sauron's creatures?","No. He tolerates her as a watchdog. She answers to nobody.","thinking the light alone won the fight. Sam wounds her deeply, too.","sam frodo gollum sting phial-of-galadriel mordor"],
+["Orcs",2,"Foot soldiers of Sauron and Saruman. Brutal, quarrelsome, and forever at each other's throats.","Orcs swarm out of [[mordor]] and the mountains, while [[saruman]] breeds the bigger Uruk-hai at [[isengard]]. Their bickering saves [[frodo]] more than once, most of all in the tower of Cirith Ungol, where they slaughter one another over a mithril shirt.","","Why do they keep fighting each other?","Hatred holds them together and tears them apart. It's Mordor's quiet weakness.","treating every orc as the same. Mountain goblins, Mordor orcs and Uruk-hai differ.","sauron saruman isengard mordor boromir moria mithril"],
+["Wormtongue",2,"Gríma, Théoden's adviser in secret league with Saruman, whose counsel rots the king's will.","Gríma whispers despair to [[theoden]] and covets [[eowyn]]. Unmasked by [[gandalf]], he flees to [[saruman]], follows him all the way to [[the-shire]], and in the end turns on his master at Bag End.","","Who hurls the seeing-stone from Orthanc?","Wormtongue, aiming at someone. He misses, and gives the West a weapon.","forgetting where his story ends. It's in the Shire, not Isengard.","theoden saruman eowyn rohan scouring-of-the-shire palantir"],
+["The Shire",3,"The green, quiet country of the hobbits, where the story begins and, painfully, ends.","A land of farms, inns, gardens and pipe-weed in the northwest, watched over, without knowing it, by Rangers like [[aragorn]]. [[frodo]] sets out from Bag End and comes home to find it fenced and smoking under [[saruman]], which sparks the [[scouring-of-the-shire]].","","Why do hobbits ignore the wider world?","The Rangers kept it safe enough that they never had to know.","assuming the war passed the Shire by. It's the last battlefield.","hobbits frodo sam bilbo bree scouring-of-the-shire"],
+["Bree",3,"A crossroads village of Men and hobbits, home of the Prancing Pony, where Frodo first meets Strider.","Bree sits where the Great East Road meets the old North Road. At the Prancing Pony the hobbits receive a long-delayed letter from [[gandalf]], catch the eye of the [[nazgul]], and meet [[aragorn]].","","Is the innkeeper reliable?","Kind, busy and forgetful. He forgot to send Gandalf's letter, which nearly ruined everything.","assuming Bree is a hobbit town. Most of its folk are Men.","aragorn the-shire nazgul hobbits"],
+["Rivendell",3,"Elrond's hidden valley, the Last Homely House east of the Sea. A place of rest, song and counsel.","Imladris lies in a deep cleft below the Misty Mountains. [[frodo]] heals there from his wound, [[bilbo]] retires there, and the [[council-of-elrond]] forms the Fellowship. Vilya, one of the [[three-rings]], quietly upholds its peace.","","Why does time feel strange there?","Places guarded by the Three hold back weariness. Days slip past unnoticed.","imagining a city. It's a house in a valley, and better for it.","elrond council-of-elrond bilbo arwen three-rings elves aragorn"],
+["Moria",3,"Khazad-dûm, the vast abandoned realm of the Dwarves beneath the Misty Mountains, where a Balrog waits.","The greatest dwarf-kingdom grew rich on veins of [[mithril]], until the [[dwarves]] dug too deep and woke the [[balrog]]. Crossing it, [[gimli]] finds Balin's tomb, [[pippin]] drops his stone, and [[gandalf]] falls at the bridge.","","How do you open the West-gate?","Say the Elvish word for friend. The answer was carved on the door all along.","taking it for an orc-hole. It was the greatest work of the Dwarves.","dwarves balrog mithril gimli gandalf orcs pippin"],
+["Lothlórien",3,"The golden wood of Galadriel, where mallorn trees grow and time and grief seem to move slower.","Guarded by Nenya, one of the [[three-rings]], Lórien is the last realm where the Elder Days linger. The Fellowship shelters there after [[moria]], receives gifts from [[galadriel]], and leaves by river in Elven boats with [[lembas]] and grey cloaks.","","Why did a month pass when it felt like days?","The hobbits lost count. Lórien's peace keeps a different calendar.","thinking its Elves will stay forever. They are fading and going west.","galadriel elves three-rings gimli lembas phial-of-galadriel"],
+["Rohan",3,"The horse-lands of the Rohirrim, great riders who answer Gondor's call in its darkest hour.","Rohan was granted by [[gondor]] long ago in thanks for aid, and the old oath is repaid at [[pelennor-fields]]. Its king [[theoden]] rules from the golden hall at Edoras; its stronghold is [[helms-deep]].","","Why do they ride for Gondor so quickly?","An ancient oath, and a red arrow. They muster within days.","calling them a horde. They're a proud, settled people with long memories.","theoden eowyn helms-deep gondor wormtongue pelennor-fields isengard"],
+["Helm's Deep",3,"Rohan's fortress-refuge in the White Mountains, where Théoden's men hold out one long night against Saruman.","The Hornburg and the Deeping Wall shelter [[rohan]]'s soldiers against the Uruk-hai of [[isengard]]. At dawn [[gandalf]] arrives with reinforcements, and a forest of Huorns swallows the fleeing [[orcs]].","","Did an Elf army come to help?","Only in the films. In the book the only Elf at the wall is Legolas.","the Elven reinforcements. They're a film invention.","rohan theoden gimli legolas isengard orcs ents"],
+["Isengard",3,"Saruman's ring-walled stronghold, with the black tower Orthanc at its heart.","Once a fair fortress of [[gondor]], Isengard becomes [[saruman]]'s forge and breeding ground for Uruk-hai. The [[ents]] break its walls and flood it. Orthanc itself, unbreakable, keeps one of the [[palantir:seeing-stones]].","","Who guards it afterwards?","Treebeard keeps watch, and is soft-hearted enough to let Saruman walk free.","thinking the Ents toppled Orthanc. They couldn't scratch it.","saruman ents treebeard palantir orcs wormtongue"],
+["Gondor",3,"The great southern kingdom of Men, founded by exiles from Númenor, standing first against Mordor.","Stewards have ruled Gondor for nearly a thousand years while its throne waits for a king. Its capital is [[minas-tirith]]; its captains include [[boromir]] and [[faramir]]. [[aragorn]] claims the crown once the war is won.","","Why is there no king?","The southern line failed. Aragorn comes from the northern line of Isildur.","thinking the Stewards were usurpers. They held the throne in trust.","minas-tirith aragorn boromir faramir mordor rohan anduril"],
+["Minas Tirith",3,"The White City, capital of Gondor, rising in seven walled tiers against the mountain.","Here the Steward Denethor rules, [[pippin]] swears his service, and the great siege breaks on the [[pelennor-fields]] below. [[aragorn]] is crowned before its gates.","","How many levels does it have?","Seven, each wall higher than the last, with the Citadel crowning them.","thinking Denethor simply went mad. He'd been looking into a seeing-stone that showed him only despair.","gondor pelennor-fields aragorn pippin faramir gandalf palantir"],
+["Mordor",3,"Sauron's realm in the southeast, walled by mountains, holding Barad-dûr and Mount Doom.","Ringed by mountains on three sides, Mordor holds [[sauron]]'s tower and [[mount-doom]]. [[frodo]] and [[sam]] cross it on foot after [[shelob]]'s pass, while [[aragorn]]'s small army draws the Eye toward the Black Gate.","","You can't just walk in, can you?","Two hobbits did, by the back door, with a guide who wanted them dead.","picturing it all ash. Slave-worked farms lie in the south, around the inland sea.","sauron mount-doom nazgul orcs frodo sam shelob gondor aragorn"],
+["Mount Doom",3,"Orodruin, the volcano where the One Ring was forged, and the only fire that can unmake it.","In the Crack of Doom, [[sauron]] made [[the-one-ring]]. [[frodo]] reaches the brink and claims the Ring for himself; [[gollum]] seizes it and falls into the fire. [[mordor]]'s towers crumble with it.","","Couldn't the eagles have flown it there?","A favourite fan argument. In the story, the Eye and the winged Nazgûl would have seen them coming.","thinking Frodo throws it in. He doesn't, and that's the point.","the-one-ring sauron frodo gollum sam mordor"],
+["The One Ring",4,"Sauron's master ring, forged to rule all the others. It carries his will and longs to return to him.","A plain gold band that makes a mortal wearer invisible and stretches out their life, at a terrible cost. It passes from Isildur to the river, to [[gollum]], [[bilbo]] and [[frodo]], working on everyone who holds it. Only the fire of [[mount-doom]], where it was made, can unmake it.","Thrown into a hearth, it shows letters of fire in the Black Speech. Gandalf uses that very test in Bag End to be sure what it is.","Why not just hide it somewhere safe?","Sauron would find it in the end, and the Ring itself wants to be found.","thinking it's dangerous only when worn. Carrying it is enough.","sauron rings-of-power mount-doom frodo bilbo gollum boromir galadriel tom-bombadil"],
+["Rings of Power",4,"The rings forged in the Second Age: three for the Elves, seven for the Dwarves, nine for Men, and one above them all.","Elven-smiths of Eregion, led by Celebrimbor, made them with [[sauron]]'s secret help, and he forged [[the-one-ring]] to master them. The nine made the [[nazgul]]; the seven stirred the [[dwarves]]' greed; the [[three-rings]] he never touched.","","Did Sauron make all of them?","No. Celebrimbor made the Three alone, and hid them.","thinking the Dwarves became wraiths. Their rings fed greed, not fading.","the-one-ring three-rings nazgul sauron dwarves elves"],
+["Three Rings",4,"Narya, Nenya and Vilya, the Elven rings of fire, water and air, made to preserve and to heal.","Kept hidden from [[sauron]], they are worn by [[elrond]] (Vilya), [[galadriel]] (Nenya) and [[gandalf]] (Narya). Their power holds [[rivendell]] and [[lothlorien]] in timeless peace, and it fades once the One is destroyed.","","So destroying the One hurts the Elves too?","Yes. They knew that winning meant their own age would end.","forgetting Gandalf wears one. It's revealed only at the Havens.","elrond galadriel gandalf rings-of-power rivendell lothlorien grey-havens"],
+["Andúril",4,"Flame of the West: the sword Narsil, broken when Sauron fell and reforged for Aragorn.","Narsil's shard cut [[the-one-ring]] from [[sauron]]'s hand. Isildur's heirs kept the pieces until smiths in [[rivendell]] reforged it before the Fellowship set out, and [[aragorn]] carries it to war.","","When was it reforged?","In the book, before the company leaves Rivendell.","the films' timeline, where it arrives late in the war.","aragorn sauron rivendell gondor the-one-ring"],
+["Sting",4,"Bilbo's Elvish blade that glows blue when orcs are near, later Frodo's and then Sam's.","Found in a troll-hoard, it serves [[bilbo]] against the spiders of Mirkwood, then [[frodo]] in [[moria]], and [[sam]] against [[shelob]].","","Why does it glow?","Old Elvish blades were made to warn of orcs nearby.","calling it a magic sword in battle. It warns, and it cuts well. That's all.","bilbo frodo sam shelob orcs elves"],
+["Mithril",4,"True-silver: light, strong, gleaming metal found only in Moria. Worth more than the Shire.","The [[dwarves]] of [[moria]] mined it until the [[balrog]] woke. [[bilbo]] gives [[frodo]] a mithril coat, which turns an orc-spear in Moria and later causes a deadly brawl among [[orcs]].","","How much is the shirt worth?","By Gandalf's reckoning, more than the whole Shire and everything in it.","assuming Bilbo knew its value. Even he underrated it.","moria dwarves balrog bilbo frodo orcs"],
+["Palantír",4,"Seeing-stones from Númenor that link far-off towers. Perilous when the other end belongs to Sauron.","[[saruman]] uses the stone of Orthanc and is snared by [[sauron]]. [[pippin]] gazes in and is seen. [[aragorn]] wrestles a stone to his own will to bait the Enemy. Denethor's stone in [[minas-tirith]] shows him only defeat.","","Can they show the future?","They show what is, bent by whoever holds the stronger will.","thinking they lie. They show truth, chosen carefully.","saruman sauron pippin aragorn isengard minas-tirith wormtongue"],
+["Phial of Galadriel",4,"A crystal vial holding light from Eärendil's star, Galadriel's gift to Frodo for dark places.","In deep darkness it blazes. It drives back [[shelob]] and breaks the silent Watchers at Cirith Ungol. [[galadriel]] gives it to [[frodo]]; [[sam]] wields it to save him.","","What's inside?","Starlight caught in water from her fountain.","calling it a lamp. It holds some of the oldest light in the sky.","galadriel frodo sam shelob lothlorien"],
+["Lembas",4,"Elvish waybread: one small cake keeps a traveller going through a full day of hard road.","Given in [[lothlorien]], it keeps [[frodo]] and [[sam]] alive across [[mordor]] when nothing else is left. [[gollum]] can't bear the taste of it.","","Why does Gollum hate it?","It's made by Elves with care and blessing. To him it tastes of dust.","thinking it's just good bread. Its virtue feeds the will as well as the body.","lothlorien elves frodo sam gollum galadriel"],
+["Hobbits",5,"Small, sturdy folk who love food, gardens, pipes and quiet. Underestimated by everyone, themselves included.","Hobbits live in [[the-shire]] and around [[bree]]. [[sauron]] never gives them a thought, which is exactly how [[frodo]], [[sam]], [[merry]] and [[pippin]] turn the war.","","Why hobbits, of all people?","Because their smallness is a strength. The great would have kept the Ring.","calling them halflings to their faces. That's what Men call them.","the-shire bree frodo sam merry pippin bilbo gollum"],
+["Elves",5,"The Firstborn: immortal, bound to the world, now fading and sailing west.","Elves still dwell in [[rivendell]], [[lothlorien]] and Mirkwood, but their time in Middle-earth is ending. They keep the [[three-rings]] and depart from the [[grey-havens]].","","Can Elves die?","By violence or grief, yes. Their spirits go to the halls in the West.","thinking all Elves are the same. Their kindreds and histories differ greatly.","rivendell lothlorien legolas elrond galadriel arwen three-rings grey-havens"],
+["Dwarves",5,"Stone-loving smiths and miners, proud, stubborn and loyal, made by the smith of the Valar.","Dwarves delved [[moria]] and mined [[mithril]]. They took seven of the [[rings-of-power]], which kindled their greed for gold. [[gimli]] speaks for them in the Fellowship.","","Are there Dwarf-women?","Yes. To outsiders they look so like Dwarf-men that Men assume there are none.","repeating the old joke as fact.","gimli moria mithril rings-of-power balrog"],
+["Ents",5,"Tree-herds, shepherds of the forest: slow to anger, terrible once roused.","Led by [[treebeard]], they march on [[isengard]] after [[saruman]] fells their trees. Their Entwives were lost long ago, and the Ents still search for them.","","Where did the Entwives go?","No one knows. The Ents have looked for ages.","confusing Ents with Huorns, the half-wakened trees that swallow the orcs at Helm's Deep.","treebeard isengard saruman merry pippin helms-deep"],
+["Istari",5,"The five wizards, Maiar sent from the West in the Third Age to help the Free Peoples resist Sauron.","[[gandalf]], [[saruman]], Radagast and two Blue Wizards arrive as old men. They were forbidden to dominate or to meet [[sauron]]'s power with power. Of the five, only Gandalf stays true to the task.","","Where did the Blue Wizards go?","Into the East. Their fate is left untold.","thinking wizards are clever humans. They are spirits older than the world's Sun.","gandalf saruman sauron balrog"],
+["Council of Elrond",5,"The gathering in Rivendell where the Free Peoples decide the Ring must be destroyed, and the Fellowship forms.","Envoys arrive in [[rivendell]] for different reasons and find themselves summoned by [[elrond]]. They hear the Ring's long history, and [[frodo]] volunteers. Nine walkers set out to match the nine Riders.","","Who chose nine?","Elrond, to answer the nine [[nazgul]].","thinking it was a planned summit. Each guest came for a reason of their own.","elrond frodo rivendell aragorn boromir legolas gimli gandalf"],
+["Breaking of the Fellowship",5,"The scattering at Amon Hen after Boromir's fall, splitting the company onto separate roads.","Near the falls of Rauros, [[boromir]] tries to take the Ring. [[frodo]] flees east with [[sam]]; [[merry]] and [[pippin]] are carried off; Boromir dies defending them; [[aragorn]], Legolas and Gimli give chase.","","Was it a failure?","Every road that splits there turns out to be needed.","seeing it as the end of the company. Each part matters.","boromir frodo sam merry pippin aragorn"],
+["Pelennor Fields",5,"The great battle before Minas Tirith, decided by the Rohirrim's charge and Aragorn's black ships.","With [[minas-tirith]] besieged, [[rohan]] arrives at dawn. [[theoden]] falls, [[eowyn]] and [[merry]] destroy the [[witch-king]], and [[aragorn]] arrives aboard captured ships of the Corsairs.","","Who's on the ships?","Men of Gondor's southern lands. The Dead were released before then.","the films' ghost army sweeping the field. In the book the Dead never reach it.","minas-tirith rohan theoden eowyn merry witch-king aragorn gondor"],
+["Scouring of the Shire",5,"The hobbits' homecoming fight against Saruman's ruffians. Cut from the films, and essential to the book.","Returning home, [[frodo]], [[sam]], [[merry]] and [[pippin]] find [[the-shire]] ruined by [[saruman]] and [[wormtongue]]. They rouse the hobbits and drive out the ruffians at the Battle of Bywater.","","Why does the book include it?","The war reaches home. Nowhere is spared, and the hobbits have grown.","assuming the films covered it.","the-shire saruman wormtongue frodo sam merry pippin"],
+["Grey Havens",5,"The harbour in the far west where Elves take ship over the Sea, and where Frodo departs.","Círdan the Shipwright keeps the Havens. [[frodo]], [[bilbo]], [[gandalf]], [[elrond]] and [[galadriel]] sail from here together.","","Did Sam ever go?","Long after, as the last Ring-bearer, so the tale goes.","picturing a death. It's a journey.","frodo bilbo gandalf elrond galadriel sam elves three-rings"]
+];
+
+/* ---------- build graph ---------- */
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const T=RAW.map((r,i)=>({i,id:slug(r[0]),n:r[0],N:r[0].toUpperCase(),c:r[1],s:r[2],f:r[3],m:r[4],q:r[5],a:r[6],v:r[7],l:r[8].split(' ').filter(Boolean)}));
+const byId={};T.forEach(t=>byId[t.id]=t);
+const nb=T.map(()=>new Set());
+const link=(a,id)=>{const b=byId[id];if(!b){console.warn('missing',id);return}if(b.i!==a){nb[a].add(b.i);nb[b.i].add(a)}};
+T.forEach(t=>{t.l.forEach(id=>link(t.i,id));(t.f+' '+t.m).replace(/\[\[([a-z0-9-]+)/g,(_,id)=>link(t.i,id))});
+const E=[];nb.forEach((s,a)=>s.forEach(b=>{if(a<b)E.push([a,b])}));
+const NT=T.length;
+
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const AN=[[1,.2,.3],[-.2,1,-.3],[.3,-.4,1],[-1,-.2,.2],[.2,-1,-.4],[-.3,.3,-1]].map(v=>{const l=Math.hypot(...v);return v.map(x=>x/l*175)});
+const P3=T.map(t=>{const a=AN[t.c];return{x:a[0]+(rnd()-.5)*120,y:a[1]+(rnd()-.5)*120,z:a[2]+(rnd()-.5)*120,vx:0,vy:0,vz:0}});
+for(let it=0;it<520;it++){
+  const cool=1-it/600;
+  for(let i=0;i<NT;i++)for(let j=i+1;j<NT;j++){const p=P3[i],q=P3[j];let dx=p.x-q.x,dy=p.y-q.y,dz=p.z-q.z;const d2=dx*dx+dy*dy+dz*dz+1,d=Math.sqrt(d2),f=2600/d2/d;p.vx+=dx*f;p.vy+=dy*f;p.vz+=dz*f;q.vx-=dx*f;q.vy-=dy*f;q.vz-=dz*f}
+  for(const[a,b]of E){const p=P3[a],q=P3[b];const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz)+.01,k=(d-85)*.012/d;p.vx+=dx*k;p.vy+=dy*k;p.vz+=dz*k;q.vx-=dx*k;q.vy-=dy*k;q.vz-=dz*k}
+  T.forEach((t,i)=>{const p=P3[i],a=AN[t.c];p.vx+=(a[0]-p.x)*.005-p.x*.002;p.vy+=(a[1]-p.y)*.005-p.y*.002;p.vz+=(a[2]-p.z)*.005-p.z*.002;p.vx*=.8*cool;p.vy*=.8*cool;p.vz*=.8*cool;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz});
+}
+{let cx=0,cy=0,cz=0;P3.forEach(p=>{cx+=p.x;cy+=p.y;cz+=p.z});cx/=NT;cy/=NT;cz/=NT;let mx=0;P3.forEach(p=>{p.x-=cx;p.y-=cy;p.z-=cz;mx=Math.max(mx,Math.hypot(p.x,p.y,p.z))});const sc=290/mx;P3.forEach(p=>{p.x*=sc;p.y*=sc;p.z*=sc})}
+T.forEach((t,i)=>{t.r=5.5+Math.sqrt(nb[i].size)*3.3;t.tone=rnd()*.28;t.dl=Math.hypot(P3[i].x,P3[i].y,P3[i].z)/290*650+rnd()*250;t.ph=rnd()*6.28});
+
+/* ---------- state ---------- */
+const $=s=>document.querySelector(s);
+const root=document.documentElement,body=document.body;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mob=()=>innerWidth<=720;
+const store={get(k,d){try{const v=localStorage.getItem('lex.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lex.'+k,JSON.stringify(v))}catch(e){}}};
+const visited=new Set(store.get('seen',[]).map(id=>byId[id]?byId[id].i:-1).filter(i=>i>=0));
+let trail=store.get('trail',[]).filter(id=>byId[id]);
+let sel=null,hov=null,chipHov=null,hoverCat=null,catF=null,q='',fset=null,act=-1;
+const BASE=780;
+const cam={yaw:.7,pitch:-.22,dist:BASE,tx:0,ty:0,tz:0},goal={dist:BASE,tx:0,ty:0,tz:0};
+let yawV=0,pitchV=0,idleUntil=0,bloom=null,pwC=0,shC=0;
+
+/* ---------- colours ---------- */
+let BG=[235,234,230],INK=[22,22,22];
+const hex=s=>{s=s.trim().replace('#','');if(s.length===3)s=s.split('').map(c=>c+c).join('');const n=parseInt(s,16);return[n>>16&255,n>>8&255,n&255]};
+let GOLD=[168,118,28],FLY=[176,130,58];
+function readCols(){const cs=getComputedStyle(root);BG=hex(cs.getPropertyValue('--bg'));INK=hex(cs.getPropertyValue('--ink'));GOLD=hex(cs.getPropertyValue('--gold'));FLY=hex(cs.getPropertyValue('--fly'))}
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const mix=(t,a=1)=>{t=Math.max(0,Math.min(1,t));return`rgba(${INK[0]+(BG[0]-INK[0])*t|0},${INK[1]+(BG[1]-INK[1])*t|0},${INK[2]+(BG[2]-INK[2])*t|0},${a})`};
+const PALS=['parchment','shire','rivendell','mordor'];const PALN={parchment:'The Red Book',shire:'The Shire',rivendell:'Rivendell',mordor:'Mordor'};
+let pal=store.get('pal',null);if(pal&&PALS.includes(pal))root.dataset.pal=pal;
+readCols();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(readCols,30));
+new MutationObserver(()=>setTimeout(readCols,30)).observe(root,{attributes:true,attributeFilter:['data-theme','data-pal']});
+
+/* ---------- sound ---------- */
+let ac=null,snd=store.get('snd',false);
+const NOTES=[293.66,329.63,349.23,392,440,493.88];
+function tone(f,dur=.09,g=.035,type='triangle',when=0){if(!snd||!ac)return;const t0=ac.currentTime+when;dur=Math.max(dur*2.6,.25);[[1,1],[2,.35],[3,.12]].forEach(([h,m])=>{const o=ac.createOscillator(),v=ac.createGain();o.type=h===1?type:'sine';o.frequency.value=f*h;v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g*m,t0+.006);v.gain.exponentialRampToValueAtTime(.0001,t0+dur/h);o.connect(v).connect(ac.destination);o.start(t0);o.stop(t0+dur+.05)})}
+const sndB=$('#sndB');
+function setSnd(on){snd=on;sndB.classList.toggle('off',!on);store.set('snd',on);if(on&&!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){snd=false}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
+sndB.classList.toggle('off',!snd);
+sndB.onclick=()=>{setSnd(!snd);if(snd){tone(293.66,.12,.04);tone(440,.14,.03,'triangle',.09);tone(587.33,.18,.025,'triangle',.18)}};
+
+$('#palB').onclick=()=>{const dark=BG[0]<80;const cur=root.dataset.pal||(dark?'mordor':'parchment');pal=PALS[(PALS.indexOf(cur)+1)%PALS.length];root.dataset.pal=pal;store.set('pal',pal);say(PALN[pal]);tone(pal==='mordor'?147:330,.3,.035,'triangle')};
+
+/* ---------- canvas ---------- */
+const cv=$('#g'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0}
+addEventListener('resize',size);size();
+const PJ=T.map(()=>({x:0,y:0,r:0,d:0,z:0,b:0}));
+let order=T.map((_,i)=>i),CX=0,CY=0;
+const RING=byId['the-one-ring'].i,cmpS=$('#cmpS');
+const FF=Array.from({length:44},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6.28,s:.35+Math.random()*.65}));
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const kk=RM?1:1-Math.exp(-dt*3.4);
+  for(const k in goal)cam[k]+=(goal[k]-cam[k])*kk;
+  if(!drag){cam.yaw+=yawV;cam.pitch=Math.max(-1.25,Math.min(1.25,cam.pitch+pitchV));yawV*=.93;pitchV*=.9;if(!RM&&now>idleUntil)cam.yaw+=dt*(sel!=null?.045:.03)}
+  const open=body.classList.contains('open');
+  const pwG=open&&!mob()?$('#panel').offsetWidth:0,shG=open&&mob()?$('#panel').offsetHeight:0;
+  pwC+=(pwG-pwC)*(RM?1:1-Math.exp(-dt*6));shC+=(shG-shC)*(RM?1:1-Math.exp(-dt*6));
+  const vw=W-pwC,vh=H-shC;CX=vw/2;CY=vh/2+(mob()?14:0);
+  const K=Math.max(.42,Math.min(vw,vh)/700),F=760;
+  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  for(let i=0;i<NT;i++){
+    const p=P3[i],t=T[i],bob=RM?0:Math.sin(now/1600+t.ph)*2.2;
+    const x=p.x-cam.tx,y=p.y+bob-cam.ty,z=p.z-cam.tz;
+    const x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+    const zc=Math.max(40,z2+cam.dist),s=F/zc*K,o=PJ[i];
+    o.b=bloom==null?0:ease((now-bloom-t.dl)/850);
+    o.x=CX+x1*s;o.y=CY+y1*s;o.r=t.r*s*(.35+.65*o.b);o.z=zc;o.s=s;
+    o.d=Math.max(0,Math.min(1,(zc-(cam.dist-300))/600));
+  }
+  order.sort((a,b)=>PJ[b].z-PJ[a].z);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  /* fireflies, or embers in Mordor */
+  {const ember=BG[0]<80;for(const f of FF){if(!RM){f.y-=dt*f.s*(ember?.022:.008);f.x+=Math.sin(now/2600+f.p)*dt*.006;if(f.y<-.02){f.y=1.02;f.x=Math.random()}}
+    const tw=.5+.5*Math.sin(now/(ember?380:900)*f.s+f.p),a=(ember?.55:.42)*tw*(bloom==null?0:Math.min(1,(now-bloom)/1500));if(a<.03)continue;
+    const x=f.x*W,y=f.y*H,r=1+f.s*1.4;ctx.fillStyle=rgba(FLY,a*.22);ctx.beginPath();ctx.arc(x,y,r*3.2,0,6.2832);ctx.fill();ctx.fillStyle=rgba(FLY,a);ctx.beginPath();ctx.arc(x,y,r*.75,0,6.2832);ctx.fill()}}
+  cmpS.style.transform=`rotate(${(-cam.yaw*57.3).toFixed(1)}deg)`;
+  const hv=chipHov!=null?chipHov:hov;
+  const focus=sel!=null?sel:hv;
+  const fs=focus!=null?new Set([focus,...nb[focus]]):null;
+  /* edges */
+  ctx.lineWidth=.8;
+  if(fset&&focus==null){ctx.strokeStyle=mix(.55,.35);ctx.beginPath();for(const[a,b]of E)if(fset.has(a)&&fset.has(b)){ctx.moveTo(PJ[a].x,PJ[a].y);ctx.lineTo(PJ[b].x,PJ[b].y)}ctx.stroke()}
+  const drawStar=(c,al,pa)=>{const f=PJ[c];for(const j of nb[c]){const p=PJ[j];ctx.strokeStyle=mix(.25,al*Math.min(f.b,p.b));ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(p.x,p.y);ctx.stroke();if(pa&&!RM){ctx.fillStyle=mix(.05,.75*p.b);for(let k=0;k<3;k++){const u=(now/1000*.32+k/3+j*.137)%1;ctx.fillRect(p.x+(f.x-p.x)*u-1,p.y+(f.y-p.y)*u-1,2,2)}}}};
+  if(focus!=null)drawStar(focus,.4,true);
+  if(sel!=null&&hv!=null&&hv!==sel)drawStar(hv,.18,false);
+  /* nodes */
+  for(const i of order){
+    const o=PJ[i],t=T[i];if(o.b<=0||o.r<.5)continue;
+    let c=.1+.58*o.d+t.tone,a=o.b;
+    if(fs&&!fs.has(i))c=Math.max(c,.8+.1*o.d);
+    if(fset&&!fset.has(i)){c=Math.max(c,.88);a*=.7}
+    if(hoverCat!=null&&!fs&&t.c!==hoverCat)c=Math.max(c,.82);
+    if(i===sel)c=.04;else if(i===hv)c=Math.min(c,.14);
+    if(i===RING){const g=.5+.5*Math.sin(now/900),fade=(fs&&!fs.has(i))||(fset&&!fset.has(i))?.35:1;
+      const hal=ctx.createRadialGradient(o.x,o.y,o.r*.6,o.x,o.y,o.r*(2.6+g*.5));hal.addColorStop(0,rgba(GOLD,.32*a*fade));hal.addColorStop(1,rgba(GOLD,0));ctx.fillStyle=hal;ctx.beginPath();ctx.arc(o.x,o.y,o.r*3.2,0,6.2832);ctx.fill();
+      ctx.lineWidth=Math.max(1.6,o.r*.36);ctx.strokeStyle=rgba(GOLD,a*fade);ctx.beginPath();ctx.arc(o.x,o.y,o.r*.8,0,6.2832);ctx.stroke();
+      ctx.lineWidth=Math.max(.8,o.r*.09);ctx.strokeStyle=`rgba(255,240,200,${.55*a*fade})`;ctx.beginPath();ctx.arc(o.x,o.y,o.r*.86,-2.6+now/2200,-1.3+now/2200);ctx.stroke();continue}
+    ctx.fillStyle=mix(c,a);ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,6.2832);ctx.fill();
+    if(visited.has(i)&&o.r>5&&i!==sel){ctx.fillStyle=mix(1,.75*a);ctx.beginPath();ctx.arc(o.x,o.y,Math.max(1.2,o.r*.16),0,6.2832);ctx.fill()}
+  }
+  if(sel!=null){const o=PJ[sel];ctx.strokeStyle=mix(1,1);ctx.lineWidth=3;ctx.beginPath();ctx.arc(o.x,o.y,o.r+2.5,0,6.2832);ctx.stroke();ctx.strokeStyle=mix(.05,.9);ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(o.x,o.y,o.r+5,0,6.2832);ctx.stroke();
+    if(!RM){const pr=(now%2400)/2400;ctx.strokeStyle=mix(.3,.35*(1-pr));ctx.beginPath();ctx.arc(o.x,o.y,o.r+5+pr*22,0,6.2832);ctx.stroke()}}
+  /* labels */
+  const cand=[];
+  for(const i of order){const o=PJ[i],t=T[i];if(o.b<.6)continue;let pr=0,la=0,big=0;
+    if(i===sel){pr=1e4;la=1;big=2}else if(i===hv){pr=9e3;la=1;big=1}
+    else if(fs){if(fs.has(i)){pr=500+o.r;la=.9-.35*o.d}else{pr=o.r*.1;la=o.d<.35?.13:0}}
+    else if(fset){if(fset.has(i)){pr=400+o.r;la=.95-.3*o.d}}
+    else if(hoverCat!=null&&t.c===hoverCat){pr=300+o.r;la=.9-.3*o.d}
+    else{la=o.d<.6?.78-o.d*1.05:0;pr=o.r-o.d*30}
+    if(la>.06)cand.push([pr,i,la*o.b,big])}
+  cand.sort((a,b)=>b[0]-a[0]);
+  const placed=[];ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  for(const[pr,i,la,big]of cand){const o=PJ[i];const fz=big===2?17:big===1?15:Math.max(12,Math.min(15,11.5+o.s*2.2));
+    ctx.font=`${big?700:600} ${fz}px "Cormorant SC","Cormorant Garamond",Georgia,serif`;if('letterSpacing'in ctx)ctx.letterSpacing=(fz*.09).toFixed(1)+'px';
+    const w=ctx.measureText(T[i].N).width,x0=o.x-w/2-3,y1=o.y-o.r-6,y0=y1-fz-2;
+    if(pr<9e3&&placed.some(r=>x0<r[2]&&x0+w+6>r[0]&&y0<r[3]&&y1+2>r[1]))continue;
+    placed.push([x0,y0,x0+w+6,y1+2]);
+    ctx.lineWidth=3;ctx.strokeStyle=mix(1,.7*la);ctx.strokeText(T[i].N,o.x,y1);
+    ctx.fillStyle=mix(big?0:.15,la);ctx.fillText(T[i].N,o.x,y1)}
+  if('letterSpacing'in ctx)ctx.letterSpacing='0px';
+  /* tooltip */
+  const tip=$('#tip');
+  if(hov!=null&&hov!==sel&&!touchy){const o=PJ[hov];let x=o.x+o.r+14,y=o.y-18;if(x+260>W-pwC)x=o.x-o.r-14-250;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,Math.min(H-110,y))+'px';if(tip.dataset.i!=hov){tip.dataset.i=hov;tip.innerHTML=`<b>${CATS[T[hov].c]}</b>${esc(T[hov].s)}`}tip.classList.add('on')}else tip.classList.remove('on');
+  requestAnimationFrame(frame);
+}
+
+/* ---------- pointer ---------- */
+let drag=false,moved=0,lx=0,ly=0,touchy=false;const pts=new Map();let pinch0=0,pinchD=0;
+function pick(x,y){for(let k=order.length-1;k>=0;k--){const i=order[k],o=PJ[i];if(o.b<.5)continue;if(fset&&!fset.has(i)&&i!==sel)continue;const dx=x-o.x,dy=y-o.y,r=Math.max(o.r+3,touchy?14:7);if(dx*dx+dy*dy<r*r)return i}return null}
+cv.addEventListener('pointerdown',e=>{touchy=e.pointerType==='touch';cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);pinchD=goal.dist}drag=true;moved=0;lx=e.clientX;ly=e.clientY;yawV=pitchV=0;idleUntil=performance.now()+3000});
+cv.addEventListener('pointermove',e=>{
+  if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(drag&&pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0)goal.dist=Math.max(240,Math.min(1500,pinchD*pinch0/d));moved=99;return}
+  if(drag){const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(moved>4){cv.classList.add('drag');cam.yaw+=dx*.005;cam.pitch=Math.max(-1.25,Math.min(1.25,cam.pitch+dy*.004));yawV=dx*.005;pitchV=dy*.003;idleUntil=performance.now()+3000}return}
+  const h=pick(e.clientX,e.clientY);if(h!==hov){hov=h;cv.classList.toggle('hot',h!=null);if(h!=null)tone(NOTES[T[h].c]*(PJ[h].d>.5?.5:1),.07,.022)}
+});
+const up=e=>{pts.delete(e.pointerId);if(pts.size>0)return;cv.classList.remove('drag');if(drag&&moved<6){const h=pick(e.clientX,e.clientY);if(h!=null)select(h);else if(sel!=null)close()}drag=false;pinch0=0};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{if(!drag){hov=null;cv.classList.remove('hot')}});
+cv.addEventListener('wheel',e=>{e.preventDefault();goal.dist=Math.max(240,Math.min(1500,goal.dist*Math.exp(e.deltaY*.0011)));idleUntil=performance.now()+2500},{passive:false});
+
+/* ---------- panel ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const disp=t=>t.n;
+const rich=s=>esc(s).replace(/\[\[([a-z0-9-]+)(?::([^\]]+))?\]\]/g,(_,id,tx)=>{const t=byId[id];return t?`<a class="tl" href="#${id}" data-id="${id}">${tx||disp(t)}</a>`:(tx||id)});
+const plain=s=>s.replace(/\[\[([a-z0-9-]+)(?::([^\]]+))?\]\]/g,(_,id,tx)=>tx||(byId[id]?disp(byId[id]):id));
+const pin=$('#pin'),panel=$('#panel');
+const ic={copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg>',link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',dice:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".8" fill="currentColor"/><circle cx="15" cy="15" r=".8" fill="currentColor"/><circle cx="15" cy="9" r=".8" fill="currentColor"/><circle cx="9" cy="15" r=".8" fill="currentColor"/></svg>'};
+function render(i){const t=T[i];const links=[...nb[i]].sort((a,b)=>T[a].n.localeCompare(T[b].n));
+  const tr=trail.filter(id=>id!==t.id).slice(-6);
+  pin.innerHTML=`<div class="ph"><span class="mono" style="color:var(--mute)">${esc(CATS[t.c])}</span><span class="idx mono"><b>${i+1}</b> / ${NT}</span><button class="circ" id="xB" aria-label="Close entry"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
+  <div class="ct"><h2 id="pt">${esc(t.n)}</h2><p class="lede">${esc(t.s)}</p>
+  <div class="sec"><span class="lab mono">Lore</span><p class="full">${rich(t.f)}</p>${t.m?`<div class="more" id="more"><div><p>${rich(t.m)}</p></div></div><button class="rm mono" id="rmB" aria-expanded="false">Read more <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>`:''}</div>
+  <div class="sec"><span class="lab mono">Overheard at the Prancing Pony</span><div class="chat"><p class="q">${esc(t.q)}</p><p class="a">${esc(t.a)}</p></div></div>
+  <div class="sec"><span class="lab mono">Beware</span><p class="avoid">${esc(t.v.charAt(0).toUpperCase()+t.v.slice(1))}</p></div>
+  <div class="sec"><span class="lab mono">Roads lead to · ${links.length}</span><div class="chips">${links.map(j=>`<button data-id="${T[j].id}" class="${visited.has(j)?'v':''}">${esc(T[j].n)}</button>`).join('')}</div></div>
+  <div class="acts"><button class="btn pri" id="mdB">${ic.copy}Copy as markdown</button><button class="btn" id="lkB">${ic.link}Copy link</button><button class="btn" id="rnB">${ic.dice}Wander</button></div>
+  ${tr.length?`<div class="trail mono">Your road so far <i>·</i> ${tr.map(id=>`<button data-id="${id}">${esc(byId[id].n)}</button>`).join('<i>→</i>')}</div>`:''}</div>`;
+  const pv=T[(i-1+NT)%NT],nx=T[(i+1)%NT];$('#prevN').textContent=pv.n;$('#nextN').textContent=nx.n;pin.scrollTop=0;
+}
+pin.addEventListener('click',e=>{const el=e.target.closest('[data-id],button');if(!el)return;
+  if(el.dataset.id){e.preventDefault();chipHov=null;select(byId[el.dataset.id].i);return}
+  if(el.id==='xB')close();
+  else if(el.id==='rmB'){const m=$('#more'),on=!m.classList.contains('on');m.classList.toggle('on',on);el.classList.toggle('on',on);el.setAttribute('aria-expanded',on);el.firstChild.textContent=on?'Show less ':'Read more '}
+  else if(el.id==='mdB'){const t=T[sel];copy(`## ${t.n}\n\n*${t.s}*\n\n${plain(t.f)}${t.m?'\n\n'+plain(t.m):''}\n\n> ${t.q}\n> ${t.a}\n\n**Beware:** ${t.v}\n\n**Roads lead to:** ${[...nb[sel]].map(j=>T[j].n).join(', ')}\n`,'Markdown copied')}
+  else if(el.id==='lkB')copy(location.href.split('#')[0]+'#'+T[sel].id,'Link copied');
+  else if(el.id==='rnB')random();
+});
+pin.addEventListener('pointerover',e=>{const el=e.target.closest('[data-id]');chipHov=el?byId[el.dataset.id].i:null});
+pin.addEventListener('pointerleave',()=>chipHov=null);
+$('#prevB').onclick=()=>sel!=null&&select((sel-1+NT)%NT);
+$('#nextB').onclick=()=>sel!=null&&select((sel+1)%NT);
+
+function select(i){
+  const t=T[i],was=sel;sel=i;hov=null;
+  goal.tx=P3[i].x;goal.ty=P3[i].y;goal.tz=P3[i].z;goal.dist=mob()?720:450;
+  render(i);body.classList.add('open');panel.setAttribute('aria-hidden','false');
+  visited.add(i);store.set('seen',[...visited].map(j=>T[j].id));
+  trail=trail.filter(id=>id!==t.id);trail.push(t.id);trail=trail.slice(-12);store.set('trail',trail);
+  if(location.hash.slice(1)!==t.id){try{history[was==null?'pushState':'replaceState'](null,'','#'+t.id)}catch(e){location.hash=t.id}}
+  idleUntil=performance.now()+1800;yawV*=.2;
+  tone(NOTES[t.c],.14,.04);tone(NOTES[t.c]*1.5,.22,.03,'sine',.08);
+  seenTxt();closeSearchList();
+}
+function close(fromHash){if(sel==null)return;sel=null;body.classList.remove('open');panel.setAttribute('aria-hidden','true');refocus();
+  if(!fromHash&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}tone(294,.12,.025,'triangle')}
+function refocus(){if(sel!=null)return;if(fset&&fset.size){let x=0,y=0,z=0;fset.forEach(i=>{x+=P3[i].x;y+=P3[i].y;z+=P3[i].z});const n=fset.size;x/=n;y/=n;z/=n;let r=0;fset.forEach(i=>r=Math.max(r,Math.hypot(P3[i].x-x,P3[i].y-y,P3[i].z-z)));goal.tx=x;goal.ty=y;goal.tz=z;goal.dist=Math.max(380,Math.min(BASE,260+r*1.9))}else{goal.tx=goal.ty=goal.tz=0;goal.dist=BASE}}
+function random(){const pool=T.filter(t=>!visited.has(t.i)&&t.i!==sel);const list=pool.length?pool:T.filter(t=>t.i!==sel);select(list[Math.floor(Math.random()*list.length)].i)}
+addEventListener('hashchange',()=>{const t=byId[location.hash.slice(1)];if(t){if(sel!==t.i)select(t.i)}else close(true)});
+const toast=$('#toast');let tt;
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1600)}
+function copy(txt,msg){const fb=()=>{const a=document.createElement('textarea');a.value=txt;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');say(msg)}catch(e){say('Copy blocked')}a.remove()};try{navigator.clipboard.writeText(txt).then(()=>say(msg),fb)}catch(e){fb()}}
+
+/* ---------- search & legend ---------- */
+const qi=$('#q'),srch=$('#srch'),res=$('#res'),cnt=$('#cnt');
+function applyFilter(){
+  const qq=q.trim().toLowerCase();
+  if(!qq&&catF==null){fset=null;cnt.textContent='';res.innerHTML='';srch.classList.remove('list');refocus();return}
+  const hits=T.map(t=>{if(catF!=null&&t.c!==catF)return null;if(!qq)return[t,1];const n=t.n.toLowerCase();let s=n.startsWith(qq)?4:n.includes(qq)?3:t.s.toLowerCase().includes(qq)?2:(t.f+' '+t.m).toLowerCase().includes(qq)?1:0;return s?[t,s]:null}).filter(Boolean).sort((a,b)=>b[1]-a[1]||a[0].n.localeCompare(b[0].n));
+  fset=new Set(hits.map(h=>h[0].i));
+  cnt.textContent=hits.length+(hits.length===1?' entry':' entries')+(catF!=null?' · '+CATS[catF]:'');
+  act=hits.length?0:-1;
+  const hl=s=>{const e=esc(s);if(!qq)return e;const k=e.toLowerCase().indexOf(esc(qq));return k<0?e:e.slice(0,k)+'<mark>'+e.slice(k,k+esc(qq).length)+'</mark>'+e.slice(k+esc(qq).length)};
+  res.innerHTML=qq?(hits.length?hits.slice(0,8).map((h,k)=>`<li role="option" data-id="${h[0].id}" class="${k===0?'act':''}"><span>${hl(h[0].n)}</span><em>${esc(CATS[h[0].c])}</em></li>`).join(''):'<li class="none">Not in this book. Try a family on the left.</li>'):'';
+  srch.classList.toggle('list',!!qq&&document.activeElement===qi);
+  refocus();
+}
+function closeSearchList(){srch.classList.remove('list');qi.blur()}
+qi.addEventListener('focus',()=>{srch.classList.add('on');if(q.trim())srch.classList.add('list')});
+qi.addEventListener('blur',()=>setTimeout(()=>{if(!q)srch.classList.remove('on');srch.classList.remove('list')},150));
+qi.addEventListener('input',()=>{q=qi.value;if(q.trim().toLowerCase()==='mellon'){qi.value='';q='';srch.classList.remove('has');applyFilter();qi.blur();say('The doors of Durin open');[0,.12,.24,.36].forEach((w,k)=>tone([293.66,369.99,440,587.33][k],.3,.035,'triangle',w));select(byId.moria.i);return}srch.classList.toggle('has',!!q);applyFilter()});
+$('#cmpB').onclick=()=>{goal.dist=sel!=null?goal.dist:BASE;cam.pitch=-.22;yawV=0;const tgt=.7+Math.round((cam.yaw-.7)/6.2832)*6.2832;const y0=cam.yaw,t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/700),e=1-Math.pow(1-k,3);cam.yaw=y0+(tgt-y0)*e;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);idleUntil=performance.now()+2500;tone(440,.1,.03)};
+qi.addEventListener('keydown',e=>{const items=[...res.querySelectorAll('li[data-id]')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;act=(act+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items.forEach((li,k)=>li.classList.toggle('act',k===act));items[act].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){const li=items[Math.max(0,act)];if(li)select(byId[li.dataset.id].i)}
+  else if(e.key==='Escape'){e.stopPropagation();if(q){qi.value='';q='';srch.classList.remove('has');applyFilter()}else qi.blur()}});
+res.addEventListener('pointerdown',e=>{const li=e.target.closest('li[data-id]');if(li){e.preventDefault();select(byId[li.dataset.id].i)}});
+res.addEventListener('pointerover',e=>{const li=e.target.closest('li[data-id]');chipHov=li?byId[li.dataset.id].i:null});
+res.addEventListener('pointerleave',()=>chipHov=null);
+$('#qx').onclick=()=>{qi.value='';q='';srch.classList.remove('has');applyFilter();qi.focus()};
+const leg=$('#leg');
+leg.innerHTML=CATS.map((c,k)=>`<button class="mono" data-c="${k}"><i></i>${esc(c)} <b>${T.filter(t=>t.c===k).length}</b></button>`).join('');
+leg.addEventListener('pointerover',e=>{const b=e.target.closest('button');hoverCat=b?+b.dataset.c:null});
+leg.addEventListener('pointerleave',()=>hoverCat=null);
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.c;catF=catF===k?null:k;[...leg.children].forEach((x,j)=>x.classList.toggle('on',j===catF));applyFilter();tone(NOTES[k],.1,.03,'triangle')});
+
+/* ---------- about, counters, keys ---------- */
+const about=$('#about');
+function seenTxt(){$('#seen').innerHTML=`<b>${visited.size}</b> / ${NT} discovered`;$('#sV').textContent=visited.size}
+$('#sT').textContent=NT;$('#sE').textContent=E.length;seenTxt();
+let rstArm=0;$('#rstB').onclick=()=>{const b=$('#rstB');if(!visited.size&&!trail.length){$('#rstT').textContent='Nothing to reset yet.';return}if(Date.now()-rstArm>3500){rstArm=Date.now();b.textContent='Tap again to reset';b.classList.add('warn');setTimeout(()=>{if(Date.now()-rstArm>=3400){b.textContent='Reset progress';b.classList.remove('warn')}},3500);return}visited.clear();trail=[];store.set('seen',[]);store.set('trail',[]);rstArm=0;b.textContent='Reset progress';b.classList.remove('warn');$('#rstT').textContent='Progress cleared. Fresh start.';seenTxt();if(sel!=null)render(sel);tone(220,.2,.03,'triangle')};
+const openAbout=on=>{about.classList.toggle('on',on);if(on){seenTxt();$('#abX').focus()}};
+$('#infoB').onclick=()=>openAbout(true);$('#abX').onclick=()=>openAbout(false);
+about.addEventListener('click',e=>{if(e.target===about)openAbout(false)});
+addEventListener('keydown',e=>{
+  const typing=e.target.matches('input,textarea');
+  if(e.key==='Escape'){if(about.classList.contains('on'))openAbout(false);else if(sel!=null)close();else if(catF!=null){catF=null;[...leg.children].forEach(x=>x.classList.remove('on'));applyFilter()}return}
+  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='/'){e.preventDefault();qi.focus()}
+  else if(e.key==='?'){openAbout(!about.classList.contains('on'))}
+  else if(e.key==='ArrowRight'&&sel!=null){select((sel+1)%NT)}
+  else if(e.key==='ArrowLeft'&&sel!=null){select((sel-1+NT)%NT)}
+  else if(e.key==='r'||e.key==='R'){random()}
+});
+
+/* ---------- intro ---------- */
+const intro=$('#intro');
+let li=0;intro.querySelectorAll('.ln').forEach(el=>{el.innerHTML=[...el.dataset.w].map(ch=>`<span style="--i:${li++}">${ch}</span>`).join('')});
+const start=location.hash.slice(1);
+const finish=()=>{if(bloom==null)bloom=performance.now()-(RM?5000:0);intro.classList.add('gone');setTimeout(()=>intro.remove(),900);if(byId[start])setTimeout(()=>select(byId[start].i),RM?0:350)};
+if(RM||byId[start]){finish()}
+else{const t1=setTimeout(()=>intro.classList.add('out'),1750),t2=setTimeout(finish,2250);
+  intro.addEventListener('click',()=>{clearTimeout(t1);clearTimeout(t2);intro.classList.add('out');setTimeout(finish,350)},{once:true})}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
