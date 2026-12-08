@@ -29,4 +29,10 @@ How Ariadne came together, in pictures. All screenshots show the real pages with
 | ![](11-middle-earth-phone.jpg) | **Phone, v0.3.** The entry becomes a bottom sheet with the graph above. v0.3 pulled the camera back so the neighbourhood fits. |
 | ![](12-about-with-reset.jpg) | **About, v0.3.** Stats, keys, the dot explainer, and Reset progress (tap twice). |
 
-Add later screenshots here as `13-…`.
+## Stage 4: polish (v0.4)
+
+| Picture | What it shows |
+|---|---|
+| ![](13-middle-earth-one-ring.jpg) | **The One Ring as the hero, v0.4.** Shubham wanted the Ring, not Sam, front and centre ("feels more thematic"), and in the Mordor palette. Doing it exposed a flaw: the selected sphere could be drawn under nearer ones. Now the selection always sits on top, and the Ring's hole is filled so threads don't show through. |
+
+Add later screenshots here as `14-…`.

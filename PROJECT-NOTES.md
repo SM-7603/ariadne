@@ -1,6 +1,6 @@
 # Project notes
 
-Last updated: 2026-12-08 (v0.3)
+Last updated: 2026-12-08 (v0.4)
 
 ## Facts
 
@@ -20,7 +20,7 @@ Last updated: 2026-12-08 (v0.3)
 - **Repo name "Ariadne"** (proposed by Claude, 2026-12-08): the thread through Daedalus's labyrinth, next to Circe and Daedalus. Easy to rename if Shubham prefers.
 - **Middle-earth v2 is a reskin of the same engine** (built by a patch script on v1). It is duplicated code for now; splitting engine and data comes later (see Later ideas).
 - **Reset progress needs a second tap within 3.5 s.** `confirm()` is blocked inside artifacts, and a one-tap wipe is too easy to hit.
-- **Meant to be public** (created private, because that's all Claude can create; Shubham flips it). **No licence chosen yet.** Without a licence file the code is "all rights reserved". Shubham to decide (MIT for code is the usual choice).
+- **Private for now** (Shubham, 2026-12-08): it is part of the Circe story, and Circe is a private work in progress. **No licence chosen yet**; decide if it ever goes public. Without a licence file the code is "all rights reserved". Shubham to decide (MIT for code is the usual choice).
 
 ### Improvements over the reference
 
@@ -48,6 +48,14 @@ const RAW = [
 - Real touch testing on a phone and tablet.
 
 ## Change log
+
+### v0.4: selection on top, a cleaner Ring, Ring as the hero (2026-12-08)
+- The selected sphere is now drawn last, so nearer spheres can't cover it (both editions).
+- Middle-earth: the One Ring's hole is filled with the paper colour, so threads and spheres behind it don't show through.
+- README hero image is now the One Ring entry in Mordor (Shubham's request); the pair below shows Agent Lexicon and parchment Sam, so nothing repeats. Journey picture 13.
+- Repo stays **private for now** (Shubham, 2026-12-08), because it ties into Circe, which is a private work in progress.
+- **Tested:** suite 48/48 ALL GOOD; zoomed screenshot of the Ring. **Not tested:** real phone, Safari, web fonts online.
+- **Found, not fixed:** labels of covered spheres (e.g. Rivendell behind the Ring) can still show faintly through. Minor.
 
 ### v0.3: fixes, read-tracking clarity, reset, tests (2026-12-08)
 - **Fixed:** with the panel open, the bottom-right controls were hidden under it. `--pw` was used but never set. Now `body.open{--pw:min(600px,44vw)}`, and 0 on phones.
