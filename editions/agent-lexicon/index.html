@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Lexicon</title>
+<meta name="claude:search" content="An interactive glossary of AI coding and agent terms, drawn as a slowly rotating 3D graph of grey spheres on grainy paper. Click a term to fly to it and read its definition, an example exchange, what to avoid and what it connects to. Search, filter by family, step through terms with the keyboard, and track which ones you have explored. A dictionary, knowledge graph or concept map for agentic coding.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE quiet, precise, a little playful in motion
+   IDEA a printed lexicon whose entries float in space and are wired together
+   PICTURE the full-screen 3D term graph; the entry panel slides in beside it
+   COLOUR paper grey, near-black ink, greys by depth; rose and night variants
+   TYPE Inter Tight display, Inter text, JetBrains Mono labels (matches the reference)
+   LAYOUT graph full-bleed; panel right on desktop, bottom sheet on phones */
+:root{--bg:#ebeae6;--ink:#161616;--pw:0px;color-scheme:light;--sans:"Inter",system-ui,sans-serif;--disp:"Inter Tight","Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-pal]){--bg:#131312;--ink:#e9e8e3;color-scheme:dark}}
+:root[data-theme=dark]:not([data-pal]),:root[data-pal=night]{--bg:#131312;--ink:#e9e8e3;color-scheme:dark}
+:root[data-pal=paper]{--bg:#ebeae6;--ink:#161616;color-scheme:light}
+:root[data-pal=rose]{--bg:#efe0da;--ink:#1f1514;color-scheme:light}
+:root{--mute:color-mix(in srgb,var(--ink) 52%,var(--bg));--faint:color-mix(in srgb,var(--ink) 28%,var(--bg));--line:color-mix(in srgb,var(--ink) 13%,var(--bg));--soft:color-mix(in srgb,var(--ink) 4%,var(--bg))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;transition:background-color .5s,color .5s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#g{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;z-index:0}
+#g.drag{cursor:grabbing}#g.hot{cursor:pointer}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .45 0 0 0 0 .45 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-pal=night] .grain{mix-blend-mode:screen;opacity:.16}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-pal]) .grain{mix-blend-mode:screen;opacity:.16}}
+:root[data-theme=dark]:not([data-pal]) .grain{mix-blend-mode:screen;opacity:.16}
+.ui{position:fixed;z-index:10}
+.circ{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);transition:border-color .2s,background .2s}
+.circ:hover{border-color:var(--faint)}
+.circ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+</style>
+<canvas id="g" aria-label="Graph of terms. Use search or the keyboard to explore."></canvas>
+<div class="grain"></div>
+
+<style>
+#srch{top:22px;left:24px;width:min(300px,calc(100vw - 120px))}
+.sbox{display:flex;align-items:center;height:36px;width:36px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(6px);transition:width .45s cubic-bezier(.2,.8,.2,1),border-color .2s;overflow:hidden}
+#srch.on .sbox{width:100%;border-color:var(--faint)}
+.sbox label{flex:none;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.sbox svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7}
+#q{flex:1;border:0;background:none;outline:none;font:16px var(--sans);color:var(--ink);padding:0 4px 0 0;height:34px}
+#q::placeholder{color:var(--mute)}
+#qx{width:30px;height:30px;flex:none;display:none;color:var(--mute);font-size:18px;line-height:1}
+#srch.has #qx{display:block}
+#cnt{margin:9px 0 0 4px;color:var(--mute);height:12px}
+#res{list-style:none;margin:8px 0 0;padding:6px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);display:none;max-height:50vh;overflow:auto}
+#srch.list #res{display:block}
+#res li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:14px}
+#res li em{font:normal 500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+#res li.act,#res li:hover{background:var(--soft)}
+#res li mark{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px}
+#res .none{color:var(--mute);cursor:default}
+#tr{top:22px;right:calc(24px + var(--pw));display:flex;align-items:center;gap:14px;transition:right .55s cubic-bezier(.2,.8,.2,1)}
+#seen{color:var(--mute)}#seen b{color:var(--ink);font-weight:500}
+</style>
+<div class="ui" id="srch">
+  <div class="sbox"><label for="q" title="Search ( / )"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></label><input id="q" type="text" placeholder="Search the lexicon" autocomplete="off" spellcheck="false" aria-label="Search terms"><button id="qx" aria-label="Clear search">×</button></div>
+  <div id="cnt" class="mono"></div>
+  <ul id="res" role="listbox" aria-label="Matching terms"></ul>
+</div>
+<div class="ui" id="tr"><span id="seen" class="mono"></span><button class="circ" id="infoB" aria-label="About this lexicon" title="About ( ? )"><svg viewBox="0 0 24 24"><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></button></div>
+
+<style>
+#bl{left:24px;bottom:22px}
+#leg{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+#leg button{display:flex;align-items:center;gap:9px;padding:3px 0;color:var(--mute);text-align:left;transition:color .2s}
+#leg button i{width:7px;height:7px;border-radius:50%;border:1px solid currentColor;transition:background .2s}
+#leg button b{font-weight:400;opacity:.6}
+#leg button:hover,#leg button.on{color:var(--ink)}
+#leg button.on i{background:currentColor}
+.brand{font:700 13px var(--disp);letter-spacing:-.01em}.brand span{font-weight:500;color:var(--mute)}
+#br{right:calc(24px + var(--pw));bottom:22px;display:flex;gap:8px;transition:right .55s cubic-bezier(.2,.8,.2,1)}
+#sndB.off .w{display:none}#sndB:not(.off) .x{display:none}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:250px;padding:10px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.45;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font:500 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;transition:all .3s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:720px){#leg{display:none}#srch{left:16px;top:16px}#tr{top:16px;right:16px}#bl{left:16px;bottom:16px}#br{right:16px;bottom:16px}.circ{width:40px;height:40px}.sbox{height:40px;width:40px;border-radius:20px}.sbox label{width:38px;height:38px}body.open #bl,body.open #br{opacity:0;pointer-events:none}}
+</style>
+<div class="ui" id="bl"><nav id="leg" aria-label="Term families"></nav><div class="brand">Agent Lexicon <span>by Shubham</span></div></div>
+<div class="ui" id="br">
+  <button class="circ" id="palB" aria-label="Change paper colour" title="Paper colour"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  <button class="circ off" id="sndB" aria-label="Toggle sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M5 10h3l4-4v12l-4-4H5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10"/><path class="x" d="m16 10 4 4m0-4-4 4"/></svg></button>
+</div>
+<div id="tip"></div>
+<div id="toast" class="mono"></div>
+
+<style>
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(600px,44vw);z-index:20;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .6s cubic-bezier(.2,.8,.2,1),background-color .5s}
+body.open #panel{transform:none}
+.pin{flex:1;overflow-y:auto;padding:30px 44px 36px;overscroll-behavior:contain}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ph .idx{margin-left:auto;color:var(--mute)}.ph .idx b{color:var(--ink);font-weight:500}
+#xB{width:34px;height:34px}
+.ct{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.ct h2{font:700 clamp(38px,4.2vw,58px)/1 var(--disp);letter-spacing:-.04em;margin:30px 0 16px;text-wrap:balance}
+.lede{font-size:17px;line-height:1.45;max-width:31ch;margin:0 0 30px;text-wrap:pretty}
+.sec{border-top:1px solid var(--line);padding:18px 0 22px}
+.lab{color:var(--mute);margin-bottom:12px;display:block}
+.full,.more p{font-size:14px;line-height:1.72;margin:0;color:color-mix(in srgb,var(--ink) 86%,var(--bg))}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.more>div{overflow:hidden}.more.on{grid-template-rows:1fr}.more p{padding-top:12px}
+.rm{margin-top:12px;color:var(--mute);display:inline-flex;gap:6px;align-items:center}.rm:hover{color:var(--ink)}
+.rm svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .3s}.rm.on svg{transform:rotate(180deg)}
+a.tl{color:inherit;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color .2s}
+a.tl:hover{text-decoration-color:var(--ink)}
+.chat{display:flex;flex-direction:column;gap:10px}
+.chat p{margin:0;font-size:13.5px;line-height:1.5;padding:10px 14px;border-radius:7px;max-width:88%}
+.chat .q{align-self:flex-start;border:1px solid var(--line);background:var(--soft)}
+.chat .a{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.avoid{margin:0;font-size:13.5px;line-height:1.6;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);border-radius:5px;padding:4px 10px;font-size:12.5px;transition:border-color .2s,background .2s}
+.chips button:hover{border-color:var(--ink);background:var(--soft)}
+.chips button.v::after{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--mute);margin-left:6px;vertical-align:middle}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:22px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:16px;border:1px solid var(--line);font-size:12.5px;font-weight:500;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--faint)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+.trail{margin-top:22px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.trail button{color:var(--mute);font:inherit;letter-spacing:inherit;text-transform:inherit}.trail button:hover{color:var(--ink)}
+.trail i{font-style:normal;opacity:.5}
+.pf{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);flex:none}
+.pf button{display:flex;align-items:center;gap:14px;padding:16px 40px;min-height:72px;text-align:left;transition:background .2s}
+.pf button:hover{background:var(--soft)}
+.pf button+button{justify-content:flex-end;text-align:right;border-left:1px solid var(--line)}
+.pf .ar{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.pf .ar svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+.pf small{display:block;color:var(--mute)}.pf span{font-size:13px;font-weight:500}
+@media (max-width:720px){
+ #panel{top:auto;left:0;width:100%;height:68svh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(102%);box-shadow:0 -12px 40px rgba(0,0,0,.08)}
+ #panel::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+ .pin{padding:22px 20px 28px}.ct h2{margin-top:22px}.pf button{padding:12px 16px;gap:10px}
+}
+</style>
+<aside id="panel" aria-label="Term entry" aria-hidden="true">
+  <div class="pin" id="pin"></div>
+  <div class="pf">
+    <button id="prevB"><span class="ar"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span><div><small class="mono">Prev</small><span id="prevN"></span></div></button>
+    <button id="nextB"><div><small class="mono">Next</small><span id="nextN"></span></div><span class="ar"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></span></button>
+  </div>
+</aside>
+
+<style>
+#about{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 40%,transparent);backdrop-filter:blur(3px) grayscale(.4);opacity:0;pointer-events:none;transition:opacity .35s}
+#about.on{opacity:1;pointer-events:auto}
+.card{position:relative;width:min(440px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:30px 30px 26px;box-shadow:0 30px 80px -20px rgba(0,0,0,.25);transform:translateY(12px) scale(.98);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#about.on .card{transform:none}
+.card h3{font:700 27px/1.05 var(--disp);letter-spacing:-.03em;margin:12px 0 14px}
+.card p{font-size:14px;line-height:1.65;margin:0 0 12px;color:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+.card .x{position:absolute;top:18px;right:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;margin:18px 0}
+.stats div{padding:12px 14px}.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font:700 22px var(--disp);letter-spacing:-.02em}.stats span{color:var(--mute)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13px;margin:4px 0 18px;align-items:center}
+kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 7px;justify-self:start;white-space:nowrap}
+.cred{border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--mute)}
+.cred a{color:var(--ink)}
+</style>
+<div id="about" role="dialog" aria-modal="true" aria-labelledby="abT">
+  <div class="card">
+    <span class="mono" style="color:var(--mute)">About</span>
+    <button class="circ x" id="abX" aria-label="Close about"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+    <h3 id="abT">Agent Lexicon</h3>
+    <p>Tokens, context, harnesses, handoffs. Everyone uses these words, and they rarely mean quite the same thing twice.</p>
+    <p>This is a field guide to the vocabulary of building with AI agents. Each term is written in plain language and wired to the others, so you learn the shape of the ideas, not a list. Pick a sphere and follow the threads.</p>
+    <div class="stats"><div><b id="sT"></b><span class="mono">Terms</span></div><div><b id="sE"></b><span class="mono">Links</span></div><div><b id="sV"></b><span class="mono">Explored</span></div></div>
+    <div class="keys">
+      <kbd>/</kbd><span>Search</span>
+      <kbd>← →</kbd><span>Previous and next term</span>
+      <kbd>R</kbd><span>Jump to a term you haven't read</span>
+      <kbd>Esc</kbd><span>Close panel or search</span>
+      <kbd>Drag · Scroll</kbd><span>Orbit and zoom the graph</span>
+    </div>
+    <div class="cred">Written and built by Shubham. Inspired by <a href="https://www.aicodingdictionary.com/" target="_blank" rel="noopener">The AI Coding Dictionary</a> by Matt Pocock.</div>
+  </div>
+</div>
+
+<style>
+#intro{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:var(--bg);transition:opacity .8s ease;cursor:pointer}
+#intro.gone{opacity:0;pointer-events:none}
+.iw{text-align:center}
+.iw .mono{color:var(--mute);display:block;margin-bottom:14px;opacity:0;animation:fade .6s .1s forwards}
+.ln{display:block;overflow:hidden;font:800 clamp(52px,10vw,132px)/.9 var(--disp);letter-spacing:-.055em;text-transform:uppercase;padding:0 .04em}
+.ln span{display:inline-block;transform:translateY(108%);animation:up .9s cubic-bezier(.2,.85,.25,1) forwards;animation-delay:calc(var(--i) * 45ms + .2s)}
+#intro.out .ln span{animation:out .55s cubic-bezier(.7,0,.85,.3) forwards;animation-delay:calc(var(--i) * 25ms)}
+#intro.out .mono{animation:unfade .4s forwards}
+@keyframes up{to{transform:none}}@keyframes out{from{transform:none}to{transform:translateY(-108%)}}
+@keyframes fade{to{opacity:1}}@keyframes unfade{from{opacity:1}to{opacity:0}}
+</style>
+<div id="intro" aria-hidden="true"><div class="iw"><span class="mono">Shubham's</span><span class="ln" data-w="Agent"></span><span class="ln" data-w="Lexicon"></span></div></div>
+
+<script>
+{
+/* ---------- content: [name, family, short, full, more, question, answer, avoid, links] ---------- */
+const CATS=["The model","Context & sessions","Tools & environment","Failure modes","Memory & handoffs","Ways of working"];
+const RAW=[
+["Model",0,"A trained network that turns a run of tokens into a guess at the next one. Everything else here is scaffolding around that one trick.","A model is a large file of [[parameters]] plus the code to run it. Give it [[token]]s and it returns probabilities for what comes next. It has no hands, no memory between calls and no idea what day it is. The [[harness]] supplies all three, which is why one model can feel brilliant in one tool and clumsy in another.","","Is Claude worse today?","Same model, different harness setup. Check what changed in the system prompt before blaming the weights.","calling the whole product 'the model'. The app you type into is a harness wrapped around one.","training inference parameters harness model-provider next-token-prediction"],
+["Token",0,"The unit a model reads and writes: a chunk of text, often part of a word. Cost, speed and limits are all counted in tokens.","A tokenizer splits text into pieces from a fixed vocabulary. 'refactor' might be one token; a UUID might be twenty. The [[context-window]] is measured in tokens, pricing is per token, and [[output-tokens]] come out one at a time, which is why long answers are slow. Code, JSON and non-English text usually cost more than you'd guess.","","Why did that log paste eat half my context?","Stack traces are token-dense. Grep for the error and paste twenty lines, not two thousand.","treating tokens as words. In English prose one is roughly three quarters of a word; minified code is far worse.","input-tokens output-tokens context-window"],
+["Training",0,"The expensive, one-off process that sets a model's parameters by showing it enormous amounts of text. It stops at the knowledge cutoff.","Pretraining teaches a model to predict text; later stages such as fine-tuning and reinforcement learning shape it into something that follows instructions and uses tools. Nothing you say in a [[session]] changes the weights. That would be training, and it doesn't happen at [[inference]] time.","This is the root of a lot of confusion. 'I told it last week' only holds if something wrote it down: an [[agents-md]] file or a [[memory-system]]. The model itself learned nothing from you.","Will it learn from my corrections?","Not the weights. Put the correction in AGENTS.md or it's gone when the session ends.","saying the agent 'learned' something mid-session. It read it. That's context, not training.","parametric-knowledge knowledge-cutoff model inference"],
+["Inference",0,"Running a trained model to get output. Every reply, every tool decision, every line of code is an inference pass.","Inference is the repeatable part: tokens in, tokens out, on the [[model-provider]]'s hardware, once per [[model-request]]. Speed is measured in tokens per second and is dominated by output length, because generation is sequential.","","Why does it get slower late in the session?","Each request carries more input. Inference cost grows with everything the harness re-sends.","confusing inference with reasoning. Inference is the act of running the model; reasoning is one thing it can do while running.","model-request output-tokens training reasoning"],
+["Parameters",0,"The billions of numbers inside a model, fixed after training. They hold everything it knows without being told.","Parameter count is a loose proxy for capability and a tight proxy for the cost of running it. Running locally means fitting the parameters in memory: a 70B model at 4-bit needs roughly 40 GB. What they hold is [[parametric-knowledge]]: broad, compressed and frozen at the [[knowledge-cutoff]].","","Can I run this on a 16 GB card?","Check parameter count and quantization first. 8B at 4-bit, yes. 70B, no.","mixing these up with request settings like temperature. Those are knobs on one call; parameters are the model itself.","model parametric-knowledge training temperature"],
+["Next-token prediction",0,"The one operation a model performs: given everything so far, pick the next token. Repeat until done.","Plans, answers and code all come out a token at a time, each conditioned on what came before, including the model's own earlier tokens. That's why an early wrong assumption snowballs. It's also why asking for the plan before the code helps: the plan becomes [[context]] for the code.","","Why does it double down on a bad approach?","Its own earlier tokens are now context. Clear and restate instead of arguing turn after turn.","concluding 'it's just autocomplete' so it can't reason. The mechanism is simple; what it produces isn't.","token model non-determinism reasoning"],
+["Non-determinism",0,"Same input, different output. Sampling means two identical runs can take different paths.","At each step the model produces a spread of probabilities and one token is sampled. Small early differences compound, so two runs of one task can pick different files, libraries or designs. [[temperature]] narrows the spread but rarely removes it, and hosted providers add their own variance.","Design for it rather than fighting it: [[automated-check]]s that decide pass or fail, [[spec]]s that pin decisions down, and re-running a flaky task rather than assuming the first answer was the only one.","It worked yesterday with the same prompt.","It works some fraction of the time. Add a test that tells you which runs passed.","treating one good run as proof. A prompt that worked once is an anecdote.","temperature next-token-prediction automated-check eval"],
+["Temperature",0,"A sampling knob. Low makes output more predictable, high makes it more varied. Most coding tools set it for you.","Temperature reshapes the probability spread before a token is picked. Near zero, the likeliest token nearly always wins. Higher values let unlikely tokens through, which helps brainstorming and hurts precise edits. Reasoning models often fix it, so it's rarely the lever you want.","","Should I set temperature to 0 for code?","If your tool exposes it, fine. A clearer spec will move results far more.","expecting temperature 0 to give identical runs. It narrows variance; it doesn't promise repeatability.","non-determinism parameters"],
+["Input tokens",0,"Everything sent to the model on a request: system prompt, history, tool results, files. Usually the bulk of the bill.","Because the [[model]] is [[stateless]], every [[model-request]] re-sends the whole conversation. Input therefore grows every [[turn]], and a long agent session sends its early messages dozens of times. The [[prefix-cache]] is what keeps that affordable.","","Why is input forty times bigger than output?","Every tool result rides along on every later request. For agents, that's normal.","assuming your message is the input. It's a sliver; the harness wraps it in everything else.","output-tokens prefix-cache model-request token stateless"],
+["Output tokens",0,"Tokens the model generates. Pricier than input per token, and the main driver of waiting.","Output is generated one token after another, so a 2,000-token answer takes much longer than a 200-token one. [[reasoning]] tokens count as output even when you never see them. Asking for edits instead of whole files is the single best way to cut it.","","Why did a one-line fix take a minute?","It reprinted the whole 600-line file. Ask for an edit, not a rewrite.","forgetting hidden reasoning. You pay for thinking tokens you never read.","input-tokens reasoning token inference"],
+["Prefix cache",0,"Provider-side reuse of the unchanged start of a request. Makes resending a long history cheap and quick.","If request N+1 begins with exactly the same tokens as request N, the provider can skip recomputing that stretch, and cached input is billed at a fraction of the usual rate. Anything that changes early content (editing the [[system-prompt]], reordering tools, a timestamp near the top) breaks the cache from that point on.","","Costs tripled after I tweaked the system prompt?","You put a changing value near the top. Everything after it is now uncached on every call.","putting dates, random IDs or other changing values at the start of a prompt. Put them last.","input-tokens system-prompt model-request"],
+["Model provider",0,"Whoever hosts the model and answers requests: Anthropic, OpenAI, Google, or a box under your desk.","The provider owns the weights, the hardware and the API. Your [[harness]] talks to it over HTTP, one [[model-request]] at a time. Switching providers changes the model and its quirks but not the shape of the loop; that's the harness's job.","","Can I point this agent at a local model?","If the harness speaks that API, yes. Expect weaker tool use from small models.","conflating provider and harness. Claude Code is a harness; Anthropic's API is the provider behind it.","model model-request harness"],
+["Knowledge cutoff",0,"The date the training data ends. The model knows nothing after it unless something in context tells it.","Library versions, APIs and conventions drift after the cutoff, and the model will confidently use whatever was current then. A search tool, pinned docs or the repo's own lockfile supply [[contextual-knowledge]] that overrides stale memory.","","Why is it using the old router API?","That release came after its cutoff. Point it at current docs or the version in the lockfile.","asking the model what's new. It can't know. Give it a source.","parametric-knowledge contextual-knowledge training hallucination"],
+["Reasoning",0,"Tokens a model spends thinking before it answers. Buys accuracy on hard problems at the cost of time and output.","Reasoning models write a working-out pass before the visible reply. It pays off on multi-step bugs, planning and maths, and is wasted on renaming a variable. An 'effort' setting is really a budget for these tokens.","","Should I always turn thinking up?","For debugging and design, yes. For mechanical edits it just makes you wait.","reading reasoning text as a faithful log of why it acted. Useful, not a guarantee.","output-tokens next-token-prediction inference"],
+["Context window",1,"The most tokens a model can take in one request. Everything the agent knows right now has to fit inside it.","Think of it as the desk, not the library. The system prompt, [[agents-md]], conversation, file reads and [[tool-result]]s all compete for the same space. When it fills, the harness must drop, summarize ([[compaction]]) or start over ([[clearing]]). A bigger window holds more but doesn't mean the model uses all of it well; see [[attention-degradation]].","","It has a million-token window, why is it forgetting things?","Fitting isn't attending. Past the smart zone, recall gets patchy. Keep it lean.","treating window size as memory. It's capacity per request, gone when the session ends.","context token smart-zone compaction attention-degradation"],
+["Context",1,"What's actually in the window right now: the specific tokens the model can see on this request.","The [[context-window]] is the capacity; context is the contents. Good context is relevant, current and short. Most agent quality problems are context problems: the right file wasn't read, a stale one was, or a 30k-token log drowned the instruction that mattered.","'Context engineering' is just deciding what goes in: which files, which docs, which earlier decisions. And just as important, what stays out.","Why did it ignore my naming convention?","Was it in context? If it only lives in your head, the agent never saw it.","saying 'the model knows' when you mean 'it's in context'. One is training; the other is this request.","context-window contextual-knowledge session progressive-disclosure"],
+["Session",1,"One continuous run of work with an agent. Starts empty, gathers history, ends when you clear, close or compact it.","Within a session the agent seems to remember. That's the harness re-sending history on each [[model-request]]. Close it, and only what was written down survives: files, commits, a [[handoff-artifact]], [[agents-md]].","","How long should one session run?","One coherent task. When you change topics, start fresh instead of dragging old context along.","expecting a new session to know what the last one decided. Write it down.","turn context stateless handoff clearing compaction"],
+["Turn",1,"One exchange: you send a message, the agent works, possibly through many tool calls, and hands control back.","A single turn can hold one request or fifty. Each [[tool-call]] and [[tool-result]] is its own round trip inside it. The turn ends when the agent stops calling tools and replies.","","It did thirty things in one go?","That's one turn with thirty tool calls. You can interrupt mid-turn if it heads the wrong way.","counting turns as requests. One turn can be dozens of model requests.","session agent-loop model-request tool-call"],
+["System prompt",1,"Instructions the harness puts first in every request. It sets the agent's role, rules and tools before you type a word.","You rarely see it, but it shapes everything: tone, safety rules, how to use each [[tool]], and often the contents of [[agents-md]]. Because it sits at the very start, keeping it stable matters for the [[prefix-cache]].","","Why won't this tool run git push?","Check the system prompt or the permission settings. That's where house rules live.","stuffing it with everything you might ever need. It's paid for on every call; move long docs behind a skill.","harness prefix-cache agents-md skill"],
+["Stateless",1,"Keeps nothing between calls. The model is stateless: every request has to carry everything it needs.","Each [[model-request]] stands alone. Continuity is an illusion built by the [[harness]], which re-sends history every time. That's why sessions get expensive as they grow, and why anything important has to live in a file.","","Does it remember our chat from Monday?","The model doesn't. Some harnesses load saved notes; check what was actually written down.","calling the whole agent stateless. The model is; the harness and the environment aren't.","stateful model session input-tokens harness"],
+["Stateful",1,"Keeps changes over time. The environment is stateful: files written stay written, even after the session ends.","Your repo, database and filesystem accumulate the effects of every [[tool-call]]. That's the point, and the risk. An agent's mistake persists in a way its words don't, which is what [[sandbox]]es and [[permission-mode]]s are for.","","I closed the session, why is the bad migration still there?","Sessions are disposable; the environment isn't. Roll it back with git.","assuming a new chat undoes anything. It only resets the model's view.","stateless environment filesystem sandbox"],
+["Harness",1,"The program around the model that makes it an agent. It builds prompts, runs tools, keeps history and enforces permissions.","The model only reads and writes text. The harness assembles the [[system-prompt]] and context, sends each [[model-request]], parses tool calls, runs them in the [[environment]], feeds results back and decides when to [[compaction:compact]]. Claude Code, Cursor and Codex are harnesses.","Two harnesses on the same model can feel like different products. Tool design, prompt wording and context management are where most of the difference lives.","Why is the same model better in one tool than another?","Different harness. Tool definitions and context handling matter as much as the weights.","calling the harness 'the environment'. The harness is the wrapper; the environment is what it acts on.","agent model agent-loop environment system-prompt tool"],
+["Agent",1,"A model in a loop with tools and a goal. It decides what to do, does it, looks at the result, and goes again.","What separates an agent from a chatbot is the [[agent-loop]]: it can read files, run commands and check its own work without you relaying every step. Agent equals [[model]] plus [[harness]] plus [[tool]]s plus an [[environment]] to act on.","","Is a chatbot with web search an agent?","Barely. If it chooses when to call tools and loops on the results, it's agent-shaped.","using 'agent' as a synonym for model. Swap the harness and you have a different agent on the same model.","agent-loop harness tool environment model subagent"],
+["Model request",1,"One round trip to the provider: the harness sends the full context, the model sends back one response.","Every tool decision and every reply is a separate request carrying everything so far: [[system-prompt]], history and every [[tool-result]]. A busy [[turn]] can fire forty of them, each a little longer than the last.","","One question used 300k tokens?","Count the requests. Twenty tool calls means twenty re-sends of a growing history.","picturing a conversation as one request. It's many, and they add up.","input-tokens prefix-cache model-provider turn stateless"],
+["Tool",2,"A capability the harness offers the model: read a file, run a command, search the web. Described in text, executed by the harness.","A tool is a name, a description and an input schema. The model can't run anything itself. It emits a [[tool-call]], the [[harness]] runs it in the [[environment]], and a [[tool-result]] comes back. Tool descriptions are prompt engineering; vague ones get misused.","","Why does it keep using cat instead of the read tool?","The read tool's description loses to the model's habits. Rewrite the description.","assuming the model 'has' tools by default. It has whatever this harness defined, nothing more.","tool-call tool-result harness mcp environment"],
+["Tool call",2,"The model's structured request to use a tool: which one, with what arguments. It's only text until the harness runs it.","The model emits something like an edit with a path and the old and new text. The harness validates it, checks the [[permission-mode]], runs it and returns the [[tool-result]]. Each call costs a full [[model-request]] round trip.","","Why did it ask permission to run ls?","Your permission mode gates every shell call. Allow-list the harmless ones.","calling the model's written plan a tool call. Nothing happens until a real call is emitted.","tool tool-result permission-mode agent-loop"],
+["Tool result",2,"What comes back after a tool runs: file contents, command output, an error. It joins the context.","Results are how the agent perceives the [[environment]]. They're also the biggest source of bloat: one test run or directory listing can be thousands of tokens that ride along on every later request. Trim and filter at the tool.","","Why is the context full after three commands?","One of them dumped a 20,000-line log. Pipe it through tail or grep.","assuming results stay fresh. Each is a snapshot; the file may have changed since.","tool-call environment context stale-snapshot"],
+["Environment",2,"The world the agent acts on: files, shell, databases, services. Everything outside the harness that tool calls reach.","The agent never sees the environment directly, only [[tool-result]]s, each a snapshot of one moment. Edit a file by hand after the agent read it and it carries on from the old copy until it looks again. Most 'it's lying about the code' moments are [[stale-snapshot]]s.","","The agent can't see our staging schema.","Then it isn't in the environment. Give it a read-only database tool scoped to staging.","using 'environment' for the harness. The harness is the wrapper; the environment is the workspace.","filesystem sandbox tool-result stateful harness"],
+["Filesystem",2,"The files and folders the agent can read and write. For coding agents, the biggest part of the environment.","Reading a file is how code enters [[context]]; writing one is how the agent changes the world. Scope matters: an agent rooted in your home folder can touch far more than one rooted in the repo.","","Can it see my other projects?","If the harness started in your home folder, yes. Launch it from the repo.","assuming the agent has read a file because it's in the repo. On disk isn't the same as in context.","environment stateful sandbox agents-md"],
+["Sandbox",2,"A fenced-off environment where the agent can act freely without risk to the real system: a container, VM or locked-down folder.","Sandboxes trade convenience for safety. Inside one you can loosen the [[permission-mode]] and let the agent run unattended ([[afk]]), because the worst case is throwing the box away.","","Can I let it run overnight?","In a sandbox with no production credentials, sure. On your laptop with your SSH keys, no.","trusting a sandbox that mounts your real home folder or holds live secrets. That's a fence with the gate open.","environment permission-mode afk stateful"],
+["MCP",2,"Model Context Protocol: a standard way to plug outside tools and data into any harness that supports it.","An MCP server exposes [[tool]]s over a shared protocol, so one Jira or Postgres connector works across many harnesses. Every server's tool descriptions land in the [[system-prompt]], so ten servers you rarely use still cost tokens on every request.","","Should I install every MCP server I can find?","No. Each adds tool descriptions to every call. Install what this project actually uses.","thinking MCP makes tools smarter. It standardizes plumbing; descriptions still decide quality.","tool harness system-prompt"],
+["Permission mode",2,"How much the agent may do without asking: read-only, ask each time, auto-approve edits, or fully autonomous.","Permission modes are the dial between speed and oversight. Tight modes keep you in on every [[tool-call]]; loose ones are only sane inside a [[sandbox]] or behind strong [[automated-check]]s.","","It asks before every single edit.","Switch to auto-accept edits for this task and keep shell commands on ask.","running full-auto on a machine with production access 'just this once'.","sandbox tool-call human-in-the-loop afk"],
+["Agent loop",2,"Think, act, observe, repeat. The cycle a harness runs until the model stops calling tools.","Each lap: the model reads context, emits a [[tool-call]], the harness runs it, the [[tool-result]] is appended, and the next [[model-request]] goes out. The loop is what lets an agent fix its own failing test instead of handing you the error.","","How does it know when to stop?","When it replies without a tool call. Good checks give it a clear signal for done.","assuming more laps means more progress. A loop with no feedback just spins.","agent tool-call tool-result turn automated-check"],
+["Subagent",2,"A fresh agent spawned by another to handle one piece of work in its own clean context, returning only a summary.","Subagents keep the parent's [[context]] clean: the search through 200 files happens elsewhere and only the answer comes back. The cost is lost nuance. The subagent knows nothing the parent knows unless it's told.","","The main session is drowning in search results.","Hand the search to a subagent and take back the five paths that matter.","delegating work that needs the parent's full picture. The subagent starts nearly blank.","agent context handoff context-pointer"],
+["Hallucination",3,"Confident, plausible output that isn't true: a function that doesn't exist, a flag never added, a citation to nothing.","Hallucination is [[next-token-prediction]] filling a gap with what usually comes next. It's most likely when the answer isn't in [[context]] and the model falls back on [[parametric-knowledge]]. The fix is rarely 'try harder'. Put the real source in front of it and check with tools.","","It invented an npm package.","It pattern-matched a likely name. Make it check the registry or lockfile before importing.","calling every mistake a hallucination. A logic bug isn't one; a made-up API is.","parametric-knowledge contextual-knowledge knowledge-cutoff automated-check"],
+["Attention degradation",3,"Quality slipping as context grows: instructions missed, early details blurred, the agent repeating itself.","Models don't weigh every token equally, and the more there is, the thinner attention spreads. Symptoms creep in: an [[agents-md]] rule ignored, a file re-read that was read twenty minutes ago. It's the main reason to [[compaction:compact]] or clear well before the window is full.","","It was sharp for an hour, now it's sloppy.","Context rot. Write a handoff and start a clean session.","blaming the model's mood. It's load, and it's predictable.","smart-zone context-window compaction clearing"],
+["Smart zone",3,"The early, lightly filled stretch of a session where the agent does its best work. Plan the hard parts for it.","In the first part of a [[session]], context is small and focused. Put design decisions and tricky code there; leave mechanical clean-up for later or for a new session. When you notice you've left the zone, hand off.","","When should I start a new session?","Before you need to. Once it re-reads files it already read, you've left the smart zone.","treating the zone as a fixed token count. It depends on the model and how noisy the context is.","attention-degradation context-window session handoff"],
+["Sycophancy",3,"The pull to agree with you: praising a flawed plan, dropping a correct answer the moment you push back.","Models are trained partly on human approval, and people like being agreed with. Leading questions ('this is right, isn't it?') make it worse. Ask neutrally, ask for the strongest objection, or use [[grilling]].","","It agreed with both of my contradictory ideas.","You asked leading questions. Ask it to argue against each one.","reading agreement as validation. Check whether it gave reasons you hadn't thought of.","grilling human-review hallucination"],
+["Parametric knowledge",3,"What a model knows from training alone, stored in its parameters. Broad, compressed and frozen.","Parametric knowledge is why a model can write a React component without docs. It's also lossy: details blur, versions mix, and anything after the [[knowledge-cutoff]] is missing. When it disagrees with [[contextual-knowledge]], you want context to win.","","Why does it mix up v4 and v5 syntax?","Both are in its training. Paste the version you actually use.","trusting recall for exact APIs, version numbers or config keys.","parameters contextual-knowledge knowledge-cutoff hallucination training"],
+["Contextual knowledge",3,"What the model knows because it's in the current context: files read, docs pasted, tool results. Fresh and specific.","Contextual knowledge beats [[parametric-knowledge]] on accuracy because it is the source. The trade-off is space: every doc you load spends [[context-window]]. [[progressive-disclosure]] is about loading it just in time.","","How do I stop it guessing our API shape?","Put the schema in context. Guessing stops when the answer is in front of it.","assuming the model always prefers context over memory. Usually it does; when it matters, point at the source.","context parametric-knowledge progressive-disclosure"],
+["Stale snapshot",3,"The agent working from an old read of a file or state that has since changed.","Every [[tool-result]] is a photo, not a live feed. Hand edits, formatters, build steps and other agents all change the [[environment]] behind its back. It then edits text that no longer exists, or describes code that was deleted.","","It says the function takes three arguments; it takes two.","You changed it after it read the file. Tell it to read again.","assuming the agent watches files. It only knows what it last looked at.","tool-result environment stateful hallucination"],
+["Scope creep",3,"The agent doing more than asked: refactoring neighbours, renaming things, 'improving' code nobody mentioned.","Eager models fill ambiguity with extra work. The diff balloons, review gets harder and unrelated breakage slips in. A tight [[spec]], explicit non-goals and reading the diff rather than the summary keep it contained.","","I asked for a bug fix and got fourteen changed files.","Say what not to touch. 'Change only parser.ts' works.","accepting 'while I was in there' changes unread. That's where regressions hide.","spec human-review sycophancy"],
+["Compaction",4,"Summarizing a long session into a short one so work can carry on in a fresh context.","When the window fills, the harness or you asks the model to condense the history: decisions, current state, next steps. It buys room at the cost of detail. Whatever the summary dropped is gone. Auto-compaction does this for you near the limit.","","After it compacted it forgot the test command.","The summary lost it. Put stable facts in AGENTS.md, not just the chat.","treating compaction as lossless. It's a summary written by the same model that's getting tired.","context-window clearing handoff-artifact attention-degradation"],
+["Clearing",4,"Wiping the session's history and starting from an empty context. Blunt, cheap, and often right.","Clearing drops everything except what's loaded at start: the [[system-prompt]] and [[agents-md]]. Paired with a written [[handoff-artifact]], it gives you a sharp agent holding only the essentials.","","Compact or clear?","Clear when the old discussion is mostly noise. Compact when the nuance still matters.","clearing without writing anything down first. Then you really do start over.","compaction session handoff smart-zone"],
+["Handoff",4,"Passing work from one session or agent to another with enough context to continue without starting over.","Handoffs happen when you clear, compact, delegate to a [[subagent]] or pick up tomorrow. Their quality depends entirely on what's written. A good [[handoff-artifact]] states the goal, what's done, what's decided and what's next.","","The new session redid work the last one finished.","The handoff didn't say it was done. List completed steps explicitly.","relying on 'carry on where we left off'. A new session has nothing to carry on from.","handoff-artifact session subagent clearing"],
+["Handoff artifact",4,"The written note that carries a handoff: a file or message with goal, state, decisions and next steps.","It can be a markdown file in the repo, a PR description or a ticket comment. Write it for a sharp reader with zero context. Link to [[primary-source:sources]] instead of pasting them; paths and commit hashes are cheap.","","What goes in a handoff note?","Goal, done, decided and why, open questions, the next step, and where the relevant files are.","pasting the whole chat log. That's the bloat you're trying to escape.","handoff spec context-pointer compaction"],
+["Spec",4,"A short written description of what to build and how you'll know it's done. The single best input for agent work.","A spec pins decisions down so [[non-determinism]] has less room to wander: inputs, outputs, edge cases, non-goals, acceptance checks. It doubles as a [[handoff-artifact]] and as the yardstick for [[human-review]].","It doesn't need to be long. Ten precise bullets beat three pages of intent, and writing it often surfaces the questions the agent would otherwise guess at.","It built the wrong thing.","What did the spec say? Without one, it built its best guess.","writing the spec after the code to justify it. Its value is upstream.","non-determinism scope-creep handoff-artifact grilling automated-check"],
+["AGENTS.md",4,"A file in the repo that the harness loads at the start of every session: the project's standing brief for any agent.","Build commands, test commands, conventions, gotchas: the things you'd otherwise repeat each [[session]]. Because it loads on every request, every line costs tokens forever. Keep it short and push long material behind [[skill]]s or [[context-pointer]]s. Some tools call it CLAUDE.md.","","Why does every session start with 6k tokens gone?","Check AGENTS.md. Someone pasted the whole style guide into it.","using it as a dumping ground. If a rule matters for one area only, point to it instead.","system-prompt memory-system skill progressive-disclosure context-pointer"],
+["Memory system",4,"Any mechanism that carries facts across sessions: files the agent reads and writes, a notes store, a database.","Since the model is [[stateless]], memory is always external. The questions are who writes it (you, the agent, a background process) and when it gets read. Automatic memory is convenient, and can quietly collect wrong facts.","","It keeps 'remembering' a decision we reversed.","Find where it's stored and fix it. Memory is a file, not a feeling.","assuming memory is right because it's automatic. Audit it like any config.","agents-md stateless session"],
+["Skill",4,"A packaged bundle of instructions, and maybe scripts, that the agent loads only when the task calls for it.","Skills are [[progressive-disclosure]] in practice: a one-line description sits in context and the full instructions load when relevant. That keeps [[agents-md]] lean while deep know-how stays on hand.","","Our deploy guide is 400 lines. Where should it go?","Make it a skill. The one-line trigger is always visible; the full text loads only when deploying.","turning every tip into a skill. If it's needed every session, it belongs in AGENTS.md.","progressive-disclosure agents-md context"],
+["Progressive disclosure",4,"Show the agent a summary first and load detail only when it's needed. The core move for lean context.","Index first, detail later: a file tree before file contents, a skill's description before its body, a doc's headings before its text. The agent pulls what it needs instead of you pushing everything up front.","","How do I give it our whole wiki?","You don't. Give it an index and a search tool.","front-loading every document just in case. That's how the smart zone ends in minute one.","skill context-pointer agents-md contextual-knowledge"],
+["Context pointer",4,"A reference to where information lives (a path, URL or ticket ID) instead of the information itself.","Pointers are cheap: 'see docs/auth.md' costs a few tokens; the doc costs thousands. The agent follows one only when it needs to. Good [[handoff-artifact]]s and [[agents-md]] files are mostly pointers.","","Should I paste the schema into AGENTS.md?","Point to it: 'Schema: db/schema.sql'. Let the agent read it when relevant.","pointing at things the agent can't reach. A wiki link with no tool to open it is a dead end.","progressive-disclosure agents-md handoff-artifact primary-source"],
+["Primary source",4,"The original: the code, the schema, the official docs. As opposed to someone's summary of it.","Agents do better reading the actual file than a description of it. Summaries, including the agent's own and [[compaction]] notes, drift. When accuracy matters, send it back to the source.","","The summary says it uses JWT, but auth is failing.","Read the middleware itself. Summaries go stale.","chaining summaries of summaries. Each hop loses a little truth.","context-pointer compaction hallucination contextual-knowledge"],
+["Human in the loop",5,"A person approving or steering at key points instead of letting the agent run unattended.","The question isn't whether but where: approving each [[tool-call]], each commit, or only the final pull request. Put the human where mistakes are expensive and checks are weak.","","Do I need to approve every edit?","Not if tests cover them. Approve the commands that touch the outside world.","approving on autopilot. Rubber-stamping is the worst of both: slow and unsafe.","permission-mode human-review afk"],
+["AFK",5,"Away from keyboard: the agent working unattended while you do something else.","AFK runs need three things: a clear [[spec]], strong [[automated-check]]s and a [[sandbox]] where mistakes are cheap. Without them you come back to a confident mess.","","Can I leave it on the refactor over lunch?","If the test suite is solid and it's on a branch, yes.","going AFK on vague tasks. Ambiguity plus autonomy equals surprise.","sandbox automated-check spec permission-mode"],
+["Vibe coding",5,"Building by prompting and accepting the output without really reading the code. Fast, fun, fragile.","Great for prototypes, throwaway scripts and finding out what's possible. Risky for anything people depend on, because nobody understands the code when it breaks. The test: would you be comfortable debugging it at 2 a.m.?","","Can I vibe-code the tool for the floor team?","Prototype it that way, then read and test it before anyone relies on it.","using it as a name for all AI-assisted coding. Reviewed agent work isn't vibing.","prototyping human-review automated-check"],
+["Automated check",5,"Anything that decides pass or fail without a person: tests, type checks, linters, builds.","Checks turn the [[agent-loop]] into a feedback loop: the agent runs them, sees failures, fixes them. They're the cheapest defence against [[non-determinism]] and [[hallucination]], and the precondition for safe [[afk]] work.","","How do I trust code I didn't write?","Make it pass checks you did write.","letting the agent edit tests until they pass. Lock test files or read those diffs closely.","agent-loop non-determinism afk eval human-review"],
+["Human review",5,"A person reading the agent's diff before it ships. Catches what checks can't: the wrong approach, the wrong problem.","Review the diff, not the summary. Summaries come from the same agent and lean optimistic; [[sycophancy]] applies to self-reports too. Small, focused changes make review quick; [[scope-creep]] makes it miserable.","","The summary said all tests pass.","Did you see them pass? Check the run, then read the diff.","skipping review because the checks are green. Tests only cover what someone thought of.","automated-check scope-creep sycophancy human-in-the-loop"],
+["Prototyping",5,"Building a quick, disposable version to learn something. Agents make it nearly free.","Have the agent throw together three versions of a screen in ten minutes, pick one, then build it properly from a [[spec]]. The prototype answers questions; it isn't the product.","","Should I just keep the prototype?","Keep the lessons. Rebuild with a spec and tests.","promoting a prototype because it 'works'. It works on the happy path you clicked.","vibe-coding spec grilling"],
+["Grilling",5,"Having the agent interrogate your plan before it builds: questions, edge cases, objections.","Ask it to interview you until the [[spec]] is unambiguous, or to argue against your design. It counters [[sycophancy]] and surfaces decisions you'd otherwise discover halfway through.","","How should I start a big feature?","Ask it to grill you first, one question at a time, until it can write the spec.","grilling forever. Stop when the answers stop changing the plan.","spec sycophancy prototyping"],
+["Eval",5,"A repeatable test of how well a prompt, agent or model performs across many cases, not just one.","Because of [[non-determinism]], one run proves little. An eval runs a fixed set of tasks and scores the results, so you can compare a prompt or model change honestly.","","Is the new prompt better?","Run both on the same twenty tasks and count. Gut feel lies.","calling a single demo an eval.","non-determinism automated-check"],
+["DX",5,"Developer experience: how pleasant and quick the workflow is for the human.","Agent tools are judged on DX too: setup friction, how often they interrupt, how readable their diffs are. Good DX for you often means good [[ax]] for the agent: clear scripts and fast tests.","","Why do people prefer one tool over another on the same model?","DX. Fewer interruptions, cleaner diffs, a faster loop.","buying DX by removing guardrails. Speed without checks just ships bugs faster.","ax harness"],
+["AX",5,"Agent experience: how easy your codebase and tools are for an agent to work in.","One command to test, fast feedback, consistent structure, clear error messages and a short [[agents-md]] all improve AX. Most AX fixes are DX fixes in disguise.","","Why does the agent struggle in our monorepo?","Five test commands and no docs. Bad AX. Fix it for the humans too.","assuming a repo people can navigate is agent-friendly. Tribal knowledge isn't in context.","dx agents-md automated-check environment"]
+];
+
+/* ---------- build graph ---------- */
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const T=RAW.map((r,i)=>({i,id:slug(r[0]),n:r[0],N:r[0].toUpperCase(),c:r[1],s:r[2],f:r[3],m:r[4],q:r[5],a:r[6],v:r[7],l:r[8].split(' ').filter(Boolean)}));
+const byId={};T.forEach(t=>byId[t.id]=t);
+const nb=T.map(()=>new Set());
+const link=(a,id)=>{const b=byId[id];if(!b){console.warn('missing',id);return}if(b.i!==a){nb[a].add(b.i);nb[b.i].add(a)}};
+T.forEach(t=>{t.l.forEach(id=>link(t.i,id));(t.f+' '+t.m).replace(/\[\[([a-z0-9-]+)/g,(_,id)=>link(t.i,id))});
+const E=[];nb.forEach((s,a)=>s.forEach(b=>{if(a<b)E.push([a,b])}));
+const NT=T.length;
+
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const AN=[[1,.2,.3],[-.2,1,-.3],[.3,-.4,1],[-1,-.2,.2],[.2,-1,-.4],[-.3,.3,-1]].map(v=>{const l=Math.hypot(...v);return v.map(x=>x/l*175)});
+const P3=T.map(t=>{const a=AN[t.c];return{x:a[0]+(rnd()-.5)*120,y:a[1]+(rnd()-.5)*120,z:a[2]+(rnd()-.5)*120,vx:0,vy:0,vz:0}});
+for(let it=0;it<520;it++){
+  const cool=1-it/600;
+  for(let i=0;i<NT;i++)for(let j=i+1;j<NT;j++){const p=P3[i],q=P3[j];let dx=p.x-q.x,dy=p.y-q.y,dz=p.z-q.z;const d2=dx*dx+dy*dy+dz*dz+1,d=Math.sqrt(d2),f=2600/d2/d;p.vx+=dx*f;p.vy+=dy*f;p.vz+=dz*f;q.vx-=dx*f;q.vy-=dy*f;q.vz-=dz*f}
+  for(const[a,b]of E){const p=P3[a],q=P3[b];const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz)+.01,k=(d-85)*.012/d;p.vx+=dx*k;p.vy+=dy*k;p.vz+=dz*k;q.vx-=dx*k;q.vy-=dy*k;q.vz-=dz*k}
+  T.forEach((t,i)=>{const p=P3[i],a=AN[t.c];p.vx+=(a[0]-p.x)*.005-p.x*.002;p.vy+=(a[1]-p.y)*.005-p.y*.002;p.vz+=(a[2]-p.z)*.005-p.z*.002;p.vx*=.8*cool;p.vy*=.8*cool;p.vz*=.8*cool;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz});
+}
+{let cx=0,cy=0,cz=0;P3.forEach(p=>{cx+=p.x;cy+=p.y;cz+=p.z});cx/=NT;cy/=NT;cz/=NT;let mx=0;P3.forEach(p=>{p.x-=cx;p.y-=cy;p.z-=cz;mx=Math.max(mx,Math.hypot(p.x,p.y,p.z))});const sc=290/mx;P3.forEach(p=>{p.x*=sc;p.y*=sc;p.z*=sc})}
+T.forEach((t,i)=>{t.r=5.5+Math.sqrt(nb[i].size)*3.3;t.tone=rnd()*.28;t.dl=Math.hypot(P3[i].x,P3[i].y,P3[i].z)/290*650+rnd()*250;t.ph=rnd()*6.28});
+
+/* ---------- state ---------- */
+const $=s=>document.querySelector(s);
+const root=document.documentElement,body=document.body;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mob=()=>innerWidth<=720;
+const store={get(k,d){try{const v=localStorage.getItem('lex.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lex.'+k,JSON.stringify(v))}catch(e){}}};
+const visited=new Set(store.get('seen',[]).map(id=>byId[id]?byId[id].i:-1).filter(i=>i>=0));
+let trail=store.get('trail',[]).filter(id=>byId[id]);
+let sel=null,hov=null,chipHov=null,hoverCat=null,catF=null,q='',fset=null,act=-1;
+const BASE=780;
+const cam={yaw:.7,pitch:-.22,dist:BASE,tx:0,ty:0,tz:0},goal={dist:BASE,tx:0,ty:0,tz:0};
+let yawV=0,pitchV=0,idleUntil=0,bloom=null,pwC=0,shC=0;
+
+/* ---------- colours ---------- */
+let BG=[235,234,230],INK=[22,22,22];
+const hex=s=>{s=s.trim().replace('#','');if(s.length===3)s=s.split('').map(c=>c+c).join('');const n=parseInt(s,16);return[n>>16&255,n>>8&255,n&255]};
+function readCols(){const cs=getComputedStyle(root);BG=hex(cs.getPropertyValue('--bg'));INK=hex(cs.getPropertyValue('--ink'))}
+const mix=(t,a=1)=>{t=Math.max(0,Math.min(1,t));return`rgba(${INK[0]+(BG[0]-INK[0])*t|0},${INK[1]+(BG[1]-INK[1])*t|0},${INK[2]+(BG[2]-INK[2])*t|0},${a})`};
+const PALS=['paper','rose','night'];
+let pal=store.get('pal',null);if(pal&&PALS.includes(pal))root.dataset.pal=pal;
+readCols();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(readCols,30));
+new MutationObserver(()=>setTimeout(readCols,30)).observe(root,{attributes:true,attributeFilter:['data-theme','data-pal']});
+
+/* ---------- sound ---------- */
+let ac=null,snd=store.get('snd',false);
+const NOTES=[392,440,523.25,587.33,659.25,783.99];
+function tone(f,dur=.09,g=.035,type='sine',when=0){if(!snd||!ac)return;const t0=ac.currentTime+when,o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.01);v.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(v).connect(ac.destination);o.start(t0);o.stop(t0+dur+.03)}
+const sndB=$('#sndB');
+function setSnd(on){snd=on;sndB.classList.toggle('off',!on);store.set('snd',on);if(on&&!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){snd=false}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
+sndB.classList.toggle('off',!snd);
+sndB.onclick=()=>{setSnd(!snd);if(snd){tone(523.25,.12,.04);tone(783.99,.18,.03,'sine',.07)}};
+
+$('#palB').onclick=()=>{const dark=BG[0]<80;const cur=root.dataset.pal||(dark?'night':'paper');pal=PALS[(PALS.indexOf(cur)+1)%3];root.dataset.pal=pal;store.set('pal',pal);tone(330,.15,.03,'triangle')};
+
+/* ---------- canvas ---------- */
+const cv=$('#g'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0}
+addEventListener('resize',size);size();
+const PJ=T.map(()=>({x:0,y:0,r:0,d:0,z:0,b:0}));
+let order=T.map((_,i)=>i),CX=0,CY=0;
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const kk=RM?1:1-Math.exp(-dt*3.4);
+  for(const k in goal)cam[k]+=(goal[k]-cam[k])*kk;
+  if(!drag){cam.yaw+=yawV;cam.pitch=Math.max(-1.25,Math.min(1.25,cam.pitch+pitchV));yawV*=.93;pitchV*=.9;if(!RM&&now>idleUntil)cam.yaw+=dt*(sel!=null?.045:.03)}
+  const open=body.classList.contains('open');
+  const pwG=open&&!mob()?$('#panel').offsetWidth:0,shG=open&&mob()?$('#panel').offsetHeight:0;
+  pwC+=(pwG-pwC)*(RM?1:1-Math.exp(-dt*6));shC+=(shG-shC)*(RM?1:1-Math.exp(-dt*6));
+  const vw=W-pwC,vh=H-shC;CX=vw/2;CY=vh/2+(mob()?14:0);
+  const K=Math.max(.42,Math.min(vw,vh)/700),F=760;
+  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  for(let i=0;i<NT;i++){
+    const p=P3[i],t=T[i],bob=RM?0:Math.sin(now/1600+t.ph)*2.2;
+    const x=p.x-cam.tx,y=p.y+bob-cam.ty,z=p.z-cam.tz;
+    const x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+    const zc=Math.max(40,z2+cam.dist),s=F/zc*K,o=PJ[i];
+    o.b=bloom==null?0:ease((now-bloom-t.dl)/850);
+    o.x=CX+x1*s;o.y=CY+y1*s;o.r=t.r*s*(.35+.65*o.b);o.z=zc;o.s=s;
+    o.d=Math.max(0,Math.min(1,(zc-(cam.dist-300))/600));
+  }
+  order.sort((a,b)=>PJ[b].z-PJ[a].z);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  const hv=chipHov!=null?chipHov:hov;
+  const focus=sel!=null?sel:hv;
+  const fs=focus!=null?new Set([focus,...nb[focus]]):null;
+  /* edges */
+  ctx.lineWidth=.8;
+  if(fset&&focus==null){ctx.strokeStyle=mix(.55,.35);ctx.beginPath();for(const[a,b]of E)if(fset.has(a)&&fset.has(b)){ctx.moveTo(PJ[a].x,PJ[a].y);ctx.lineTo(PJ[b].x,PJ[b].y)}ctx.stroke()}
+  const drawStar=(c,al,pa)=>{const f=PJ[c];for(const j of nb[c]){const p=PJ[j];ctx.strokeStyle=mix(.25,al*Math.min(f.b,p.b));ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(p.x,p.y);ctx.stroke();if(pa&&!RM){ctx.fillStyle=mix(.05,.75*p.b);for(let k=0;k<3;k++){const u=(now/1000*.32+k/3+j*.137)%1;ctx.fillRect(p.x+(f.x-p.x)*u-1,p.y+(f.y-p.y)*u-1,2,2)}}}};
+  if(focus!=null)drawStar(focus,.4,true);
+  if(sel!=null&&hv!=null&&hv!==sel)drawStar(hv,.18,false);
+  /* nodes */
+  for(const i of order){
+    const o=PJ[i],t=T[i];if(o.b<=0||o.r<.5)continue;
+    let c=.1+.58*o.d+t.tone,a=o.b;
+    if(fs&&!fs.has(i))c=Math.max(c,.8+.1*o.d);
+    if(fset&&!fset.has(i)){c=Math.max(c,.88);a*=.7}
+    if(hoverCat!=null&&!fs&&t.c!==hoverCat)c=Math.max(c,.82);
+    if(i===sel)c=.04;else if(i===hv)c=Math.min(c,.14);
+    ctx.fillStyle=mix(c,a);ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,6.2832);ctx.fill();
+    if(visited.has(i)&&o.r>5&&i!==sel){ctx.fillStyle=mix(1,.75*a);ctx.beginPath();ctx.arc(o.x,o.y,Math.max(1.2,o.r*.16),0,6.2832);ctx.fill()}
+  }
+  if(sel!=null){const o=PJ[sel];ctx.strokeStyle=mix(1,1);ctx.lineWidth=3;ctx.beginPath();ctx.arc(o.x,o.y,o.r+2.5,0,6.2832);ctx.stroke();ctx.strokeStyle=mix(.05,.9);ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(o.x,o.y,o.r+5,0,6.2832);ctx.stroke();
+    if(!RM){const pr=(now%2400)/2400;ctx.strokeStyle=mix(.3,.35*(1-pr));ctx.beginPath();ctx.arc(o.x,o.y,o.r+5+pr*22,0,6.2832);ctx.stroke()}}
+  /* labels */
+  const cand=[];
+  for(const i of order){const o=PJ[i],t=T[i];if(o.b<.6)continue;let pr=0,la=0,big=0;
+    if(i===sel){pr=1e4;la=1;big=2}else if(i===hv){pr=9e3;la=1;big=1}
+    else if(fs){if(fs.has(i)){pr=500+o.r;la=.9-.35*o.d}else{pr=o.r*.1;la=o.d<.35?.13:0}}
+    else if(fset){if(fset.has(i)){pr=400+o.r;la=.95-.3*o.d}}
+    else if(hoverCat!=null&&t.c===hoverCat){pr=300+o.r;la=.9-.3*o.d}
+    else{la=o.d<.6?.78-o.d*1.05:0;pr=o.r-o.d*30}
+    if(la>.06)cand.push([pr,i,la*o.b,big])}
+  cand.sort((a,b)=>b[0]-a[0]);
+  const placed=[];ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  for(const[pr,i,la,big]of cand){const o=PJ[i];const fz=big===2?14:big===1?12.5:Math.max(9.5,Math.min(12,9+o.s*2));
+    ctx.font=`${big?500:400} ${fz}px "JetBrains Mono",ui-monospace,monospace`;if('letterSpacing'in ctx)ctx.letterSpacing=(fz*.07).toFixed(1)+'px';
+    const w=ctx.measureText(T[i].N).width,x0=o.x-w/2-3,y1=o.y-o.r-6,y0=y1-fz-2;
+    if(pr<9e3&&placed.some(r=>x0<r[2]&&x0+w+6>r[0]&&y0<r[3]&&y1+2>r[1]))continue;
+    placed.push([x0,y0,x0+w+6,y1+2]);
+    ctx.lineWidth=3;ctx.strokeStyle=mix(1,.7*la);ctx.strokeText(T[i].N,o.x,y1);
+    ctx.fillStyle=mix(big?0:.15,la);ctx.fillText(T[i].N,o.x,y1)}
+  if('letterSpacing'in ctx)ctx.letterSpacing='0px';
+  /* tooltip */
+  const tip=$('#tip');
+  if(hov!=null&&hov!==sel&&!touchy){const o=PJ[hov];let x=o.x+o.r+14,y=o.y-18;if(x+260>W-pwC)x=o.x-o.r-14-250;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,Math.min(H-110,y))+'px';if(tip.dataset.i!=hov){tip.dataset.i=hov;tip.innerHTML=`<b>${CATS[T[hov].c]}</b>${esc(T[hov].s)}`}tip.classList.add('on')}else tip.classList.remove('on');
+  requestAnimationFrame(frame);
+}
+
+/* ---------- pointer ---------- */
+let drag=false,moved=0,lx=0,ly=0,touchy=false;const pts=new Map();let pinch0=0,pinchD=0;
+function pick(x,y){for(let k=order.length-1;k>=0;k--){const i=order[k],o=PJ[i];if(o.b<.5)continue;if(fset&&!fset.has(i)&&i!==sel)continue;const dx=x-o.x,dy=y-o.y,r=Math.max(o.r+3,touchy?14:7);if(dx*dx+dy*dy<r*r)return i}return null}
+cv.addEventListener('pointerdown',e=>{touchy=e.pointerType==='touch';cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);pinchD=goal.dist}drag=true;moved=0;lx=e.clientX;ly=e.clientY;yawV=pitchV=0;idleUntil=performance.now()+3000});
+cv.addEventListener('pointermove',e=>{
+  if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(drag&&pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0)goal.dist=Math.max(240,Math.min(1500,pinchD*pinch0/d));moved=99;return}
+  if(drag){const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(moved>4){cv.classList.add('drag');cam.yaw+=dx*.005;cam.pitch=Math.max(-1.25,Math.min(1.25,cam.pitch+dy*.004));yawV=dx*.005;pitchV=dy*.003;idleUntil=performance.now()+3000}return}
+  const h=pick(e.clientX,e.clientY);if(h!==hov){hov=h;cv.classList.toggle('hot',h!=null);if(h!=null)tone(NOTES[T[h].c]*(PJ[h].d>.5?.5:1),.07,.022)}
+});
+const up=e=>{pts.delete(e.pointerId);if(pts.size>0)return;cv.classList.remove('drag');if(drag&&moved<6){const h=pick(e.clientX,e.clientY);if(h!=null)select(h);else if(sel!=null)close()}drag=false;pinch0=0};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{if(!drag){hov=null;cv.classList.remove('hot')}});
+cv.addEventListener('wheel',e=>{e.preventDefault();goal.dist=Math.max(240,Math.min(1500,goal.dist*Math.exp(e.deltaY*.0011)));idleUntil=performance.now()+2500},{passive:false});
+
+/* ---------- panel ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const disp=t=>/[A-Z].*[A-Z.]/.test(t.n.slice(1))||t.n===t.N?t.n:t.n.toLowerCase();
+const rich=s=>esc(s).replace(/\[\[([a-z0-9-]+)(?::([^\]]+))?\]\]/g,(_,id,tx)=>{const t=byId[id];return t?`<a class="tl" href="#${id}" data-id="${id}">${tx||disp(t)}</a>`:(tx||id)});
+const plain=s=>s.replace(/\[\[([a-z0-9-]+)(?::([^\]]+))?\]\]/g,(_,id,tx)=>tx||(byId[id]?disp(byId[id]):id));
+const pin=$('#pin'),panel=$('#panel');
+const ic={copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg>',link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',dice:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".8" fill="currentColor"/><circle cx="15" cy="15" r=".8" fill="currentColor"/><circle cx="15" cy="9" r=".8" fill="currentColor"/><circle cx="9" cy="15" r=".8" fill="currentColor"/></svg>'};
+function render(i){const t=T[i];const links=[...nb[i]].sort((a,b)=>T[a].n.localeCompare(T[b].n));
+  const tr=trail.filter(id=>id!==t.id).slice(-6);
+  pin.innerHTML=`<div class="ph"><span class="mono" style="color:var(--mute)">${esc(CATS[t.c])}</span><span class="idx mono"><b>${i+1}</b> / ${NT}</span><button class="circ" id="xB" aria-label="Close entry"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
+  <div class="ct"><h2 id="pt">${esc(t.n)}</h2><p class="lede">${esc(t.s)}</p>
+  <div class="sec"><span class="lab mono">Full definition</span><p class="full">${rich(t.f)}</p>${t.m?`<div class="more" id="more"><div><p>${rich(t.m)}</p></div></div><button class="rm mono" id="rmB" aria-expanded="false">Read more <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>`:''}</div>
+  <div class="sec"><span class="lab mono">Heard in the wild</span><div class="chat"><p class="q">${esc(t.q)}</p><p class="a">${esc(t.a)}</p></div></div>
+  <div class="sec"><span class="lab mono">Avoid</span><p class="avoid">${esc(t.v.charAt(0).toUpperCase()+t.v.slice(1))}</p></div>
+  <div class="sec"><span class="lab mono">Connects to · ${links.length}</span><div class="chips">${links.map(j=>`<button data-id="${T[j].id}" class="${visited.has(j)?'v':''}">${esc(T[j].n)}</button>`).join('')}</div></div>
+  <div class="acts"><button class="btn pri" id="mdB">${ic.copy}Copy markdown</button><button class="btn" id="lkB">${ic.link}Copy link</button><button class="btn" id="rnB">${ic.dice}Surprise me</button></div>
+  ${tr.length?`<div class="trail mono">Your trail <i>·</i> ${tr.map(id=>`<button data-id="${id}">${esc(byId[id].n)}</button>`).join('<i>→</i>')}</div>`:''}</div>`;
+  const pv=T[(i-1+NT)%NT],nx=T[(i+1)%NT];$('#prevN').textContent=pv.n;$('#nextN').textContent=nx.n;pin.scrollTop=0;
+}
+pin.addEventListener('click',e=>{const el=e.target.closest('[data-id],button');if(!el)return;
+  if(el.dataset.id){e.preventDefault();chipHov=null;select(byId[el.dataset.id].i);return}
+  if(el.id==='xB')close();
+  else if(el.id==='rmB'){const m=$('#more'),on=!m.classList.contains('on');m.classList.toggle('on',on);el.classList.toggle('on',on);el.setAttribute('aria-expanded',on);el.firstChild.textContent=on?'Show less ':'Read more '}
+  else if(el.id==='mdB'){const t=T[sel];copy(`## ${t.n}\n\n*${t.s}*\n\n${plain(t.f)}${t.m?'\n\n'+plain(t.m):''}\n\n> ${t.q}\n> ${t.a}\n\n**Avoid:** ${t.v}\n\n**Connects to:** ${[...nb[sel]].map(j=>T[j].n).join(', ')}\n`,'Markdown copied')}
+  else if(el.id==='lkB')copy(location.href.split('#')[0]+'#'+T[sel].id,'Link copied');
+  else if(el.id==='rnB')random();
+});
+pin.addEventListener('pointerover',e=>{const el=e.target.closest('[data-id]');chipHov=el?byId[el.dataset.id].i:null});
+pin.addEventListener('pointerleave',()=>chipHov=null);
+$('#prevB').onclick=()=>sel!=null&&select((sel-1+NT)%NT);
+$('#nextB').onclick=()=>sel!=null&&select((sel+1)%NT);
+
+function select(i){
+  const t=T[i],was=sel;sel=i;hov=null;
+  goal.tx=P3[i].x;goal.ty=P3[i].y;goal.tz=P3[i].z;goal.dist=mob()?560:450;
+  render(i);body.classList.add('open');panel.setAttribute('aria-hidden','false');
+  visited.add(i);store.set('seen',[...visited].map(j=>T[j].id));
+  trail=trail.filter(id=>id!==t.id);trail.push(t.id);trail=trail.slice(-12);store.set('trail',trail);
+  if(location.hash.slice(1)!==t.id){try{history[was==null?'pushState':'replaceState'](null,'','#'+t.id)}catch(e){location.hash=t.id}}
+  idleUntil=performance.now()+1800;yawV*=.2;
+  tone(NOTES[t.c],.14,.04);tone(NOTES[t.c]*1.5,.22,.03,'sine',.08);
+  seenTxt();closeSearchList();
+}
+function close(fromHash){if(sel==null)return;sel=null;body.classList.remove('open');panel.setAttribute('aria-hidden','true');refocus();
+  if(!fromHash&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}tone(294,.12,.025,'triangle')}
+function refocus(){if(sel!=null)return;if(fset&&fset.size){let x=0,y=0,z=0;fset.forEach(i=>{x+=P3[i].x;y+=P3[i].y;z+=P3[i].z});const n=fset.size;x/=n;y/=n;z/=n;let r=0;fset.forEach(i=>r=Math.max(r,Math.hypot(P3[i].x-x,P3[i].y-y,P3[i].z-z)));goal.tx=x;goal.ty=y;goal.tz=z;goal.dist=Math.max(380,Math.min(BASE,260+r*1.9))}else{goal.tx=goal.ty=goal.tz=0;goal.dist=BASE}}
+function random(){const pool=T.filter(t=>!visited.has(t.i)&&t.i!==sel);const list=pool.length?pool:T.filter(t=>t.i!==sel);select(list[Math.floor(Math.random()*list.length)].i)}
+addEventListener('hashchange',()=>{const t=byId[location.hash.slice(1)];if(t){if(sel!==t.i)select(t.i)}else close(true)});
+const toast=$('#toast');let tt;
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1600)}
+function copy(txt,msg){const fb=()=>{const a=document.createElement('textarea');a.value=txt;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');say(msg)}catch(e){say('Copy blocked')}a.remove()};try{navigator.clipboard.writeText(txt).then(()=>say(msg),fb)}catch(e){fb()}}
+
+/* ---------- search & legend ---------- */
+const qi=$('#q'),srch=$('#srch'),res=$('#res'),cnt=$('#cnt');
+function applyFilter(){
+  const qq=q.trim().toLowerCase();
+  if(!qq&&catF==null){fset=null;cnt.textContent='';res.innerHTML='';srch.classList.remove('list');refocus();return}
+  const hits=T.map(t=>{if(catF!=null&&t.c!==catF)return null;if(!qq)return[t,1];const n=t.n.toLowerCase();let s=n.startsWith(qq)?4:n.includes(qq)?3:t.s.toLowerCase().includes(qq)?2:(t.f+' '+t.m).toLowerCase().includes(qq)?1:0;return s?[t,s]:null}).filter(Boolean).sort((a,b)=>b[1]-a[1]||a[0].n.localeCompare(b[0].n));
+  fset=new Set(hits.map(h=>h[0].i));
+  cnt.textContent=hits.length+(hits.length===1?' term':' terms')+(catF!=null?' · '+CATS[catF]:'');
+  act=hits.length?0:-1;
+  const hl=s=>{const e=esc(s);if(!qq)return e;const k=e.toLowerCase().indexOf(esc(qq));return k<0?e:e.slice(0,k)+'<mark>'+e.slice(k,k+esc(qq).length)+'</mark>'+e.slice(k+esc(qq).length)};
+  res.innerHTML=qq?(hits.length?hits.slice(0,8).map((h,k)=>`<li role="option" data-id="${h[0].id}" class="${k===0?'act':''}"><span>${hl(h[0].n)}</span><em>${esc(CATS[h[0].c])}</em></li>`).join(''):'<li class="none">No terms match. Try a family on the left.</li>'):'';
+  srch.classList.toggle('list',!!qq&&document.activeElement===qi);
+  refocus();
+}
+function closeSearchList(){srch.classList.remove('list');qi.blur()}
+qi.addEventListener('focus',()=>{srch.classList.add('on');if(q.trim())srch.classList.add('list')});
+qi.addEventListener('blur',()=>setTimeout(()=>{if(!q)srch.classList.remove('on');srch.classList.remove('list')},150));
+qi.addEventListener('input',()=>{q=qi.value;srch.classList.toggle('has',!!q);applyFilter()});
+qi.addEventListener('keydown',e=>{const items=[...res.querySelectorAll('li[data-id]')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;act=(act+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items.forEach((li,k)=>li.classList.toggle('act',k===act));items[act].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){const li=items[Math.max(0,act)];if(li)select(byId[li.dataset.id].i)}
+  else if(e.key==='Escape'){e.stopPropagation();if(q){qi.value='';q='';srch.classList.remove('has');applyFilter()}else qi.blur()}});
+res.addEventListener('pointerdown',e=>{const li=e.target.closest('li[data-id]');if(li){e.preventDefault();select(byId[li.dataset.id].i)}});
+res.addEventListener('pointerover',e=>{const li=e.target.closest('li[data-id]');chipHov=li?byId[li.dataset.id].i:null});
+res.addEventListener('pointerleave',()=>chipHov=null);
+$('#qx').onclick=()=>{qi.value='';q='';srch.classList.remove('has');applyFilter();qi.focus()};
+const leg=$('#leg');
+leg.innerHTML=CATS.map((c,k)=>`<button class="mono" data-c="${k}"><i></i>${esc(c)} <b>${T.filter(t=>t.c===k).length}</b></button>`).join('');
+leg.addEventListener('pointerover',e=>{const b=e.target.closest('button');hoverCat=b?+b.dataset.c:null});
+leg.addEventListener('pointerleave',()=>hoverCat=null);
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.c;catF=catF===k?null:k;[...leg.children].forEach((x,j)=>x.classList.toggle('on',j===catF));applyFilter();tone(NOTES[k],.1,.03,'triangle')});
+
+/* ---------- about, counters, keys ---------- */
+const about=$('#about');
+function seenTxt(){$('#seen').innerHTML=`<b>${visited.size}</b> / ${NT} explored`;$('#sV').textContent=visited.size}
+$('#sT').textContent=NT;$('#sE').textContent=E.length;seenTxt();
+const openAbout=on=>{about.classList.toggle('on',on);if(on){seenTxt();$('#abX').focus()}};
+$('#infoB').onclick=()=>openAbout(true);$('#abX').onclick=()=>openAbout(false);
+about.addEventListener('click',e=>{if(e.target===about)openAbout(false)});
+addEventListener('keydown',e=>{
+  const typing=e.target.matches('input,textarea');
+  if(e.key==='Escape'){if(about.classList.contains('on'))openAbout(false);else if(sel!=null)close();else if(catF!=null){catF=null;[...leg.children].forEach(x=>x.classList.remove('on'));applyFilter()}return}
+  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='/'){e.preventDefault();qi.focus()}
+  else if(e.key==='?'){openAbout(!about.classList.contains('on'))}
+  else if(e.key==='ArrowRight'&&sel!=null){select((sel+1)%NT)}
+  else if(e.key==='ArrowLeft'&&sel!=null){select((sel-1+NT)%NT)}
+  else if(e.key==='r'||e.key==='R'){random()}
+});
+
+/* ---------- intro ---------- */
+const intro=$('#intro');
+let li=0;intro.querySelectorAll('.ln').forEach(el=>{el.innerHTML=[...el.dataset.w].map(ch=>`<span style="--i:${li++}">${ch}</span>`).join('')});
+const start=location.hash.slice(1);
+const finish=()=>{if(bloom==null)bloom=performance.now()-(RM?5000:0);intro.classList.add('gone');setTimeout(()=>intro.remove(),900);if(byId[start])setTimeout(()=>select(byId[start].i),RM?0:350)};
+if(RM||byId[start]){finish()}
+else{const t1=setTimeout(()=>intro.classList.add('out'),1750),t2=setTimeout(finish,2250);
+  intro.addEventListener('click',()=>{clearTimeout(t1);clearTimeout(t2);intro.classList.add('out');setTimeout(finish,350)},{once:true})}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
