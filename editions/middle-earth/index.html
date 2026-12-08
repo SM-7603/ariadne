@@ -92,7 +92,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #tip b{display:block;font:600 12px var(--mono);letter-spacing:.12em;text-transform:lowercase;opacity:.65;margin-bottom:4px}
 #toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;transition:all .3s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media (max-width:720px){#leg{display:none}#srch{left:16px;top:16px}#tr{top:16px;right:16px}#bl{left:16px;bottom:16px}#br{right:16px;bottom:16px}.circ{width:40px;height:40px}.sbox{height:40px;width:40px;border-radius:20px}.sbox label{width:38px;height:38px}body.open #bl,body.open #br{opacity:0;pointer-events:none}}
+@media (max-width:720px){#leg{display:none}#srch{left:16px;top:16px}#tr{top:16px;right:16px}#bl{left:16px;bottom:16px}#br{right:16px;bottom:16px}.circ{width:40px;height:40px}.sbox{height:40px;width:40px;border-radius:20px}.sbox label{width:38px;height:38px}body.open #bl,body.open #br,body.open #seen{opacity:0;pointer-events:none}}
 </style>
 <div class="ui" id="bl"><nav id="leg" aria-label="Term families"></nav><div class="brand">Middle-earth Lexicon <span>by Shubham</span></div></div>
 <div class="ui" id="br">
@@ -106,6 +106,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <style>
 #panel{position:fixed;top:0;right:0;bottom:0;width:min(600px,44vw);z-index:20;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .6s cubic-bezier(.2,.8,.2,1),background-color .5s}
 body.open #panel{transform:none}
+body.open{--pw:min(600px,44vw)}
+@media (max-width:720px){body.open{--pw:0px}}
 .pin{flex:1;overflow-y:auto;padding:30px 44px 36px;overscroll-behavior:contain}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .ph .idx{margin-left:auto;color:var(--mute)}.ph .idx b{color:var(--ink);font-weight:500}
@@ -174,6 +176,8 @@ a.tl:hover{text-decoration-color:var(--ink)}
 .stats b{display:block;font:600 28px var(--disp);letter-spacing:-.02em}.stats span{color:var(--mute)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px;margin:4px 0 18px;align-items:center}
 kbd{font:600 12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 7px;justify-self:start;white-space:nowrap}
+.rst{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-6px 0 18px;color:var(--mute);font-size:13.5px}
+.rst .btn.warn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cred{border-top:1px solid var(--line);padding-top:16px;font-size:14.5px;color:var(--mute)}
 .cred a{color:var(--ink)}
 </style>
@@ -185,11 +189,13 @@ kbd{font:600 12px var(--mono);border:1px solid var(--line);border-bottom-width:2
     <p>Hobbits, wizards, rings and roads. The names pile up fast, and the films and books don't always agree.</p>
     <p>This is a small field guide to Middle-earth, written fresh in plain words and wired together, so you can see who touches whom and how one road leads to another. Pick a star and follow it. The books come first; where the films differ, the entry says so.</p>
     <div class="stats"><div><b id="sT"></b><span class="mono">Entries</span></div><div><b id="sE"></b><span class="mono">Roads</span></div><div><b id="sV"></b><span class="mono">Discovered</span></div></div>
+    <div class="rst"><span id="rstT">Progress is saved in this browser only.</span><button class="btn" id="rstB">Reset progress</button></div>
     <div class="keys">
       <kbd>/</kbd><span>Search</span>
       <kbd>← →</kbd><span>Previous and next entry</span>
       <kbd>R</kbd><span>Wander to an entry you haven't read</span>
       <kbd>Esc</kbd><span>Close panel or search</span>
+      <kbd>&#9673;</kbd><span>A dot in a sphere marks entries you have read</span>
       <kbd>Drag · Scroll</kbd><span>Orbit and zoom the graph</span>
     </div>
     <div class="cred">Written and built by Shubham. A fan-made companion, not affiliated with the Tolkien Estate or the films. The graph engine began as Agent Lexicon, inspired by <a href="https://www.aicodingdictionary.com/" target="_blank" rel="noopener">The AI Coding Dictionary</a> by Matt Pocock. And there is a word for friend; try it in the search.</div>
@@ -474,7 +480,7 @@ $('#nextB').onclick=()=>sel!=null&&select((sel+1)%NT);
 
 function select(i){
   const t=T[i],was=sel;sel=i;hov=null;
-  goal.tx=P3[i].x;goal.ty=P3[i].y;goal.tz=P3[i].z;goal.dist=mob()?560:450;
+  goal.tx=P3[i].x;goal.ty=P3[i].y;goal.tz=P3[i].z;goal.dist=mob()?720:450;
   render(i);body.classList.add('open');panel.setAttribute('aria-hidden','false');
   visited.add(i);store.set('seen',[...visited].map(j=>T[j].id));
   trail=trail.filter(id=>id!==t.id);trail.push(t.id);trail=trail.slice(-12);store.set('trail',trail);
@@ -529,6 +535,7 @@ leg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 const about=$('#about');
 function seenTxt(){$('#seen').innerHTML=`<b>${visited.size}</b> / ${NT} discovered`;$('#sV').textContent=visited.size}
 $('#sT').textContent=NT;$('#sE').textContent=E.length;seenTxt();
+let rstArm=0;$('#rstB').onclick=()=>{const b=$('#rstB');if(!visited.size&&!trail.length){$('#rstT').textContent='Nothing to reset yet.';return}if(Date.now()-rstArm>3500){rstArm=Date.now();b.textContent='Tap again to reset';b.classList.add('warn');setTimeout(()=>{if(Date.now()-rstArm>=3400){b.textContent='Reset progress';b.classList.remove('warn')}},3500);return}visited.clear();trail=[];store.set('seen',[]);store.set('trail',[]);rstArm=0;b.textContent='Reset progress';b.classList.remove('warn');$('#rstT').textContent='Progress cleared. Fresh start.';seenTxt();if(sel!=null)render(sel);tone(220,.2,.03,'triangle')};
 const openAbout=on=>{about.classList.toggle('on',on);if(on){seenTxt();$('#abX').focus()}};
 $('#infoB').onclick=()=>openAbout(true);$('#abX').onclick=()=>openAbout(false);
 about.addEventListener('click',e=>{if(e.target===about)openAbout(false)});
