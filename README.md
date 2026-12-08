@@ -4,7 +4,7 @@
 
 Named for Ariadne, whose thread led the way through Daedalus's labyrinth. It is a working sketch of the knowledge explorer imagined for [Circe](docs/circe-vision.md).
 
-![Middle-earth Lexicon: the One Ring open beside the graph](docs/journey/13-middle-earth-one-ring.jpg)
+![Middle-earth Lexicon: the One Ring in the Mordor palette](docs/journey/13-middle-earth-one-ring.jpg)
 
 ## Editions
 
@@ -17,7 +17,7 @@ Each edition is one self-contained `index.html` with no build step and no depend
 
 <p>
 <img src="docs/journey/04-agent-lexicon-entry.jpg" width="49%" alt="Agent Lexicon entry">
-<img src="docs/journey/10-middle-earth-mordor-ring.jpg" width="49%" alt="Mordor palette with the One Ring">
+<img src="docs/journey/09-middle-earth-entry.jpg" width="49%" alt="Middle-earth on parchment: Sam">
 </p>
 
 ## What you can do

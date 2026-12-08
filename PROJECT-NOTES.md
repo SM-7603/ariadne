@@ -52,7 +52,7 @@ const RAW = [
 ### v0.4: selection on top, a cleaner Ring, Ring as the hero (2026-12-08)
 - The selected sphere is now drawn last, so nearer spheres can't cover it (both editions).
 - Middle-earth: the One Ring's hole is filled with the paper colour, so threads and spheres behind it don't show through.
-- README hero image is now the One Ring entry (Shubham's request); journey picture 13.
+- README hero image is now the One Ring entry in Mordor (Shubham's request); the pair below shows Agent Lexicon and parchment Sam, so nothing repeats. Journey picture 13.
 - Repo stays **private for now** (Shubham, 2026-12-08), because it ties into Circe, which is a private work in progress.
 - **Tested:** suite 48/48 ALL GOOD; zoomed screenshot of the Ring. **Not tested:** real phone, Safari, web fonts online.
 - **Found, not fixed:** labels of covered spheres (e.g. Rivendell behind the Ring) can still show faintly through. Minor.

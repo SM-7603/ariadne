@@ -33,6 +33,6 @@ How Ariadne came together, in pictures. All screenshots show the real pages with
 
 | Picture | What it shows |
 |---|---|
-| ![](13-middle-earth-one-ring.jpg) | **The One Ring as the hero, v0.4.** Shubham wanted the Ring, not Sam, front and centre: "feels more thematic". Doing it exposed a flaw: the selected sphere could be drawn under nearer ones. Now the selection always sits on top, and the Ring's hole is filled so threads don't show through. |
+| ![](13-middle-earth-one-ring.jpg) | **The One Ring as the hero, v0.4.** Shubham wanted the Ring, not Sam, front and centre ("feels more thematic"), and in the Mordor palette. Doing it exposed a flaw: the selected sphere could be drawn under nearer ones. Now the selection always sits on top, and the Ring's hole is filled so threads don't show through. |
 
 Add later screenshots here as `14-…`.
