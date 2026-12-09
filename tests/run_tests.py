@@ -116,6 +116,25 @@ async def page_checks(b, ed, path, names, ids):
     check(f"{ed}: phone has no sideways scroll", not wide)
     sheet = await m.evaluate("document.getElementById('panel').getBoundingClientRect().top > 100")
     check(f"{ed}: phone shows the entry as a bottom sheet", sheet)
+    short = await m.evaluate("document.getElementById('panel').offsetHeight <= innerHeight * .6")
+    await m.evaluate("const p=document.getElementById('pin');p.scrollTop=200;p.dispatchEvent(new Event('scroll'))")
+    await m.wait_for_timeout(600)
+    tall = await m.evaluate("document.body.classList.contains('tall') && document.getElementById('panel').offsetHeight > innerHeight * .8")
+    check(f"{ed}: phone sheet leaves room for the graph, then grows as you read", short and tall)
+    await m.evaluate("location.hash=''"); await m.wait_for_timeout(1300)
+    cdp = await m.context.new_cdp_session(m)
+    rot = lambda: m.evaluate("parseFloat((document.querySelector('#cmpS')||{style:{transform:'rotate(0deg)'}}).style.transform.slice(7))||0")
+    async def touch(kind, x):
+        await cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if kind == "touchEnd" else [{"x": x, "y": 420}]})
+    async def swipe(hold):
+        await touch("touchStart", 60)
+        for k in range(1, 11):
+            await touch("touchMove", 60 + k * 20); await m.wait_for_timeout(16)
+        if hold: await m.wait_for_timeout(200)
+        await touch("touchEnd", 0); a = await rot(); await m.wait_for_timeout(700); return abs(await rot() - a)
+    if ed == "middle-earth":  # the compass needle shows the camera's turn
+        flung = await swipe(False); await m.wait_for_timeout(1200); held = await swipe(True)
+        check(f"{ed}: a flick keeps turning; holding still before lifting doesn't", flung > 8 and held < 1, f"flick {flung:.1f}, held {held:.1f}")
     check(f"{ed}: no script errors (phone)", not merrs, "; ".join(merrs))
     await m.close()
 

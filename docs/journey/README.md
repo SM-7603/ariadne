@@ -35,4 +35,10 @@ How Ariadne came together, in pictures. All screenshots show the real pages with
 |---|---|
 | ![](13-middle-earth-one-ring.jpg) | **The One Ring as the hero, v0.4.** Shubham wanted the Ring, not Sam, front and centre ("feels more thematic"), and in the Mordor palette. Doing it exposed a flaw: the selected sphere could be drawn under nearer ones. Now the selection always sits on top, and the Ring's hole is filled so threads don't show through. |
 
-Add later screenshots here as `14-…`.
+## Stage 5: on a real phone (v0.5)
+
+| Picture | What it shows |
+|---|---|
+| ![](14-phone-camera-before-after.jpg) | **Phone feel, v0.5.** Shubham recorded both sites on his Android phone. Ours had more atmosphere and features, but Matt's felt more alive to move around and kept the chosen term readable above the sheet. Left pair: the overview before and after (now you start inside the cloud). Right pair: Sauron before (a small knot at the top, faint threads) and after (framed between the header and the sheet, gold threads). Demo data, headless Chrome at 360×720. |
+
+Add later screenshots here as `15-…`.

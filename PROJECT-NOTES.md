@@ -1,6 +1,6 @@
 # Project notes
 
-Last updated: 2026-12-09 (public)
+Last updated: 2026-12-09 (v0.5, phone feel)
 
 ## Facts
 
@@ -46,9 +46,23 @@ const RAW = [
 - A data importer from markdown (one file per entry), so an edition can be written as notes. This is the obvious bridge to Circe.
 - A time dimension (entries placed by date) and "versions of an idea" for Circe.
 - Self-host the fonts for offline use.
-- Real touch testing on a phone and tablet.
+- Drag the sheet handle between peek, half and full (v0.5 only grows it when you scroll).
+- Real touch testing on a tablet and in Safari.
 
 ## Change log
+
+### v0.5: phone feel (2026-12-09)
+Shubham recorded both sites on his Android phone (Brave). His verdict: ours is ahead on features and atmosphere, but moving around Matt's feels more alive, and a chosen term stays readable above the sheet. What the frames and the code showed, and what changed (both editions):
+- **Flicks died or misfired.** The spin speed was taken from the last pointer move only, so a real flick usually stopped dead, and lifting after holding still could fling it. Now a time-smoothed velocity drives a frame-rate-independent glide (decay .955 per 60 fps frame), capped, and zeroed if the finger rested for 90 ms. Touch drags turn a little faster than mouse drags.
+- **Phone overview starts inside the cloud** (camera distance 560 instead of 780). The graph fills the width and rotating shows real depth, like the reference.
+- **The camera frames each entry on a phone.** It used to back off to distance 720, which turned Sauron's cluster into a knot under the header buttons. `fitD()` now fits the node and the nearest 80% of its neighbours into the strip between the header and the sheet, and centres them there.
+- **Nothing fills the screen up close.** Spheres within about 200 units of the camera shrink and fade; pinch and wheel stop at distance 300 (was 240, inside the cloud).
+- **Threads of the chosen entry are easier to see:** thicker (1.2, 1.5 on phones), stronger, gold in Middle-earth, round travelling glints.
+- **Phone sheet:** 58% of the screen (was 68%), growing to 88% once you scroll it; bigger body, chips and small-caps labels; small grey text darker (66% ink).
+- Decided with Shubham: go for the biggest visible improvements first; features and atmosphere stay as they are.
+- **Tested:** suite 51/51 ALL GOOD (3 new checks fail on v0.4); before/after screenshots at 360×720 (journey 14); flick measured by the compass: about 40° of glide in the first second after a moderate swipe, 0° after a hold (v0.4: 78° either way).
+- **Not tested:** a real phone (synthetic touches only), Safari, how the glide feels at 120 Hz.
+- **Found, not fixed:** pinch zooms to the screen centre, not between the fingers; lifting one finger of a pinch and dragging on can jump. The sheet doesn't shrink back until you close it or pick another entry.
 
 ### Public release prep (2026-12-09)
 - Added an MIT `LICENSE`, a licence section in the README, a live-site link and `.nojekyll`, so Pages serves the files as they are.

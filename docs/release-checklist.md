@@ -17,4 +17,5 @@
 - [ ] Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`, `/ (root)`)
 - [x] Choose a licence: MIT (2026-12-09)
 - [ ] Try both editions on a real phone
-- [ ] Tags v0.1 to v0.4
+- [ ] Tags v0.1 to v0.5
+- [ ] Try v0.5 on the phone: flick feel, framing on Sauron and Mount Doom, sheet growing as you scroll
