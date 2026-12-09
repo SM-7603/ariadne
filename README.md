@@ -4,6 +4,8 @@
 
 Named for Ariadne, whose thread led the way through Daedalus's labyrinth. It is a working sketch of the knowledge explorer imagined for [Circe](docs/circe-vision.md).
 
+**Live:** [sm-7603.github.io/ariadne](https://sm-7603.github.io/ariadne/)
+
 ![Middle-earth Lexicon: the One Ring in the Mordor palette](docs/journey/13-middle-earth-one-ring.jpg)
 
 ## Editions
@@ -33,7 +35,7 @@ Each edition is one self-contained `index.html` with no build step and no depend
 
 ## Run it
 
-Open an edition's `index.html` in a browser. To host it, turn on GitHub Pages (Settings → Pages → deploy from `main`, root); the root `index.html` links both editions.
+Open an edition's `index.html` in a browser, or use the live site above. It is hosted on GitHub Pages from `main` (root), and the root `index.html` links both editions.
 
 ## Make your own edition
 
@@ -57,6 +59,10 @@ The suite needs Python with Playwright and Chromium. See [tests/README.md](tests
 | [docs/journey/](docs/journey/README.md) | The build in pictures, from first reference to now |
 | [docs/circe-vision.md](docs/circe-vision.md) | What this prototype suggests for Circe |
 | [docs/release-checklist.md](docs/release-checklist.md) | Steps before and after each version |
+
+## Licence
+
+[MIT](LICENSE), for the code and the original writing. Middle-earth, its people and places are names from J.R.R. Tolkien's work; the Middle-earth edition is unofficial fan content and claims no rights to them.
 
 ## Credits
 

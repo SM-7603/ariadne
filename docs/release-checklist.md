@@ -13,8 +13,8 @@
 - [ ] Republish the artifacts if they should match
 
 ## Still owed
-- [ ] (On hold, Shubham 2026-12-08: stays private for now) Make the repo public (Settings → General → Danger zone → Change visibility → Public). Claude can only create private repos, and Pages on the free plan needs public.
+- [ ] Make the repo public (Shubham, decided 2026-12-09): Settings → General → Danger zone → Change visibility → Public. Pages on the free plan needs public.
 - [ ] Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`, `/ (root)`)
-- [ ] Choose a licence
+- [x] Choose a licence: MIT (2026-12-09)
 - [ ] Try both editions on a real phone
 - [ ] Tags v0.1 to v0.4
