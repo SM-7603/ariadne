@@ -21,7 +21,7 @@ These are observations for later, not decisions or scope. Circe's vision and bri
 | Plain "connects to" | Typed relationships: inspired by, contradicts, builds on, supersedes |
 | One moment in time | A timeline: how an idea changed, with superseded versions kept |
 | Read dots | Resume points: last milestone, open questions, next action |
-| Public, static | Private, local-first, offline. Nothing leaves the machine. |
+| Static, shareable content (repo private for now) | Private, local-first, offline. Nothing leaves the machine. |
 | About 60 nodes, all drawn | A focused neighbourhood around a search result; the full graph only on request |
 
 ## A possible path
@@ -30,4 +30,4 @@ These are observations for later, not decisions or scope. Circe's vision and bri
 2. Point that loader at Circe's synthetic fixtures for a read-only "concept neighbourhood" view of search results, with citations in the panel.
 3. Add a time axis and node kinds once Circe's data model has them.
 
-Circe stays private and Ariadne is public. Nothing from Circe's data, and no private material, ever goes into this repo.
+Circe and Ariadne both stay private for now (Shubham, 2026-12-08). Nothing from Circe's data, and no private material, ever goes into this repo.
