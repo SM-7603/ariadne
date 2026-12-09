@@ -4,15 +4,14 @@
 
 Attach `SM-7603/ariadne`, read this file, check for any open PRs, then do what "Next" says.
 
-## Where things stand (2026-12-08, v0.4 merged)
+## Where things stand (2026-12-09, going public)
 
 - Two editions work: `editions/agent-lexicon/` and `editions/middle-earth/`. Both are also published as private Claude artifacts (slugs in PROJECT-NOTES).
 - `python3 tests/run_tests.py` gives 48/48, ALL GOOD.
 - v0.1 to v0.4 are all merged into `main` (PR #1: v0.1 to v0.3 and the docs; PR #2: v0.4). No PR is open for code.
 - The project is registered in Orca at `~/code/projects/ariadne`.
-- The repo stays **private for now** (Shubham's decision), as it ties into Circe.
-- GitHub Pages is not turned on yet (Shubham's click: Settings → Pages → Deploy from branch → `main` / root).
-- No licence chosen yet.
+- The repo is going **public** (Shubham, 2026-12-09), with an MIT licence. Circe stays private; nothing from it goes here.
+- GitHub Pages: Shubham turns it on after making the repo public (Settings → Pages → Deploy from branch → `main` / root). Live at `sm-7603.github.io/ariadne`.
 
 ## What it is
 
@@ -35,8 +34,8 @@ A 3D concept-graph glossary. Each edition is one HTML file: the content (`CATS`,
 
 ## Next
 
-1. On hold while Circe is private: going public, GitHub Pages and a licence (all Shubham's call).
-2. Try both on a phone; report anything odd.
+1. Shubham: make the repo public, turn on Pages, try both editions on his phone, and report anything odd.
+2. Fix whatever the phone test turns up and record it in the journey.
 3. Split engine and data (PROJECT-NOTES → Later ideas), then a markdown importer, which leads straight toward Circe.
 
 ## Working rules

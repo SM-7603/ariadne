@@ -1,6 +1,6 @@
 # Project notes
 
-Last updated: 2026-12-08 (v0.4)
+Last updated: 2026-12-09 (public)
 
 ## Facts
 
@@ -20,7 +20,8 @@ Last updated: 2026-12-08 (v0.4)
 - **Repo name "Ariadne"** (proposed by Claude, 2026-12-08): the thread through Daedalus's labyrinth, next to Circe and Daedalus. Easy to rename if Shubham prefers.
 - **Middle-earth v2 is a reskin of the same engine** (built by a patch script on v1). It is duplicated code for now; splitting engine and data comes later (see Later ideas).
 - **Reset progress needs a second tap within 3.5 s.** `confirm()` is blocked inside artifacts, and a one-tap wipe is too easy to hit.
-- **Private for now** (Shubham, 2026-12-08): it is part of the Circe story, and Circe is a private work in progress. **No licence chosen yet**; decide if it ever goes public. Without a licence file the code is "all rights reserved". Shubham to decide (MIT for code is the usual choice).
+- **Public from 2026-12-09** (Shubham). It was private at first because it ties into Circe; it holds only original writing and no Circe data, so it can be public while Circe stays private. Commits carry Shubham's email, which he's fine with.
+- **MIT licence** (Shubham, 2026-12-09) for code and writing. The README notes that Middle-earth names come from Tolkien's work and the edition is unofficial fan content. Without a licence file the code is "all rights reserved". Shubham to decide (MIT for code is the usual choice).
 
 ### Improvements over the reference
 
@@ -48,6 +49,12 @@ const RAW = [
 - Real touch testing on a phone and tablet.
 
 ## Change log
+
+### Public release prep (2026-12-09)
+- Added an MIT `LICENSE`, a licence section in the README, a live-site link and `.nojekyll`, so Pages serves the files as they are.
+- Docs no longer say "private for now": the brief, notes, checklist and Circe note are updated.
+- Public check: no secrets, work names or links to private repos; every relative link resolves; suite 48/48.
+- **Not tested:** the live Pages site and a real phone (Shubham to try after flipping the repo public).
 
 ### v0.4: selection on top, a cleaner Ring, Ring as the hero (2026-12-08)
 - The selected sphere is now drawn last, so nearer spheres can't cover it (both editions).
