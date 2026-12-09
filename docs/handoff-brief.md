@@ -2,13 +2,14 @@
 
 ## Starting a new chat
 
-Attach `SM-7603/ariadne`, read this file, check whether the open PR is merged, then do what "Next" says.
+Attach `SM-7603/ariadne`, read this file, check for any open PRs, then do what "Next" says.
 
-## Where things stand (2026-12-08, v0.4)
+## Where things stand (2026-12-08, v0.4 merged)
 
 - Two editions work: `editions/agent-lexicon/` and `editions/middle-earth/`. Both are also published as private Claude artifacts (slugs in PROJECT-NOTES).
 - `python3 tests/run_tests.py` gives 48/48, ALL GOOD.
-- v0.1 to v0.3 and the docs are merged (PR #1). v0.4 is PR #2.
+- v0.1 to v0.4 are all merged into `main` (PR #1: v0.1 to v0.3 and the docs; PR #2: v0.4). No PR is open for code.
+- The project is registered in Orca at `~/code/projects/ariadne`.
 - The repo stays **private for now** (Shubham's decision), as it ties into Circe.
 - GitHub Pages is not turned on yet (Shubham's click: Settings → Pages → Deploy from branch → `main` / root).
 - No licence chosen yet.
@@ -34,7 +35,7 @@ A 3D concept-graph glossary. Each edition is one HTML file: the content (`CATS`,
 
 ## Next
 
-1. Shubham: merge PR #2. Going public, Pages and a licence are on hold while Circe is private.
+1. On hold while Circe is private: going public, GitHub Pages and a licence (all Shubham's call).
 2. Try both on a phone; report anything odd.
 3. Split engine and data (PROJECT-NOTES → Later ideas), then a markdown importer, which leads straight toward Circe.
 
