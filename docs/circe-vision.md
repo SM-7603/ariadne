@@ -10,7 +10,7 @@ These are observations for later, not decisions or scope. Circe's vision and bri
 - **A calm reading panel.** Short definition first, the full text with inline links, an example, a caution, then connections, much like a well-kept note.
 - **Content apart from the interface.** Each edition is just `CATS` + `RAW`. Two very different looks run on one engine, the same way Circe means to keep knowledge independent of whatever renders it.
 - **Gentle personal state.** Read-tracking dots, a trail of where you've been, "show me something I haven't read". For Circe that becomes "where did I stop?" and "what have I neglected?".
-- **It works with a keyboard, deep links and on a phone.** A link can open one concept directly.
+- **It works with a keyboard and deep links, and is designed for phones** (bottom sheet, pinch-zoom). A link can open one concept directly. Phone use is tested in an emulated mobile viewport only, not yet on a real device.
 
 ## What Circe would need beyond this
 
