@@ -162,9 +162,10 @@ a.tl:hover{text-decoration-color:var(--ink)}
  #panel::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--faint);z-index:3;pointer-events:none;transition:transform .2s,background-color .2s}
  #panel.held::before{transform:scaleX(1.3);background:var(--mute)}
  /* the header strip stays put while you read, and doubles as the handle: hold it and swipe down to put the entry away */
- .ph{position:sticky;top:0;z-index:2;margin:-22px -20px 0;padding:22px 20px 14px;border-bottom:0;border-radius:16px 16px 0 0;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+ .ph{position:sticky;top:0;z-index:2;margin:0 -20px;padding:22px 20px 14px;border-bottom:0;border-radius:16px 16px 0 0;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
  .ph::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:var(--line)}
- .pin{padding:22px 20px 28px}.ct h2{margin-top:22px}.pf button{padding:12px 16px;gap:10px}
+ /* no top padding here: a sticky strip stops below it, and the text would show in the gap */
+ .pin{padding:0 20px 28px}.ct h2{margin-top:22px}.pf button{padding:12px 16px;gap:10px}
 }
 </style>
 <aside id="panel" aria-label="Term entry" aria-hidden="true">

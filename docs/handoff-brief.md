@@ -8,7 +8,7 @@ Attach `SM-7603/ariadne`, read this file, check for any open PRs, then do what "
 
 - Two editions work: `editions/agent-lexicon/` and `editions/middle-earth/`. Both are also published as private Claude artifacts (slugs in PROJECT-NOTES).
 - v0.1 to v0.5 are merged into `main`. v0.6 (alive threads, from Shubham's computer recording of the reference) is on branch `alive-threads` in its own PR.
-- `python3 tests/run_tests.py` gave 51/51 on v0.5. v0.6 adds ten checks (61) that **have not been run yet**: no browser was available when it was built. Run the suite first.
+- `python3 tests/run_tests.py` gave 51/51 on v0.5. v0.6 adds twelve checks (63) that **have not been run yet**: no browser was available when it was built. Run the suite first.
 - The project is registered in Orca at `~/code/projects/ariadne`.
 - The repo is **public** with an MIT licence. Circe stays private; nothing from it goes here.
 - GitHub Pages is on, from `main` / root. Live at `sm-7603.github.io/ariadne`.
@@ -32,14 +32,14 @@ A 3D concept-graph glossary. Each edition is one HTML file: the content (`CATS`,
 
 ## Broken or unconfirmed
 
-- v0.6: Shubham tried the Middle-earth preview on his Android phone (2026-12-31): "This feels very good". The swipe-to-close came after that and still needs a try there. No automated run in a real browser yet.
+- v0.6: Shubham tried the Middle-earth preview on his Android phone (2026-12-31): "This feels very good". He tried the swipe-to-close there too ("Amazing"); it showed text behind the bar, fixed since and to be looked at once more. No automated run in a real browser yet.
 - v0.4 was tried on Shubham's Android phone (recording, 2026-12-09); v0.5 not yet. Tablet and Safari unchecked.
 - Web fonts are untested in CI (offline); fallbacks were used in the screenshots.
 - The Middle-earth edition copies the engine code. A fix to one edition must be made to the other too.
 
 ## Next
 
-1. Run the suite on v0.6, then Shubham tries the swipe on his phone and the whole thing on a computer.
+1. Run the suite on v0.6, then Shubham looks at the bar once more on his phone and tries the whole thing on a computer.
 2. Once it feels right, bring the motion to other projects. These parts carry over as they are: `spring()`, the eased `A[]` state, threads with slack, `turnPage()`, and the `@property` colour fade.
 3. Next phone items from his review: stops for the sheet handle (peek / half / full; swipe down to close is done), pinch that zooms between the fingers.
 4. Split engine and data (PROJECT-NOTES → Later ideas), then a markdown importer, which leads straight toward Circe.

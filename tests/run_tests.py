@@ -141,6 +141,16 @@ async def page_checks(b, ed, path, names, ids):
             await touch("touchMove", 60 + k * 20); await m.wait_for_timeout(16)
         if hold: await m.wait_for_timeout(200)
         await touch("touchEnd", 0); a = await rot(); await m.wait_for_timeout(700); return abs(await rot() - a)
+    # every point of the strip at the top of the sheet must be the strip itself, with the text passing underneath
+    solid = """()=>{const p=document.getElementById('panel').getBoundingClientRect(),h=document.querySelector('.ph').getBoundingClientRect();
+      if(h.top-p.top>1.5)return false;for(let y=p.top+3;y<h.bottom-1;y+=4)for(let x=24;x<innerWidth-24;x+=12){const e=document.elementFromPoint(x,y);if(!e||!e.closest('.ph'))return false}return true}"""
+    gaps = []
+    for e in (ids[2], ids[0]):
+        await m.evaluate(f"location.hash='{e}'"); await m.wait_for_timeout(1300)
+        for top in (0, 10, 40, 90, 160, 300, 9999):
+            await m.evaluate(f"document.getElementById('pin').scrollTop={top}"); await m.wait_for_timeout(500 if top == 40 else 60)
+            if not await m.evaluate(solid): gaps.append(top)
+    check(f"{ed}: no text shows behind the bar at any scroll position", not gaps, str(gaps))
     async def pull(dist):  # hold the sheet's header strip and swipe down
         await m.evaluate(f"location.hash='{ids[2]}'"); await m.wait_for_timeout(900)
         y = await m.evaluate("document.getElementById('panel').getBoundingClientRect().top") + 20
@@ -148,11 +158,14 @@ async def page_checks(b, ed, path, names, ids):
         await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": at(0)})
         for k in range(1, 11):
             await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": at(k)}); await m.wait_for_timeout(16)
+        held.append(await m.evaluate(solid))
         await m.wait_for_timeout(200)
         await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); await m.wait_for_timeout(700)
         return await m.evaluate("[document.body.classList.contains('open'), document.getElementById('panel').style.transform, location.hash]")
-    check(f"{ed}: a short pull on the sheet eases back", (await pull(50))[:2] == [True, ""])
-    check(f"{ed}: swiping the sheet down puts it away", await pull(260) == [False, "", ""])
+    held = []
+    short_ok = (await pull(50))[:2] == [True, ""] and await m.evaluate(solid)
+    check(f"{ed}: a short pull on the sheet eases back", short_ok)
+    check(f"{ed}: swiping the sheet down puts it away", await pull(260) == [False, "", ""] and all(held))
     if ed == "middle-earth":  # the compass needle shows the camera's turn
         flung = await swipe(False); await m.wait_for_timeout(1200); held = await swipe(True)
         check(f"{ed}: a flick keeps turning; holding still before lifting doesn't", flung > 8 and held < 1, f"flick {flung:.1f}, held {held:.1f}")

@@ -11,9 +11,9 @@ This needs Python 3 with Playwright and a Chromium build (`pip install playwrigh
 | Data: entries parsed, unique ids, every link and `[[ref]]` resolves, nothing unconnected, search meta | 5 | 5 | 5 |
 | Desktop: deep link (and no title over it), every entry by hash, the old entry stepping aside, the paper colour fading, ← / →, chip, controls visible with the panel open, Esc, search + Enter, counter, family filter, About, reset (2), no errors | 18 | 18 | 18 |
 | Middle-earth only: password opens Moria, palette reaches Mordor | 2 | – | 2 |
-| Phone: no sideways scroll, bottom sheet, sheet leaves room then grows as you read, a short pull on its header eases back, a swipe down puts it away, no errors | 6 | 6 | 6 |
+| Phone: no sideways scroll, bottom sheet, sheet leaves room then grows as you read, no text behind the bar at any scroll position, a short pull on its header eases back, a swipe down puts it away, no errors | 7 | 7 | 7 |
 | Phone, Middle-earth only (the compass shows the turn): a flick keeps turning, a hold-then-lift doesn't | 1 | – | 1 |
-| **Total** | | **29** | **32** (61) |
+| **Total** | | **30** | **33** (63) |
 
 ## By hand
 
