@@ -1,6 +1,6 @@
 # Project notes
 
-Last updated: 2026-12-09 (v0.5, phone feel)
+Last updated: 2026-12-31 (v0.6, alive threads)
 
 ## Facts
 
@@ -14,7 +14,7 @@ Last updated: 2026-12-09 (v0.5, phone feel)
 ## Decisions and why
 
 - **One self-contained HTML file per edition, no framework or build step.** It opens anywhere, hosts on Pages and publishes as an artifact unchanged. Ruled out: three.js or d3-force-3d. The custom canvas projection is about 150 lines and fast enough for around 60 nodes.
-- **Layout is computed once at load:** a 3D force pass (repulsion, springs on links, a pull toward one anchor per family), then scaled to fit. Nothing moves except camera rotation and a gentle bob, which keeps it calm.
+- **Layout is computed once at load:** a 3D force pass (repulsion, springs on links, a pull toward one anchor per family), then scaled to fit. Nothing moves except the camera, a gentle float and the threads (v0.6), which keeps it calm.
 - **Depth is shown with tone, not just size:** near spheres are dark and far ones fade toward the paper, like the reference, plus a small random tone per node for texture.
 - **Original writing only.** The reference's definitions are not copied; Middle-earth quotes neither the books nor the films. "Beware" notes point out where the films differ from the books.
 - **Repo name "Ariadne"** (proposed by Claude, 2026-12-08): the thread through Daedalus's labyrinth, next to Circe and Daedalus. Easy to rename if Shubham prefers.
@@ -50,6 +50,22 @@ const RAW = [
 - Real touch testing on a tablet and in Safari.
 
 ## Change log
+
+### v0.6: alive threads (2026-12-31)
+Shubham recorded the reference on his computer. His verdict: our own design is ahead in many ways, but certain things there "just feel so much more alive & smoother". Frame by frame, the difference was that nothing over there snaps: every change fades or glides, and the lines react when the view turns. Ours switched hover, labels, dimming and colours in a single frame, started flights at full speed and drew stiff lines. What changed (both editions):
+- **Threads behave like threads.** They spool out from the sphere you point at, and the neighbour gives a small nudge when its thread arrives. They hang with a little slack, bow behind the view when you turn it, and settle. Light runs along them toward the chosen entry. Near threads are thicker than far ones.
+- **Flights ease in and out.** The camera runs on a critically damped spring instead of jumping to full speed. You can change course mid-flight without a jolt. Long hops pull back a little on the way, and every flight turns the view slightly.
+- **Nothing blinks.** Dimming, labels, the selection ring, family lines and sphere size all ease. Unrelated spheres turn to glass, so they no longer hide linked ones. A label that is showing keeps its place against near-equal rivals, which stops flicker.
+- **The opening follows the links.** The best-connected entry appears where the title stood, and the rest unspool from it, step by step, along real links. The title clears about 0.4 s sooner.
+- **Panel:** the sheet arrives first, then the words, block by block. Going from entry to entry, the old words step aside and the new ones follow from the side you're heading to.
+- **Paper colour** fades across the page and the graph together (0.7 s).
+- The drift eases back about a second after you let go (it was a dead stop for three seconds, then a sudden start), and slows under the pointer.
+- **Fixed:** opening a shared link drew half the title over the entry; label outlines had small spikes; the compass on phones reset to the computer's distance.
+- Kept on purpose: tones by depth, labels that don't collide, tooltip, legend, trail, phone framing and the closest zoom from v0.5.
+- Nothing is copied from the reference: no code, text or look.
+- **Tested:** both editions' own scripts run outside a browser (jsdom with a real 2D canvas and a hand-driven clock) at 1400×860 and 390×844: a port of the suite's behaviour checks plus the new ones, 24/24 and 26/26, reduced motion included. Drawing work per frame in that setup, on the median: lower than v0.5 in 14 of 16 measurements; Agent Lexicon at computer size is slightly higher in flight (0.86 ms against 0.78) and while dragging (0.65 against 0.63).
+- **Not tested:** any real browser, so also real frame rate, panel motion, the paper colour fade and `tests/run_tests.py` itself (57 checks expected). Real phone, Safari.
+- **Found, not fixed:** pinch still zooms to the screen centre.
 
 ### v0.5: phone feel (2026-12-09)
 Shubham recorded both sites on his Android phone (Brave). His verdict: ours is ahead on features and atmosphere, but moving around Matt's feels more alive, and a chosen term stays readable above the sheet. What the frames and the code showed, and what changed (both editions):

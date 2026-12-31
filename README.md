@@ -24,7 +24,7 @@ Each edition is one self-contained `index.html` with no build step and no depend
 
 ## What you can do
 
-- **Orbit and zoom**: drag to turn, scroll or pinch to zoom. The graph drifts on its own when left alone.
+- **Orbit and zoom**: drag to turn, scroll or pinch to zoom. Threads bow as you turn and settle after. The graph drifts on its own when left alone.
 - **Hover** a sphere to light up its threads and read a one-line definition. **Click** to fly there and open the entry: short definition, full text with links to other entries, an example exchange, a "beware" note, and its connections.
 - **Search** with `/`, then move through results with the arrow keys and open one with Enter. **Filter** by family from the legend.
 - **Step** through entries with ← and →, or press **R** to jump to one you haven't read.

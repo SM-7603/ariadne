@@ -57,6 +57,7 @@ async def page_checks(b, ed, path, names, ids):
     pg.on("pageerror", lambda e: errs.append(str(e)))
     url = path.as_uri()
     await pg.goto(url + "#" + ids[0])
+    check(f"{ed}: a deep link skips the title", await pg.locator("#intro").count() == 0)
     await pg.wait_for_timeout(1200)
     check(f"{ed}: deep link opens the entry", (await pg.inner_text("#pt")) == names[0])
     bad = []
@@ -67,7 +68,10 @@ async def page_checks(b, ed, path, names, ids):
             bad.append(i)
     check(f"{ed}: every entry opens by hash ({len(ids)})", not bad, ", ".join(bad[:5]))
     await pg.evaluate(f"location.hash='{ids[0]}'"); await pg.wait_for_timeout(50)
-    await pg.keyboard.press("ArrowRight"); await pg.wait_for_timeout(50)
+    await pg.keyboard.press("ArrowRight")
+    leaving = await pg.locator("#panel .ghost").count()
+    await pg.wait_for_timeout(350)
+    check(f"{ed}: the old entry steps aside, then is cleared away", leaving == 1 and await pg.locator("#panel .ghost").count() == 0)
     check(f"{ed}: right arrow goes to the next entry", (await pg.inner_text("#pt")) == names[1])
     await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(50)
     check(f"{ed}: left arrow goes back", (await pg.inner_text("#pt")) == names[0])
@@ -106,6 +110,11 @@ async def page_checks(b, ed, path, names, ids):
         for _ in range(3):
             await pg.click("#palB"); await pg.wait_for_timeout(60)
         check(f"{ed}: palette cycles to Mordor", (await pg.evaluate("document.documentElement.dataset.pal")) == "mordor")
+    ink = "getComputedStyle(document.documentElement).getPropertyValue('--bg')"
+    before = await pg.evaluate(ink)
+    await pg.click("#palB"); await pg.wait_for_timeout(250); half = await pg.evaluate(ink)
+    await pg.wait_for_timeout(900); after = await pg.evaluate(ink)
+    check(f"{ed}: paper colour fades instead of snapping", len({before, half, after}) == 3, f"{before} > {half} > {after}")
     check(f"{ed}: no script errors (desktop)", not errs, "; ".join(errs))
     await pg.close()
     m = await b.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)

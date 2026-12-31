@@ -17,5 +17,7 @@
 - [ ] Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`, `/ (root)`)
 - [x] Choose a licence: MIT (2026-12-09)
 - [ ] Try both editions on a real phone
-- [ ] Tags v0.1 to v0.5
+- [ ] Tags v0.1 to v0.6
+- [ ] Run `python3 tests/run_tests.py` on v0.6 (expect 57/57): it was written without a browser at hand
+- [ ] Try v0.6 on the phone and on a computer: threads, flights, paper colour fade, words arriving in the panel
 - [ ] Try v0.5 on the phone: flick feel, framing on Sauron and Mount Doom, sheet growing as you scroll
