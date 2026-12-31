@@ -8,5 +8,6 @@
 | v0.4 | 2026-12-08 | Selected sphere always on top, a cleaner One Ring, and the Ring as the README hero. |
 | v0.5 | 2026-12-09 | **Phone feel.** After Shubham's phone test next to the reference: a flick glides, the camera frames each entry above the sheet, gold threads, bigger sheet text, a sheet that grows as you read. |
 | v0.6 | 2026-12-31 | **Alive threads.** Threads spool out, carry light and bow when you turn; flights ease in and out; everything fades instead of blinking; the constellation opens along its own links. |
+| v0.7 | 2026-12-31 | **Wandlight Lexicon.** A third edition: 84 entries across the seven Harry Potter books, a castle that lights a window per entry read, snow, candles, and a shelf that hides what comes after the book you're on. |
 
 Tags are not created yet; see [docs/release-checklist.md](docs/release-checklist.md).

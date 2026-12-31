@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ariadne</title>
-<meta name="claude:search" content="Landing page for Ariadne, a set of interactive 3D concept-graph glossaries. Choose an edition: Agent Lexicon, about AI coding agents, or Middle-earth Lexicon, a whimsical Tolkien field guide. Minimal grey and parchment cards on a grainy background.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@700&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Landing page for Ariadne, a set of interactive 3D concept-graph glossaries. Choose an edition: Agent Lexicon, about AI coding agents, Middle-earth Lexicon, a whimsical Tolkien field guide, or Wandlight Lexicon, a guide to the seven Harry Potter books under a night sky. Minimal grey, parchment and midnight-blue cards on a grainy background.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@700&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Sorts+Mill+Goudy:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ebeae6;--ink:#161616;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#131312;--ink:#e9e8e3}}
@@ -22,6 +22,10 @@ a.c p{margin:0;max-width:30ch;color:color-mix(in srgb,var(--ink) 70%,var(--bg))}
 a.me{background:#ece3d0;color:#2a2017;border-color:#d8ccb2}
 a.me h2{font:600 34px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:0}
 a.me p{color:#5c4d3b;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-style:italic}
+a.wl{background:linear-gradient(#0e1526 45%,#22315a);color:#f1e8d3;border-color:#2b3d6e}
+a.wl:hover{border-color:#5a6fa8}
+a.wl h2{font:400 33px/1.05 "Sorts Mill Goudy",Georgia,serif;letter-spacing:0}
+a.wl p{color:#c9c6c3;font:italic 18px/1.45 "Sorts Mill Goudy",Georgia,serif}
 svg.d{position:absolute;right:-20px;bottom:-24px;width:190px;height:150px;opacity:.9}
 footer{margin-top:48px;font-size:14px;color:color-mix(in srgb,var(--ink) 55%,var(--bg))}
 footer a{color:inherit}
@@ -36,6 +40,8 @@ footer a{color:inherit}
       <svg class="d" viewBox="0 0 190 150" aria-hidden="true"><g fill="currentColor"><circle cx="70" cy="70" r="16" opacity=".85"/><circle cx="120" cy="40" r="10" opacity=".45"/><circle cx="140" cy="95" r="20" opacity=".6"/><circle cx="40" cy="120" r="9" opacity=".35"/><circle cx="100" cy="125" r="12" opacity=".5"/></g><g stroke="currentColor" stroke-width=".8" opacity=".35"><path d="M70 70 120 40M70 70l70 25M70 70l-30 50M70 70l30 55"/></g></svg></a>
     <a class="c me" href="editions/middle-earth/"><h2>Middle-earth Lexicon</h2><p>58 people, places, rings and deeds, with fireflies and a password at the door.</p>
       <svg class="d" viewBox="0 0 190 150" aria-hidden="true"><circle cx="85" cy="75" r="15" fill="none" stroke="#a8761c" stroke-width="6"/><g fill="#2a2017"><circle cx="140" cy="45" r="11" opacity=".5"/><circle cx="150" cy="105" r="18" opacity=".7"/><circle cx="40" cy="115" r="10" opacity=".4"/></g><g stroke="#2a2017" stroke-width=".8" opacity=".35"><path d="M85 75 140 45M85 75l65 30M85 75l-45 40"/></g><g fill="#b0823a"><circle cx="30" cy="40" r="1.6"/><circle cx="170" cy="20" r="1.4"/><circle cx="110" cy="20" r="1.2"/></g></svg></a>
+    <a class="c wl" href="editions/wandlight/"><h2>Wandlight Lexicon</h2><p>84 people, places, spells and secrets from seven books, over a castle that lights up as you read.</p>
+      <svg class="d" viewBox="0 0 190 150" aria-hidden="true"><path fill="#090d19" d="M20 150V104h22V84l9-18 9 18v14h18V70l12-26 12 26v30h26V88l8-15 8 15v18h26v44z"/><g fill="#f5b84c"><path d="M28 124h4v9h-4zM49 92h4v7h-4zM66 112h4v8h-4zM88 82h4v8h-4zM88 104h4v8h-4zM110 116h4v8h-4zM137 98h4v7h-4zM150 120h4v8h-4z"/></g><g fill="#dde8f8"><circle cx="30" cy="40" r="1.5"/><circle cx="66" cy="28" r="1.1"/><circle cx="120" cy="34" r="1.7"/><circle cx="164" cy="52" r="1.2"/><circle cx="150" cy="16" r="1.4"/><circle cx="12" cy="76" r="1.2"/></g></svg></a>
   </div>
   <footer>By Shubham. Inspired by <a href="https://www.aicodingdictionary.com/">The AI Coding Dictionary</a>. Source on <a href="https://github.com/SM-7603/ariadne">GitHub</a>.</footer>
 </main>

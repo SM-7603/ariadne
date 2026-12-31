@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wandlight Lexicon</title>
+<meta name="claude:search" content="A fan-made field guide to the people, places, spells, creatures and turning points of the seven Harry Potter books, drawn as a slowly turning 3D constellation over a midnight castle in falling snow. Click a name to fly to it and read about it. Every entry you read lights a window in the castle. A shelf of seven books sets how far you have read, and hides everything that comes later. Search, filter by family, wander at random. A Harry Potter glossary, encyclopedia or concept map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+SC:wght@500;700&family=Sorts+Mill+Goudy:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE dry, warm, a little conspiratorial, like a note passed in the library
+   IDEA a castle that wakes up as you read: every entry you open lights one of its windows
+   PICTURE the 3D constellation in the night sky over the castle; snow falls and turns with you
+   COLOUR ink-blue night, candle cream, window amber; a snowy morning, a fireside and a forest as variants
+   TYPE Sorts Mill Goudy display, Alegreya text, Alegreya SC labels
+   LAYOUT graph full-bleed; entry panel right on desktop, bottom sheet on phones; seven book spines set how far you've read */
+@property --bg{syntax:"<color>";inherits:true;initial-value:#0e1526}
+@property --ink{syntax:"<color>";inherits:true;initial-value:#f1e8d3}
+@property --gold{syntax:"<color>";inherits:true;initial-value:#f5b84c}
+@property --fly{syntax:"<color>";inherits:true;initial-value:#dde8f8}
+@property --hz{syntax:"<color>";inherits:true;initial-value:#2b3d6e}
+@property --wall{syntax:"<color>";inherits:true;initial-value:#090d19}
+@property --snow{syntax:"<color>";inherits:true;initial-value:#1d2844}
+:root.live{transition:--bg .7s ease,--ink .7s ease,--gold .7s ease,--fly .7s ease,--hz .7s ease,--wall .7s ease,--snow .7s ease}
+:root,:root[data-pal=midnight]{--bg:#0e1526;--ink:#f1e8d3;--gold:#f5b84c;--fly:#dde8f8;--hz:#2b3d6e;--wall:#090d19;--snow:#1d2844;color-scheme:dark}
+:root{--pw:0px;--sans:"Alegreya",Georgia,serif;--disp:"Sorts Mill Goudy",Georgia,serif;--mono:"Alegreya SC","Alegreya",Georgia,serif}
+:root[data-pal=snow]{--bg:#cfdbe8;--ink:#17233b;--gold:#a45a0c;--fly:#ffffff;--hz:#f8e6d6;--wall:#a3b6cc;--snow:#f3f7fb;color-scheme:light}
+:root[data-pal=common]{--bg:#f3dcc0;--ink:#40130f;--gold:#b4470f;--fly:#d8761c;--hz:#f9c48b;--wall:#d9ad84;--snow:#ecc79f;color-scheme:light}
+:root[data-pal=forest]{--bg:#0b1613;--ink:#e1ebe2;--gold:#a5d8e8;--fly:#cfe6ec;--hz:#1f4338;--wall:#050b09;--snow:#152520;color-scheme:dark}
+:root{--mute:color-mix(in srgb,var(--ink) 62%,var(--bg));--faint:color-mix(in srgb,var(--ink) 30%,var(--bg));--line:color-mix(in srgb,var(--ink) 15%,var(--bg));--soft:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:lowercase;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#g{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;z-index:1}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 55%,color-mix(in srgb,var(--wall) 42%,transparent) 100%)}
+#g.drag{cursor:grabbing}#g.hot{cursor:pointer}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .45 0 0 0 0 .45 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root:not([data-pal]) .grain,:root[data-pal=midnight] .grain,:root[data-pal=forest] .grain{mix-blend-mode:screen;opacity:.13}
+.ui{position:fixed;z-index:10}
+.circ{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);transition:border-color .2s,background .2s}
+.circ:hover{border-color:var(--faint)}
+.circ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+#sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;--ground:58px;background:linear-gradient(transparent 38%,color-mix(in srgb,var(--hz) 62%,transparent) 90%)}
+#sky svg{position:absolute;left:50%;bottom:calc(var(--ground) - 1px);width:max(100%,1180px);transform:translateX(-50%);transition:margin .55s cubic-bezier(.2,.8,.2,1);margin-left:calc(var(--pw)/-2);display:block}
+#sky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--ground);background:var(--snow)}
+#sky .hill{fill:color-mix(in srgb,var(--wall) 34%,var(--hz));opacity:.55}#sky .wall{fill:var(--wall)}#sky .cap,#sky .land{fill:var(--snow)}#sky .cap{opacity:.85}
+#sky .hall{fill:var(--gold);opacity:.92}#sky .halo{fill:url(#glo);opacity:.55}#sky stop{stop-color:var(--gold)}
+#sky .w{fill:var(--gold);opacity:.16;transition:opacity 1.2s}#sky .w.on{opacity:1}
+#sky .g{fill:url(#glo);opacity:0;transition:opacity 1.6s}#sky .g.on{opacity:.8}
+:root[data-pal=snow] #sky .w,:root[data-pal=common] #sky .w{opacity:.26}:root[data-pal=snow] #sky .w.on,:root[data-pal=common] #sky .w.on{opacity:1}
+@media (max-width:720px){#sky{--ground:118px}#sky svg{width:max(178%,700px)}}
+</style>
+<div id="sky" aria-hidden="true"></div>
+<canvas id="g" aria-label="Graph of terms. Use search or the keyboard to explore."></canvas>
+<div class="grain"></div><div class="vig"></div>
+
+<style>
+#srch{top:22px;left:24px;width:min(300px,calc(100vw - 120px))}
+.sbox{display:flex;align-items:center;height:36px;width:36px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(6px);transition:width .45s cubic-bezier(.2,.8,.2,1),border-color .2s;overflow:hidden}
+#srch.on .sbox{width:100%;border-color:var(--faint)}
+.sbox label{flex:none;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.sbox svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7}
+#q{flex:1;border:0;background:none;outline:none;font:italic 17px var(--disp);color:var(--ink);padding:0 4px 0 0;height:34px}
+#q::placeholder{color:var(--mute)}
+#qx{width:30px;height:30px;flex:none;display:none;color:var(--mute);font-size:18px;line-height:1}
+#srch.has #qx{display:block}
+#cnt{margin:9px 0 0 4px;color:var(--mute);height:12px}
+#res{list-style:none;margin:8px 0 0;padding:6px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);display:none;max-height:50vh;overflow:auto}
+#srch.list #res{display:block}
+#res li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:16px}
+#res li em{font:normal 500 12px var(--mono);letter-spacing:.1em;text-transform:lowercase;color:var(--mute);white-space:nowrap}
+#res li.act,#res li:hover{background:var(--soft)}
+#res li mark{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px}
+#res .none{color:var(--mute);cursor:default}
+#tr{top:22px;right:calc(24px + var(--pw));display:flex;align-items:center;gap:14px;transition:right .55s cubic-bezier(.2,.8,.2,1)}
+#seen{color:var(--mute)}#seen b{color:var(--ink);font-weight:500}
+</style>
+<div class="ui" id="srch">
+  <div class="sbox"><label for="q" title="Search ( / )"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></label><input id="q" type="text" placeholder="Say the magic word" autocomplete="off" spellcheck="false" aria-label="Search terms"><button id="qx" aria-label="Clear search">×</button></div>
+  <div id="cnt" class="mono"></div>
+  <ul id="res" role="listbox" aria-label="Matching terms"></ul>
+</div>
+<div class="ui" id="tr"><span id="seen" class="mono"></span><button class="circ" id="infoB" aria-label="About this lexicon" title="About ( ? )"><svg viewBox="0 0 24 24"><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></button></div>
+
+<style>
+#bl{left:24px;bottom:22px}
+#leg{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+#leg button{display:flex;align-items:center;gap:9px;padding:3px 0;color:var(--mute);text-align:left;transition:color .2s}
+#leg button i{width:7px;height:7px;border-radius:50%;border:1px solid currentColor;transition:background .2s}
+#leg button b{font-weight:400;opacity:.6}
+#leg button:hover,#leg button.on{color:var(--ink)}
+#leg button.on i{background:currentColor}
+#shelf{margin-bottom:14px}
+.sp{display:flex;align-items:flex-end;gap:3px;margin-top:5px}
+.sp button{position:relative;width:21px;height:38px;display:flex;align-items:flex-end;justify-content:center}
+.sp i{width:100%;height:var(--h);border:1px solid var(--mute);border-radius:2px 2px 1px 1px;display:grid;place-items:center;font:500 12px/1 var(--mono);color:var(--mute);transition:background .3s,color .3s,border-color .3s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.sp i::before{content:"";position:absolute;left:4px;right:4px;bottom:5px;height:1px;background:currentColor;opacity:.55}
+.sp .in i{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.sp button:hover i,.sp [aria-checked=true] i{transform:translateY(-4px)}
+#shT{color:var(--mute);display:block}
+.brand{font:400 17px var(--disp);letter-spacing:0}.brand span{color:var(--mute)}
+#br{right:calc(24px + var(--pw));bottom:22px;display:flex;gap:8px;transition:right .55s cubic-bezier(.2,.8,.2,1)}
+#sndB.off .w{display:none}#sndB:not(.off) .x{display:none}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:260px;padding:10px 13px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font:500 12px var(--mono);letter-spacing:.12em;text-transform:lowercase;opacity:.65;margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;transition:all .3s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#menu{position:fixed;left:0;top:0;z-index:44;min-width:190px;max-width:min(280px,calc(100vw - 16px));padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 18px 50px -14px rgba(0,0,0,.35);outline:none;visibility:hidden;opacity:0;transform:scale(.94);transition:opacity .14s,transform .2s cubic-bezier(.2,.8,.2,1),visibility 0s .14s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#menu.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.mh{padding:7px 10px 9px;font:400 19px/1.25 var(--disp);border-bottom:1px solid var(--line);margin-bottom:5px}
+.mh small,.mp small{display:block;color:var(--mute);margin-bottom:3px}
+#menu [data-act]{display:flex;align-items:center;gap:11px;width:100%;min-height:36px;padding:6px 10px;border-radius:7px;font-size:16.5px;text-align:left}
+#menu [data-act]:hover,#menu [data-act]:focus-visible{background:var(--soft)}
+#menu [data-act]:active{background:var(--line)}
+#menu svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;color:var(--mute)}
+.mp{padding:9px 10px 7px;border-top:1px solid var(--line);margin-top:5px}
+.mp div{display:flex;gap:10px;margin-top:8px}
+.mp button{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--a) 62%,var(--b) 62%);border:1px solid var(--faint);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.mp button:hover{transform:scale(1.08)}
+.mp button[aria-checked=true]{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--ink)}
+#menu p{margin:2px 10px 8px;font-size:15px;line-height:1.45;color:var(--mute)}
+#menu textarea{display:block;width:calc(100% - 12px);margin:0 6px 6px;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--ink);font:16px/1.4 var(--sans);resize:none;user-select:text;-webkit-user-select:text}
+@media (pointer:coarse){#menu{min-width:220px}#menu [data-act]{min-height:46px}.mp button{width:40px;height:40px}}
+@media (max-width:720px){#leg{display:none}#shelf{margin-bottom:12px}#toast{bottom:136px}.sp{gap:2px}.sp button{width:29px;height:44px}#srch{left:16px;top:16px}#tr{top:16px;right:16px}#bl{left:16px;bottom:16px}#br{right:16px;bottom:16px}.circ{width:40px;height:40px}.sbox{height:40px;width:40px;border-radius:20px}.sbox label{width:38px;height:38px}#shT{font-size:14px}body.open #bl,body.open #br,body.open #seen{opacity:0;pointer-events:none}}
+@media (max-width:389px){.brand span{display:none}.sp button{width:26px}}
+</style>
+<div class="ui" id="bl"><nav id="leg" aria-label="Families"></nav><div id="shelf"><span id="shT" class="mono"></span><div class="sp" role="radiogroup" aria-label="How far have you read?"></div></div><div class="brand">Wandlight Lexicon <span>by Shubham</span></div></div>
+<div class="ui" id="br">
+  <button class="circ" id="cmpB" aria-label="Weathervane: reset the view" title="Weathervane (reset view)"><svg viewBox="0 0 24 24" id="cmpS" style="width:20px;height:20px"><path d="M12 3 15 8.5h-2.1V20h-1.8V8.5H9z" fill="var(--gold)" stroke="none"/><path d="M8.6 17.5 12 15l3.4 2.5v3L12 18l-3.4 2.5z" fill="currentColor" stroke="none" opacity=".45"/></svg></button>
+  <button class="circ" id="palB" aria-label="Change paper colour" title="Paper colour"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  <button class="circ off" id="sndB" aria-label="Toggle sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M5 10h3l4-4v12l-4-4H5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10"/><path class="x" d="m16 10 4 4m0-4-4 4"/></svg></button>
+</div>
+<div id="tip"></div>
+<div id="toast" class="mono" role="status"></div>
+<div id="menu" role="menu" tabindex="-1"></div>
+
+<style>
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(600px,44vw);z-index:20;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+body.open #panel{transform:none}
+body.open{--pw:min(600px,44vw)}
+@media (max-width:720px){body.open{--pw:0px}body.tall #panel{height:88svh}:root{--mute:color-mix(in srgb,var(--ink) 66%,var(--bg))}.mono{font-size:14px}.full,.more p{font-size:17.5px;line-height:1.65}.chat p,.avoid{font-size:16px}.chips button{font-size:16px;padding:6px 12px}.pf span{font-size:19px}}
+.pin{flex:1;overflow-y:auto;padding:30px 44px 36px;overscroll-behavior:contain}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ph .idx{margin-left:auto;color:var(--mute)}.ph .idx b{color:var(--ink);font-weight:500}
+#xB{width:34px;height:34px}
+.ct>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0)*38ms + var(--wait,0ms))}
+@keyframes rise{from{opacity:0;transform:translate(var(--sx,0),var(--sy,12px))}}
+.ghost{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;animation:leave .2s ease-in both}
+.ghost .ct>*{animation:none}
+@keyframes leave{to{opacity:0;transform:translateX(var(--sx,0))}}
+.ct h2{font:400 clamp(44px,4.8vw,68px)/.95 var(--disp);letter-spacing:-.012em;margin:12px 0 16px;text-wrap:balance}
+.bk{display:inline-flex;align-items:center;gap:9px;color:var(--mute);margin-top:26px}.bk b{display:grid;place-items:center;width:17px;height:24px;border-radius:2px;background:var(--gold);color:var(--bg);font:700 12px/1 var(--mono);letter-spacing:0}
+.on7{display:grid;grid-template-columns:17px 1fr;gap:14px 14px;align-items:start}.on7 b{display:grid;place-items:center;width:17px;height:24px;margin-top:2px;border-radius:2px;border:1px solid var(--faint);color:var(--mute);font:500 12px/1 var(--mono)}
+.on7 p{font-size:16px;line-height:1.6;margin:0;color:color-mix(in srgb,var(--ink) 86%,var(--bg))}.wait{margin:0;font-style:italic;font-size:15px;color:var(--mute)}.on7+.wait{margin-top:14px}
+.lede{font:italic 400 21px/1.35 var(--disp);max-width:30ch;margin:0 0 30px;text-wrap:pretty}
+.sec{border-top:1px solid var(--line);padding:18px 0 22px}
+.lab{color:var(--mute);margin-bottom:12px;display:block}
+.full,.more p{font-size:16px;line-height:1.7;margin:0;color:color-mix(in srgb,var(--ink) 86%,var(--bg))}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.more>div{overflow:hidden}.more.on{grid-template-rows:1fr}.more p{padding-top:12px}
+.rm{margin-top:12px;color:var(--mute);display:inline-flex;gap:6px;align-items:center}.rm:hover{color:var(--ink)}
+.rm svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .3s}.rm.on svg{transform:rotate(180deg)}
+a.tl{color:inherit;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color .2s}
+a.tl:hover{text-decoration-color:var(--ink)}
+.chat{display:flex;flex-direction:column;gap:10px}
+.chat p{margin:0;font-size:15px;line-height:1.5;padding:10px 14px;border-radius:7px;max-width:88%}
+.chat .q{align-self:flex-start;border:1px solid var(--line);background:var(--soft)}
+.chat .a{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.avoid{margin:0;font-size:15px;font-style:italic;line-height:1.6;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);border-radius:5px;padding:4px 11px;font-size:15px;transition:border-color .2s,background .2s}
+.chips button:hover{border-color:var(--ink);background:var(--soft)}
+.chips button.v::after{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--mute);margin-left:6px;vertical-align:middle}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:22px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);font-size:15px;font-weight:500;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--faint)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+.trail{margin-top:22px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.trail button{color:var(--mute);font:inherit;letter-spacing:inherit;text-transform:inherit}.trail button:hover{color:var(--ink)}
+.trail i{font-style:normal;opacity:.5}
+.pf{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);flex:none}
+.pf button{display:flex;align-items:center;gap:14px;padding:16px 40px;min-height:72px;text-align:left;transition:background .2s}
+.pf button:hover{background:var(--soft)}
+.pf button+button{justify-content:flex-end;text-align:right;border-left:1px solid var(--line)}
+.pf .ar{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.pf .ar svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+.pf small{display:block;color:var(--mute)}.pf span{font:400 18px var(--disp)}
+@media (max-width:720px){
+ #panel{top:auto;left:0;width:100%;height:58svh;transition:transform .6s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(102%);box-shadow:0 -12px 40px rgba(0,0,0,.08)}
+ #panel::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--faint);z-index:3;pointer-events:none;transition:transform .2s,background-color .2s}
+ #panel.held::before{transform:scaleX(1.3);background:var(--mute)}
+ /* the header strip stays put while you read, and doubles as the handle: hold it and swipe down to put the entry away */
+ .ph{position:sticky;top:0;z-index:2;margin:0 -20px;padding:22px 20px 14px;border-bottom:0;border-radius:16px 16px 0 0;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+ .ph::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:var(--line)}
+ /* no top padding here: a sticky strip stops below it, and the text would show in the gap */
+ .pin{padding:0 20px 28px}.bk{margin-top:18px}.ct h2{margin-top:10px}.on7 p{font-size:17.5px;line-height:1.55}.wait{font-size:16px}.pf button{padding:12px 16px;gap:10px}
+}
+</style>
+<aside id="panel" aria-label="Term entry" aria-hidden="true">
+  <div class="pin" id="pin"></div>
+  <div class="pf">
+    <button id="prevB"><span class="ar"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span><div><small class="mono">Prev</small><span id="prevN"></span></div></button>
+    <button id="nextB"><div><small class="mono">Next</small><span id="nextN"></span></div><span class="ar"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></span></button>
+  </div>
+</aside>
+
+<style>
+#about{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 40%,transparent);backdrop-filter:blur(3px) grayscale(.4);opacity:0;pointer-events:none;transition:opacity .35s}
+#about.on{opacity:1;pointer-events:auto}
+.card{position:relative;width:min(440px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:30px 30px 26px;box-shadow:0 30px 80px -20px rgba(0,0,0,.25);transform:translateY(12px) scale(.98);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#about.on .card{transform:none}
+.card h3{font:400 34px/1 var(--disp);letter-spacing:-.01em;margin:12px 0 14px}
+.card p{font-size:15.5px;line-height:1.65;margin:0 0 12px;color:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+.card .x{position:absolute;top:18px;right:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;margin:18px 0}
+.stats div{padding:12px 14px}.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font:400 28px var(--disp);letter-spacing:-.02em}.stats span{color:var(--mute)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px;margin:4px 0 18px;align-items:center}
+kbd{font:500 12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 7px;justify-self:start;white-space:nowrap}
+.rst{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-6px 0 18px;color:var(--mute);font-size:13.5px}
+.rst .btn.warn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cred{border-top:1px solid var(--line);padding-top:16px;font-size:14.5px;color:var(--mute)}
+.cred a{color:var(--ink)}
+</style>
+<div id="about" role="dialog" aria-modal="true" aria-labelledby="abT">
+  <div class="card">
+    <span class="mono" style="color:var(--mute)">About this book</span>
+    <button class="circ x" id="abX" aria-label="Close about"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+    <h3 id="abT">Wandlight Lexicon</h3>
+    <p>Seven books, one castle, and far too many people with secrets. It's easy to lose hold of who knew what, and when.</p>
+    <p>This is a small field guide to the Harry Potter books, written fresh in plain words and wired together, so you can see who touches whom and what leads where. Pick a star and follow it. Every entry you read lights a window in the castle.</p>
+    <p>Each entry carries the number of the book where it first matters. Tap a spine on the shelf to stop the story there: everything from later books is put away until you're ready. The books come first; where the films differ, the entry says so.</p>
+    <div class="stats"><div><b id="sT"></b><span class="mono">Entries</span></div><div><b id="sE"></b><span class="mono">Passages</span></div><div><b id="sV"></b><span class="mono">Windows lit</span></div></div>
+    <div class="rst"><span id="rstT">Progress is saved in this browser only.</span><button class="btn" id="rstB">Reset progress</button></div>
+    <div class="keys">
+      <kbd>/</kbd><span>Search</span>
+      <kbd>← →</kbd><span>Previous and next entry</span>
+      <kbd>1 to 7</kbd><span>How far you've read. Later books stay on the shelf</span>
+      <kbd>R</kbd><span>Wander to an entry you haven't read</span>
+      <kbd>Esc</kbd><span>Close panel or search</span>
+      <kbd>&#9673;</kbd><span>A dot in a sphere marks entries you have read</span>
+      <kbd>Right click · M</kbd><span>Menu for an entry, or for colours and search. On a phone, press and hold</span>
+      <kbd>Drag · Scroll</kbd><span>Orbit and zoom the graph</span>
+    </div>
+    <div class="cred">Written and built by Shubham. An unofficial, fan-made companion in its own words, not affiliated with or endorsed by J.K. Rowling, her publishers or Warner Bros. The graph engine began as Agent Lexicon, inspired by <a href="https://www.aicodingdictionary.com/" target="_blank" rel="noopener">The AI Coding Dictionary</a> by Matt Pocock. Three words do more than search. One brings light, one takes it away, and one opens a door that was locked for a reason.</div>
+  </div>
+</div>
+
+<style>
+#intro{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:var(--bg);transition:opacity .45s ease;cursor:pointer}
+#intro.gone{opacity:0;pointer-events:none}
+.iw{text-align:center}
+.iw .mono{color:var(--mute);display:block;margin-bottom:14px;opacity:0;animation:fade .6s .1s forwards}
+.ln{display:block;overflow:hidden;font:400 clamp(50px,10vw,136px)/1 var(--disp);letter-spacing:-.02em;padding:0 .06em .06em}
+.ln+.ln{font-style:italic}
+.ln span{display:inline-block;transform:translateY(108%);animation:up .9s cubic-bezier(.2,.85,.25,1) forwards;animation-delay:calc(var(--i) * 45ms + .2s)}
+#intro.out .ln span{animation:out .55s cubic-bezier(.7,0,.85,.3) forwards;animation-delay:calc(var(--i) * 25ms)}
+#intro.out .mono{animation:unfade .4s forwards}
+@keyframes up{to{transform:none}}@keyframes out{from{transform:none}to{transform:translateY(-108%)}}
+@keyframes fade{to{opacity:1}}@keyframes unfade{from{opacity:1}to{opacity:0}}
+</style>
+<div id="intro" aria-hidden="true"><div class="iw"><span class="mono">Shubham's</span><span class="ln" data-w="Wandlight"></span><span class="ln" data-w="Lexicon"></span></div></div>
+
+<script>
+{
+/* ---------- content: [name, family, book, short, full, later notes, question, answer, mind, links] ----------
+   book: 1 to 7, the book where the entry first matters. Later notes: "4: text | 7: text", each shown once you've read that far.
+   Links: ids, or id@7 when the connection only shows in a later book. */
+const CATS=["The students","The grown-ups","The Dark","Hidden places","Spells & treasures","Beasts & turning points"];
+const BOOKS=["Philosopher's Stone","Chamber of Secrets","Prisoner of Azkaban","Goblet of Fire","Order of the Phoenix","Half-Blood Prince","Deathly Hallows"];
+/* what people and things are called in running text, where that isn't the entry's title */
+const CALL={"harry-potter":"Harry","ron-weasley":"Ron","hermione-granger":"Hermione","neville-longbottom":"Neville","draco-malfoy":"Draco","ginny-weasley":"Ginny","moaning-myrtle":"Moaning Myrtle","cedric-diggory":"Cedric","luna-lovegood":"Luna","albus-dumbledore":"Dumbledore","minerva-mcgonagall":"McGonagall","severus-snape":"Snape","the-dursleys":"the Dursleys","molly-and-arthur":"Molly and Arthur","gilderoy-lockhart":"Lockhart","sirius-black":"Sirius","remus-lupin":"Lupin","horace-slughorn":"Slughorn","professor-quirrell":"Quirrell","dementors":"dementors","peter-pettigrew":"Pettigrew","unforgivable-curses":"Unforgivable Curses","dolores-umbridge":"Umbridge","bellatrix-lestrange":"Bellatrix","the-four-houses":"the four houses","ministry-of-magic":"Ministry of Magic","wands":"wands","the-prophecy":"the prophecy","the-princes-textbook":"the Prince's textbook","dragons":"dragons","centaurs":"centaurs","halloween-troll":"Hallowe'en troll","the-basilisk":"the basilisk","thestrals":"thestrals"};
+const RAW=[
+["Harry Potter",0,1,"An orphan raised in a cupboard under the stairs who learns, at eleven, that he's a wizard, and already famous for it.","Harry survives the night [[voldemort]] kills [[james-and-lily]], and grows up with [[the-dursleys]] knowing none of it. [[hagrid]] brings him the truth, along with a letter from [[hogwarts]]. There he finds [[ron-weasley]] and [[hermione-granger]], a place on the [[quidditch]] team in his very first term, and an enemy who isn't finished with him.","5: [[the-prophecy:The prophecy]], made before he was born, explains why Voldemort came for him at all. | 7: He has been carrying a splinter of Voldemort's soul since that first night, which is why he can talk to snakes. He walks into the [[forbidden-forest]] ready to die so that it can be destroyed, and comes back.","What's he actually best at?","Flying, first. After that, being too stubborn to leave anyone behind.","thinking the scar gave him great powers. His mother's sacrifice saved him. Most of the rest is nerve, friends and luck.","james-and-lily quidditch"],
+["Ron Weasley",0,1,"Sixth son of a large, warm, hard-up wizarding family, and the first friend his own age Harry ever makes.","Ron shares a compartment with [[harry-potter]] on the train from [[platform-nine-and-three-quarters]] and hardly leaves his side again. He grew up with magic, so he does the explaining, usually with his mouth full. He plays wizard chess better than anyone expects, and lets himself be taken so that the others can reach the [[philosophers-stone]].","2: His hand-me-down wand snaps when the flying car hits a tree, and it misfires all year. | 5: He makes the house team as Keeper, and nerves nearly finish him. | 7: The locket wears him down until he walks out. The [[deluminator]] leads him back in time to pull Harry from a frozen pool and destroy the locket with the [[sword-of-gryffindor]].","Five older brothers. How does he stand out?","By turning up. And by seeing six moves ahead on a chessboard.","the films' habit of handing his best moments to Hermione. In the books, he's the one who knows how the wizarding world works.","ginny-weasley molly-and-arthur quidditch"],
+["Hermione Granger",0,1,"Daughter of two dentists, top of every class, and the reason the other two survive their first year.","Nobody in Hermione's family is magical, so she learns the wizarding world from books before term begins. [[ron-weasley]] and [[harry-potter]] can't stand her until the [[halloween-troll]], when she lies to a teacher to keep them out of trouble. Her logic solves the potion riddle that guards the [[philosophers-stone]].","2: She works out what lives in the [[chamber-of-secrets]], and brews [[polyjuice-potion]] in a toilet cubicle. | 3: She takes every subject on offer with the help of a [[time-turner]]. | 4: She starts a campaign to free the house-elves, which nobody asked for, the elves included. | 7: She takes herself out of her own parents' memories to keep them safe, then packs a year on the run into one small beaded bag.","Has she ever broken a rule?","Yes. She read the rule first, and three books on how it had been broken before.","guessing at the name. The fourth book stops to teach a foreign champion how to say it, which helped a good many readers too.","dobby minerva-mcgonagall deathly-hallows"],
+["Neville Longbottom",0,1,"Round-faced, forgetful, forever losing his toad. Braver than nearly anyone in the castle, and the last to hear of it.","Raised by a formidable grandmother, Neville arrives at [[hogwarts]] sure that he's barely magical enough to be there. He melts cauldrons under [[severus-snape]] and breaks his wrist in the first flying lesson. At the end of the year he stands up to his own friends to stop them sneaking out, and the points [[albus-dumbledore]] gives him for it win the House Cup.","5: His parents were tortured out of their minds by [[bellatrix-lestrange]], and he visits them in hospital still. He trains harder than anyone in [[dumbledores-army]], and [[the-prophecy]] could have meant him. | 7: He leads the resistance inside the school, draws the [[sword-of-gryffindor]] from the burning [[sorting-hat]], and kills Voldemort's snake.","Why is he in Gryffindor?","Give it time. The Hat sees further than the rest of us.","filing him under comic relief. Put him near a plant and he's the best in the class.","harry-potter horcruxes@7"],
+["Draco Malfoy",0,1,"Pale, rich and certain of his place in the world. Harry's rival from before their first lesson.","On the train Draco offers [[harry-potter]] his friendship and insults [[ron-weasley]] in the same breath. Harry turns him down, and he never forgives it. With Crabbe and Goyle at his shoulders he sneers his way through first year, reports [[hagrid]]'s baby dragon, and lands himself in the same detention in the [[forbidden-forest]].","2: His father Lucius, a school governor who once served [[voldemort]], slips an enchanted diary in among [[ginny-weasley]]'s books. | 6: Voldemort orders him to kill [[albus-dumbledore]]. He spends the year mending a cabinet in the [[room-of-requirement]], gets as far as the top of the [[astronomy-tower]], and can't do it. | 7: For a few months, without knowing it, he's the true master of the [[elder-wand]]. His mother's lie in the forest, told for his sake, saves Harry.","Is he evil?","He's a boy repeating his father. That's a different problem, and a sadder one.","the daydream version. The books allow him a conscience, late and shaky, but no secret heart of gold.","severus-snape the-four-houses"],
+["Fred and George",0,1,"The Weasley twins: Beaters, inventors, and the best-organised nuisance Hogwarts has ever produced.","[[ron-weasley]]'s older brothers hit Bludgers for Gryffindor at [[quidditch]] and read the school rules as a list of suggestions. They help a small boy with a heavy trunk at [[platform-nine-and-three-quarters]] before they find out he's Harry, and they know more ways around [[hogwarts]] than its caretaker does.","3: They hand Harry the [[marauders-map]], lifted from Filch's office in their first year. | 4: Harry gives them his winnings from the [[triwizard-tournament]] to start a joke shop. | 5: They leave school by broom, mid-uproar, as a parting gift to [[dolores-umbridge]]. | 7: George loses an ear in the escape from Privet Drive. Fred is killed in the [[battle-of-hogwarts]], partway through laughing at a joke.","How do you tell them apart?","You don't. They've been answering to the wrong names for years.","thinking they're lazy. A good prank takes planning, nerve and a surprising amount of research.","ginny-weasley molly-and-arthur"],
+["Ginny Weasley",0,2,"The youngest Weasley and the only girl. Tongue-tied around Harry at first, which turns out not to be her real character at all.","Ginny starts school with second-hand books and a blank diary that writes back. [[tom-riddle]] pours himself into her through its pages, makes her open the [[chamber-of-secrets]], and leaves her dying on its floor until [[harry-potter]] puts a fang of [[the-basilisk]] through the book.","5: She joins [[dumbledores-army]] and fights in the [[department-of-mysteries]]. Her Bat-Bogey Hex becomes widely respected. | 6: She and Harry finally get together after a [[quidditch]] win. He ends it to protect her, and she'd seen that coming. | 7: She helps run the resistance at school. Nineteen years on, she and Harry have three children.","Why didn't she tell anyone about the diary?","It listened, it was kind, and it was only pretending to be both.","the quieter Ginny of the films. On the page she's funny, fierce, and a better flyer than most of her brothers.","ron-weasley molly-and-arthur luna-lovegood"],
+["Moaning Myrtle",0,2,"The ghost of a schoolgirl who haunts a second-floor bathroom, floods it when upset, and is nearly always upset.","Myrtle was hiding in a cubicle from a girl who teased her about her glasses when she heard a boy's voice, opened the door, and died. Fifty years on, Harry thinks to ask her how. Her answer, a pair of great yellow eyes by the sink, gives him [[the-basilisk]] and the way into the [[chamber-of-secrets]].","4: She helps Harry with his clue for the [[triwizard-tournament]] in the prefects' bathroom, and is in no hurry to leave. | 6: She becomes the one person [[draco-malfoy]] cries in front of.","Why did it take fifty years to find out?","Nobody had asked. She'd like that noted.","dismissing the flooding as a nuisance. The clue was in that bathroom the whole time.","hermione-granger"],
+["Cedric Diggory",0,4,"Hufflepuff's Seeker and Hogwarts' chosen champion. Fair, kind and good at everything, which is hard on everyone else.","Cedric beats [[harry-potter]] to the Snitch in third year, sees that Harry had fallen, and asks for a rematch. In the [[triwizard-tournament]] each helps the other, and at the end they agree to take the cup together. It carries them to a graveyard, where [[peter-pettigrew]] kills him on [[voldemort]]'s word. Harry brings his body home to his father.","5: The [[ministry-of-magic]] calls it an accident. Saying otherwise costs Harry a scar on the back of his hand.","Did he need to die?","No. He was in the way. That's exactly what makes it matter.","thinking he's a rival to be got over. He's the first sign that this story has stopped being safe.","quidditch the-four-houses"],
+["Luna Lovegood",0,5,"Dreamy, unembarrassable, and sometimes the only person in the room who sees what's there.","Luna reads her father's magazine upside down, wears radishes as earrings, and believes in several creatures nobody can find. She can also see [[thestrals]], because she watched her mother die in an experiment that went wrong. She joins [[dumbledores-army]], and goes to the [[department-of-mysteries]] with [[harry-potter]] when most people would have stayed in bed.","7: She's taken hostage for her father's articles and held in a cellar until [[dobby]] comes. She puts Harry on the track of Ravenclaw's lost diadem, one of the [[horcruxes]].","Does she mind what people call her?","She notices. She just doesn't think it's the interesting part of the day.","treating her as a joke with a punchline. What she says about loss is some of the wisest talk in the series.","ginny-weasley neville-longbottom"],
+["Albus Dumbledore",1,1,"Headmaster of Hogwarts. Thought the greatest wizard alive, fond of sweets, and never in a hurry to tell you everything.","Dumbledore leaves the baby [[harry-potter]] with [[the-dursleys]], on purpose, and watches over his first year at [[hogwarts]] from a tactful distance. He returns the [[invisibility-cloak]], explains the [[mirror-of-erised]], and hides the [[philosophers-stone]] where only someone who doesn't want to use it could find it. He's the one wizard [[voldemort]] was ever said to fear.","5: He admits that he kept [[the-prophecy]] from Harry out of love, and that it was a mistake. | 6: A cursed ring is already killing him when he takes Harry hunting for [[horcruxes]]. He dies on the [[astronomy-tower]]. | 7: His past comes out: a brilliant friend called Grindelwald, a plan to rule Muggles for their own good, and a sister who died because of it. He'd arranged his own death with [[severus-snape]].","Does he know everything?","More than he says. Ask him what he's sorry about; that's the better question.","taking him for a kindly grandfather and nothing else. He's a strategist, and the later books make him answer for it.","hagrid sorting-hat tom-riddle"],
+["Hagrid",1,1,"Keeper of the keys and grounds at Hogwarts. Enormous, soft-hearted, and a terrible judge of which animals are dangerous.","Hagrid carries the baby [[harry-potter]] out of the ruined house and, ten years later, breaks down a door to bring him his letter and a birthday cake. He takes him to [[diagon-alley]] and buys him [[hedwig]]. His weakness is monsters: he raises one of the [[dragons]] in a wooden hut and lets slip to a stranger how to get past [[fluffy]].","2: He was expelled as a boy for opening the [[chamber-of-secrets]]. He was innocent, and [[tom-riddle]] framed him. | 3: He becomes a teacher, and his first lesson is [[buckbeak]]. | 4: It comes out that his mother was a giantess. | 7: Voldemort makes him carry Harry's body out of the [[forbidden-forest]].","What's in the pink umbrella?","Officially, an umbrella.","taking his word that something is harmless. Ask how many heads it has.","albus-dumbledore"],
+["Minerva McGonagall",1,1,"Deputy headmistress and head of Gryffindor. Strict, fair, and secretly desperate to win at Quidditch.","She spends the first day of the story sitting on a wall in Privet Drive in the shape of a cat, waiting for [[albus-dumbledore]]. She teaches Transfiguration, takes points from her own house without blinking, and, on seeing Harry dive fifty feet on a borrowed broom, makes him Seeker in place of punishing him.","5: She fights [[dolores-umbridge]] with paperwork and perfect manners, and takes four Stunning Spells to the chest defending [[hagrid]]. | 7: She drives [[severus-snape]] out of the castle, then wakes every statue and suit of armour in it for the [[battle-of-hogwarts]].","Is she ever off duty?","Once. Gryffindor won the Cup. It's not discussed.","mistaking strict for cold. She cares more than she lets on, and she'd rather you didn't mention it.","the-four-houses order-of-the-phoenix"],
+["Severus Snape",1,1,"The Potions master. Sharp-tongued, unfair, black-robed, and never quite what the evidence suggests.","Snape loathes [[harry-potter]] on sight and makes no secret of it. All year he looks like the thief after the [[philosophers-stone]]. In truth he's the one muttering a counter-curse while [[professor-quirrell]] tries to throw Harry off his broom. He was at school with Harry's father, who once saved his life, and he has never forgiven it.","4: He served [[voldemort]], then turned spy for [[albus-dumbledore]]. | 6: He's the Half-Blood Prince of the [[the-princes-textbook:old textbook]], and he kills Dumbledore. | 7: His last memories tell the rest. He'd loved Harry's mother since childhood, protected her son for her sake, and killed Dumbledore because Dumbledore asked him to.","So is he on our side?","Ask again in a few books. Bring something to sit on.","the softer man of the films. On the page he's barely past thirty, and openly cruel to children he dislikes.","the-four-houses sirius-black order-of-the-phoenix"],
+["The Dursleys",1,1,"Harry's aunt, uncle and cousin, of number four, Privet Drive. Proud of being ordinary, and frightened of anything that isn't.","Vernon runs a firm that makes drills, Petunia watches the neighbours, and Dudley gets whatever he screams for. They keep [[harry-potter]] in the cupboard under the stairs and tell him that his parents died in a car crash. When letters from [[hogwarts]] start arriving by the dozen, they flee to a hut on a rock in the sea. [[hagrid]] finds them anyway.","2: They put bars on his bedroom window. The [[molly-and-arthur:Weasley]] boys pull them off with a flying car. | 5: They're his shield. While he can call his mother's sister's house home, [[voldemort]] can't touch him there. | 7: At the last goodbye, Dudley, of all people, shakes his hand.","Why do they hate magic so much?","Petunia had a sister who had it, and a letter back to say that she didn't. Give it seven books.","writing Petunia off as simply spiteful. She's also the last person alive who grew up with his mother.","james-and-lily"],
+["James and Lily",1,1,"Harry's parents, killed by Voldemort when he was one. His mother's death is what kept him alive.","On Hallowe'en night [[voldemort]] comes to their door. James holds him off without much hope. Lily is offered her life and refuses to step away from the cot, and that choice leaves a protection on [[harry-potter]] that turns the curse back on its maker. Harry first sees their faces in the [[mirror-of-erised]].","3: Their friend [[peter-pettigrew]] betrayed them, and [[sirius-black]] was blamed. James could turn into a stag, one of the [[animagi]]. | 5: Harry sees a memory of James at fifteen, showing off and bullying, and has to make room for it. | 7: Lily grew up with [[severus-snape]] as her closest friend. Harry stands at their grave in [[godrics-hollow]].","What did his mother actually do?","She said no, when saying yes would have saved her. It's the oldest magic there is.","picturing the films' middle-aged pair. They were twenty-one when they died.","remus-lupin invisibility-cloak marauders-map"],
+["Molly and Arthur",1,2,"The Weasley parents. Seven children, one crooked house, very little money, and always room for one more at the table.","Arthur works at the Ministry, keeping Muggle objects from being enchanted, and enchants them in his own shed. Molly runs the Burrow, a house held up mostly by magic, and knits a jumper for everyone she loves. By the end of Harry's first summer there, he's one of them.","5: Arthur is nearly killed by [[voldemort]]'s snake while guarding the [[department-of-mysteries]]. Molly's worst fear, when she's forced to look at it, is each of them dead in turn. | 7: Fred dies. When [[bellatrix-lestrange]] aims at Ginny, it's Molly who steps in and finishes it.","What does Arthur want to know about most?","How aeroplanes stay up. Rubber ducks are a close second.","the film where the Burrow burns down. In the books it stands to the end.","order-of-the-phoenix ministry-of-magic blood-status"],
+["Gilderoy Lockhart",1,2,"Famous adventurer, bestselling author, winner of prizes for his smile, and unable to do almost any of it.","Lockhart fills the Defence Against the Dark Arts post at [[hogwarts]] with signed photographs. His one real talent is the Memory Charm: he finds people who did brave things, takes the story, and wipes their minds. Marched to the [[chamber-of-secrets]], he tries it on Harry and Ron with Ron's broken wand, and it blows up in his own face.","5: He's still in the wizarding hospital, cheerful, lost, and practising his signature.","Did he do anything he wrote about?","He met the people who did. It's a kind of research.","assuming he's harmless because he's silly. He'd have left two boys without a memory and gone home to write it up.","diagon-alley"],
+["Sirius Black",1,3,"The most wanted man in Britain, the first to break out of Azkaban, and Harry's godfather. Not in that order of importance.","Everyone believes that Sirius sold [[james-and-lily]] to [[voldemort]] and murdered thirteen people in a street. He'd done neither. [[peter-pettigrew]] had. After twelve years in [[azkaban]] he slips out as a great black dog, being one of the unregistered [[animagi]], and at last tells [[harry-potter]] the truth. He gets away on the back of [[buckbeak]].","5: Hiding in [[grimmauld-place]], the family home he hated, wears him thin. He comes to rescue Harry in the [[department-of-mysteries]], and his cousin [[bellatrix-lestrange]] kills him there. | 7: He walks beside Harry through the forest, for a little while.","Why didn't he just explain?","To whom? Everyone who'd have listened was dead, missing or a rat.","thinking he goes free at the end. Nobody in charge believes a word of it, and he flies off a wanted man.","remus-lupin order-of-the-phoenix"],
+["Remus Lupin",1,3,"The best Defence teacher Hogwarts ever hires, in the shabbiest robes, with one night a month that he can't explain.","Lupin was bitten by a werewolf as a small child. [[albus-dumbledore]] let him come to school anyway, and three friends learned to become [[animagi]] to keep him company. As a teacher he hands out chocolate after an attack by [[dementors]] and teaches [[harry-potter]] the [[patronus-charm]]. Then [[severus-snape]] lets slip what he is, and he resigns before the letters arrive.","5: He's back with the [[order-of-the-phoenix]]. | 6: Tonks, a young Auror with changeable hair, loves him, and won't be talked out of it by his excuses. | 7: They marry and have a son, Teddy. Both of them die in the [[battle-of-hogwarts]].","Why does he always look so tired?","Check a calendar with the moons on it.","thinking the wolf is the real him. It's an illness he manages, and the prejudice does more harm than the teeth.","peter-pettigrew marauders-map"],
+["Mad-Eye Moody",1,4,"A retired Dark-wizard catcher with a wooden leg, a rolling blue eye that sees through walls, and no trust in anyone.","Moody filled half the cells in [[azkaban]] and comes out of retirement to teach. His lessons on the [[unforgivable-curses]] are the most useful of the year. They're also not his: the man in the classroom is a Death Eater, Barty Crouch the younger, kept in shape by [[polyjuice-potion]], who steers Harry through the [[triwizard-tournament]] to a graveyard. The real Moody spends the year at the bottom of his own trunk.","5: The real one turns out to be just as suspicious, with better reason. He serves in the [[order-of-the-phoenix]]. | 7: He's killed in the sky over Surrey, getting Harry away from [[the-dursleys]].","Why does he only drink from his own flask?","A careful man would. So would someone who needs a dose every hour.","praising the wrong man. The famous lessons were given by the impostor.","death-eaters"],
+["Order of the Phoenix",1,5,"Dumbledore's secret society against Voldemort, called back together when the Ministry won't listen.","It first formed in the last war, and an old photograph shows how many didn't live through it. Now it meets in the kitchen of [[grimmauld-place]], guards something in the [[department-of-mysteries]], and tries to win over anyone the [[ministry-of-magic]] hasn't frightened. Harry is told he's too young to join, by people who can't agree about it.","7: They get Harry out of Privet Drive with six decoys in his shape, and not everyone lands. The rest return for the [[battle-of-hogwarts]].","Who's in charge while Dumbledore's away?","Molly, if it's anything to do with supper. Otherwise, there's shouting.","mixing it up with Dumbledore's Army. One is grown-ups with secrets; the other is students with a rota.","albus-dumbledore sirius-black fawkes death-eaters"],
+["Horace Slughorn",1,6,"A Potions teacher who collects promising students the way other people collect stamps, and enjoys the parties more.","[[albus-dumbledore]] coaxes him out of hiding, disguised as an armchair at the time, because Slughorn once taught [[tom-riddle]] and is ashamed of one conversation. He has altered his own memory of it. Harry drinks [[felix-felicis]], goes to a spider's funeral, and comes back with the true version: the boy had asked him about [[horcruxes]].","7: He leaves the castle with his students, comes back with reinforcements, and duels Voldemort in his pyjamas.","Is he a bad man?","A comfortable one. He wanted to be liked, and answered a question he shouldn't have.","assuming every Slytherin turns out dark. He's proof that they mostly turn out sociable.","pensieve the-four-houses"],
+["Voldemort",2,1,"The Dark wizard who terrorised Britain for eleven years, until a one-year-old ended it. Most people still won't say the name.","He killed [[james-and-lily]] and turned his wand on their son, and the curse rebounded. What was left of him fled, less than a ghost. Ten years later he's living off unicorn blood in the [[forbidden-forest]] and sharing a skull with [[professor-quirrell]], hoping that the [[philosophers-stone]] will give him a body of his own.","4: He gets one, in a graveyard, using [[harry-potter]]'s blood. | 6: He split his soul into [[horcruxes]] so that he couldn't die. | 7: He's beaten by things he never bothered to learn about: house-elves, children's stories, love. His own curse rebounds for the second time, and he falls down dead in the Great Hall like any other man. The drifting ash is only in the film.","Why won't anyone say his name?","Habit, mostly. Fear outlives the thing that started it.","thinking of him as pure power. What drives him is terror of dying, and everything he does wrong follows from that.","unforgivable-curses"],
+["Professor Quirrell",2,1,"The trembling Defence teacher with a stammer, a large turban, and a very good reason not to take it off.","Quirrell went travelling and came back with [[voldemort]] living on the back of his head. He fails to rob [[gringotts]], lets in the [[halloween-troll]] as a distraction, and jinxes Harry's broom, while everyone suspects [[severus-snape]]. He gets past [[fluffy]] and every trap to the [[mirror-of-erised]]. There he finds that he can't touch Harry without burning.","","Does the turban really smell of garlic?","It smells of something. Garlic is the kind explanation.","the film's ending, where Harry reduces him to dust. In the book Harry blacks out, and Voldemort leaves his servant to die.","forbidden-forest"],
+["Tom Riddle",2,2,"A handsome, brilliant prefect from fifty years ago, preserved in a diary at sixteen. He grew up to change his name.","The boy in the book tells [[harry-potter]] a convincing story in which [[hagrid]] is guilty. In truth Riddle, the heir of Slytherin, opened the [[chamber-of-secrets]] himself, killed [[moaning-myrtle]] with [[the-basilisk]] and let another boy be expelled for it. The letters of his full name rearrange into [[voldemort]].","6: In the [[pensieve]], Harry follows him from a grim orphanage through the murder of his father to a quiet question about [[horcruxes]]. The diary was one. | 7: The others are traced through the things he valued, which were all trophies.","Did nobody suspect him?","One teacher did. He taught Transfiguration, and he kept a close eye on him ever after.","looking for the moment he turned bad. The unsettling part is how early it starts, and how charming it looks.","albus-dumbledore the-four-houses"],
+["Blood Status",2,2,"The idea that magical families are better for having no Muggles in them. False, old, and very useful to the wrong people.","[[draco-malfoy]] calls [[hermione-granger]] a filthy word on the [[quidditch]] pitch, and [[ron-weasley]] ends up coughing slugs trying to answer for her. Pure-blood, half-blood, Muggle-born: Salazar Slytherin cared so much that he built the [[chamber-of-secrets]] over it. Most wizards have Muggles somewhere in the family. The loudest are the ones hiding it.","5: The family tree at [[grimmauld-place]] has a burn mark for everyone who married for love. | 7: The [[ministry-of-magic]] makes Muggle-borns prove that they didn't steal their magic. [[dolores-umbridge]] enjoys it enormously.","Is there any difference in the magic?","None. The best student in the year has two dentists for parents.","repeating the slur as if it were colourful slang. In the story it lands like the real ones do.","tom-riddle death-eaters molly-and-arthur"],
+["Dementors",2,3,"The hooded guards of Azkaban. They feed on happiness, and leave you with everything else.","When they come near, the air freezes and your worst memories play. Harry hears his mother's last moments and falls fifty feet from his broom. They surround Hogwarts all year hunting [[sirius-black]]. Chocolate helps afterwards. The only thing that drives them off is the [[patronus-charm]].","5: Two of them turn up in the suburbs and attack Harry and his cousin. [[dolores-umbridge]] sent them. They soon leave [[azkaban]] and go over to [[voldemort]]. | 7: They stand guard while the [[ministry-of-magic]] puts Muggle-borns on trial.","What do they look like under the hood?","Nobody who has been close enough can tell you.","thinking that their Kiss kills. It leaves the body breathing, with nobody in it.","hogsmeade"],
+["Peter Pettigrew",2,3,"The fourth friend, the one everyone mourned. He spent twelve years as a family's pet rat.","He was trusted with the secret of where [[james-and-lily]] were hiding, and sold it to [[voldemort]]. Cornered by [[sirius-black]], he blew up the street, cut off his own finger and vanished as a rat, one of the [[animagi]]. He's been asleep in [[ron-weasley]]'s pocket ever since. Harry stops his father's friends from killing him, and he escapes that same night.","4: He nurses Voldemort back to a body, and pays for it with a hand. | 7: The silver hand he was given in its place kills him, for one moment of hesitation over Harry.","How did a rat live for twelve years?","That was the question. Nobody asked it until he was missing a toe in the newspaper.","thinking mercy was wasted on him. Dumbledore says it may count one day, and it does.","death-eaters"],
+["Death Eaters",2,4,"Voldemort's followers, masked and hooded, with his mark burned into the left forearm.","They reappear as a drunken mob at the Quidditch World Cup, and scatter when one of their own sends up the mark. When [[voldemort]] returns he presses one arm and they all feel it burn. The ones who come to the graveyard are mostly well-dressed men with good jobs who swore, last time, that they'd been under a spell.","5: Ten of them break out of [[azkaban]] in one night, [[bellatrix-lestrange]] among them. | 6: They're let into the castle and reach the [[astronomy-tower]]. | 7: They run the [[ministry-of-magic]] and the school, and few people outside can tell that anything has changed.","Why do they stay with him?","Some believe it. Some are afraid. Nobody has ever been allowed to resign.","imagining outcasts. They're governors, donors and officials, which is the point.","blood-status unforgivable-curses"],
+["Unforgivable Curses",2,4,"Three spells that earn a life sentence: one takes your will, one gives pain, and one kills.","A teacher shows them to fourth-years on three spiders. The Imperius Curse makes you obey, and Harry is one of the few who can throw it off. The Cruciatus Curse is torture, and [[neville-longbottom]] can't look away. The Killing Curse has no counter, and only one person is known to have survived it. He's sitting in the class.","5: Harry tries the Cruciatus Curse on [[bellatrix-lestrange]] in grief, and it barely stings. It takes real cruelty to work. | 7: At Hogwarts, students are made to practise it on each other. Harry uses two of them himself, and the book lets that sit uneasily.","Can you block the last one?","Not with magic. Ducking has a good record.","thinking that skill is enough. They need real intent, which is why decent people are bad at them.","azkaban voldemort"],
+["Dolores Umbridge",2,5,"A Ministry official in a pink cardigan with a girlish cough. Many readers hate her more than Voldemort.","Sent to Hogwarts by the [[ministry-of-magic]], she teaches Defence without any defence in it, inspects the staff, and issues decrees until there's little left to ban. In detention she has [[harry-potter]] write lines with a quill that cuts the words into his own hand. She's undone by insulting the [[centaurs]] in their own forest.","7: She runs the hearings against Muggle-borns with one of the [[horcruxes]] round her neck, claiming it as proof of her fine old family. It seems to suit her.","Is she a Death Eater?","No. Nobody made her do any of it. That's the frightening part.","looking for a tragic excuse. She's what cruelty looks like with a clipboard and a clear conscience.","blood-status"],
+["Bellatrix Lestrange",2,5,"Voldemort's most devoted follower, fresh from fourteen years in Azkaban and not improved by it.","She went to prison proudly for torturing the parents of [[neville-longbottom]] until they lost their minds. Freed in the mass escape from [[azkaban]], she leads the fight in the [[department-of-mysteries]] and kills her own cousin [[sirius-black]]. Harry chases her through the Ministry, and [[voldemort]] comes to collect her himself.","6: She doesn't trust [[severus-snape]], and she's nearly the only one. | 7: She tortures [[hermione-granger]] at Malfoy Manor, kills [[dobby]] with a thrown knife, and keeps a Horcrux in her vault at [[gringotts]]. She laughs at [[molly-and-arthur:Molly Weasley]] a moment too long.","Does he care about her?","He doesn't care about anyone. She's the one who can't see it.","putting her down as merely mad. She knows exactly what she's doing, and that's worse.","grimmauld-place horcruxes@7"],
+["Horcruxes",2,6,"Objects that each hold a torn-off piece of a soul. While one survives, so does its maker.","Splitting the soul takes a murder. [[tom-riddle]] asked [[horace-slughorn]] whether you could do it more than once, and settled on seven pieces. The diary [[harry-potter]] stabbed was one. A ring, a locket, a cup, something of Ravenclaw's and a snake are the likely rest. [[albus-dumbledore]] destroys the ring and dies on the night they fetch the locket, which turns out to be a fake.","7: The real locket, the cup from [[gringotts]], the diadem in the [[room-of-requirement]] and Nagini the snake all fall. The one Voldemort never knew he'd made is Harry.","How do you destroy one?","With something it can't mend itself from. Basilisk venom works. So does very bad fire.","saying he made seven. He meant to have seven pieces, counting the one still in him, so that's six to hide. The extra was an accident.","pensieve astronomy-tower"],
+["Hogwarts",3,1,"A castle school of magic with a hundred and forty-two staircases, and no promises about where any of them goes.","Four founders built it about a thousand years ago, and its pupils are still sorted into [[the-four-houses]] they left behind. Harry comes to it by boat, at night, and it's the first place that ever feels like home. It has a lake, a [[forbidden-forest]], several ghosts, and in his first year one corridor that's off limits, on pain of something much worse than detention.","4: Muggles who come close see a ruin and a sign telling them to keep out. | 7: The school falls to [[voldemort]], and then takes itself back in the [[battle-of-hogwarts]].","How do you find your classes?","Leave early, be polite to the paintings, and never trust a staircase.","thinking it's a building with magic in it. It behaves more like something alive, with moods.","minerva-mcgonagall chamber-of-secrets room-of-requirement hogsmeade astronomy-tower"],
+["The Four Houses",3,1,"Gryffindor, Hufflepuff, Ravenclaw and Slytherin. Courage, loyalty, wit and ambition, with a trophy at stake every year.","Each house has its own common room, table, ghost and head teacher, and you're in it for seven years. The [[sorting-hat]] decides on your first night. Points are won and lost all year and counted in giant hourglasses. In Harry's first year, Slytherin has the House Cup won until [[albus-dumbledore]] stands up with some last-minute sums.","5: The Hat warns that the walls between the houses are the school's weak point. | 7: All four tables end up mixed together after the battle, and nobody moves them back.","Is Slytherin the evil one?","It's the ambitious one. It gets a bad name from its worst graduates.","the films' Ravenclaw, in blue and silver with a raven. In the books it's blue and bronze, with an eagle.","quidditch"],
+["Diagon Alley",3,1,"The wizards' high street, hidden behind a London pub and a brick wall that opens if you tap the right brick.","[[hagrid]] brings Harry here on his eleventh birthday with a shopping list: robes, cauldron, books, one of the [[wands]]. It's his first sight of a whole street of people like him. [[gringotts]] stands at one end. The owl shop supplies [[hedwig]], and in the robe shop a pale boy, [[draco-malfoy]], makes a poor first impression.","2: One wrong word in a fireplace lands Harry in the next street along, where the shops sell shrunken heads. | 6: Half the windows are boarded up. The brightest shop left is [[fred-and-george]]'s.","How do you get in?","Through the pub, out the back, and count your bricks.","saying the name in a hurry. Said slowly, it's a joke; said fast, it's still a joke.","platform-nine-and-three-quarters"],
+["Gringotts",3,1,"The wizarding bank, run by goblins, far under London. Reckoned the safest place there is, apart from Hogwarts.","A cart rattles down miles of track to the vaults, and the deepest are said to have [[dragons]] for guards. Harry finds a small fortune that his parents left him. [[hagrid]] collects a grubby little package from vault 713, and that same day someone breaks in to steal it and finds the vault empty.","7: Harry, Ron and Hermione break in with a goblin's help and [[polyjuice-potion]], steal one of the [[horcruxes]], and leave on the back of a half-blind dragon.","Has anyone ever robbed it?","Not and got away with the interest.","assuming goblins see ownership as we do. To them the maker owns a thing for good; the buyer only rents it.","sword-of-gryffindor@7"],
+["Platform Nine and Three-Quarters",3,1,"The hidden platform at King's Cross. You reach it by walking firmly at a solid barrier, and a running start helps.","At eleven o'clock on the first of September a scarlet steam train leaves here for [[hogwarts]]. Harry has a ticket and no idea where to go until a red-haired family arrives. On board he meets [[ron-weasley]], buys some of everything on the sweet trolley, and turns down [[draco-malfoy]].","2: The barrier shuts in his face, which is [[dobby]]'s doing, so he and Ron take the flying car. | 3: [[dementors:Dementors]] board the train. | 7: Nineteen years later he's back, on the parents' side of the platform.","What if you don't believe it'll work?","Close your eyes. The wall doesn't mind.","looking for it between the real platforms 9 and 10. There's no wall there to run at, though the station keeps half a trolley on show.","molly-and-arthur"],
+["Forbidden Forest",3,1,"The dark wood at the edge of the school grounds. It's out of bounds, and it's where detention is held, which nobody can explain.","Something is killing unicorns. [[hagrid]] takes [[harry-potter]], Hermione, [[neville-longbottom]] and [[draco-malfoy]] in to look for it, and Harry comes on a hooded shape drinking the blood: [[voldemort]], borrowing a body. One of the [[centaurs]] carries him out.","2: Follow the spiders, and you reach Aragog, Hagrid's old pet, and his many hungry children. | 5: Hagrid is hiding his giant half-brother here, and the school's [[thestrals]] live among the trees. | 7: Harry walks in alone to meet Voldemort, and that walk is the centre of the whole story.","What lives in there?","The short list is what doesn't.","believing it's kept for frightening first-years. The rule is there because of the spiders.","deathly-hallows"],
+["Chamber of Secrets",3,2,"A vault under the school, built by one of its founders for a monster that only his heir could command.","Salazar Slytherin wanted to teach only pure-blood pupils, lost the argument, and left this behind. Fifty years after it was last opened, messages appear on the walls and students are found petrified. The way in is a sink in [[moaning-myrtle]]'s bathroom that opens to snake language. Down there Harry faces [[tom-riddle]] and [[the-basilisk]] to save [[ginny-weasley]].","7: [[ron-weasley]] and [[hermione-granger]] go back for a fang. Ron gets the door open by copying a noise he once heard Harry make.","Why did nobody find it in a thousand years?","They were looking for a door. It's plumbing.","thinking that Harry is the heir because snakes understand him. Half the school makes the same mistake.","hogwarts horcruxes@7"],
+["Hogsmeade",3,3,"The only village in Britain without a single Muggle. Third-years may visit, given a signed form.","It has a sweet shop, a joke shop, the Three Broomsticks for warm butterbeer, and the most haunted house in the country. Harry has no signature, so he goes by secret tunnel, thanks to the [[marauders-map]]. The Shrieking Shack was never haunted at all: the howling was [[remus-lupin]], shut away at full moon. The truth about [[sirius-black]] comes out in its dusty upstairs room.","5: In its shabbier pub, the Hog's Head, [[dumbledores-army]] holds its first meeting. | 7: The barman there turns out to be [[albus-dumbledore]]'s brother. [[severus-snape]] dies in the Shack.","What's butterbeer like?","Warm all the way down. Opinions differ after that.","being scared of the Shack for the wrong reason. The villagers heard a boy in pain and called it a ghost.","hogwarts the-prophecy"],
+["Azkaban",3,3,"The wizard prison, on a rock far out at sea. The walls aren't what keep people in.","The guards are [[dementors]], and few prisoners stay sane for long. [[hagrid]] was sent there once by mistake and still can't talk about it lightly. [[sirius-black]] lasted twelve years by holding on to one fact, that he was innocent, and by thinking as a dog. He was the first to escape.","5: Ten [[death-eaters]] escape together, and the newspapers find a way to blame Sirius. The dementors don't stay much longer.","Why didn't knowing he was innocent get taken from him?","It wasn't a happy thought. They only eat the happy ones.","thinking everyone in it is guilty. The story puts at least two innocent men inside.","ministry-of-magic"],
+["Ministry of Magic",3,5,"The wizarding government, deep under London. It runs everything, including the news about itself.","The visitors' entrance is a broken telephone box. Below are courtrooms, lifts full of paper aeroplanes and a very golden fountain. The Minister, Cornelius Fudge, can't face the idea that [[voldemort]] is back, so he spends a year calling Harry and [[albus-dumbledore]] liars, and sends [[dolores-umbridge]] to the school. Then he sees Voldemort in his own lobby.","6: A new Minister wants Harry's face and not his opinion. | 7: It falls quietly, in a single evening. Harry, Ron and Hermione break in disguised as staff.","Is it wicked or just useless?","Frightened, which can be made to do the work of both.","thinking Fudge works for the enemy. He's an ordinary man protecting his job, and that's enough.","department-of-mysteries"],
+["Grimmauld Place",3,5,"Number twelve: a grand, grim London house that isn't there until you're told that it is.","It's the ancestral home of [[sirius-black]], who ran away from it at sixteen, and now the headquarters of the [[order-of-the-phoenix]]. The doorbell sets off a screaming portrait of his mother. [[kreacher]] keeps it badly, on purpose. During the cleaning, someone turns up a heavy locket that nobody can open, and throws it out.","7: That locket was one of the [[horcruxes]]. The house shelters Harry, Ron and Hermione, until it can't.","How do you find it?","Read the address, think about it, and watch numbers eleven and thirteen shuffle aside.","skipping the dull cleaning chapters. One of the most important objects in the story goes by in half a sentence.","bellatrix-lestrange"],
+["Room of Requirement",3,5,"A room at Hogwarts that's only there when you need it, furnished with whatever you need it for.","It's on the seventh floor, opposite a tapestry of a man trying to teach ballet to trolls. Walk past the bare wall three times, thinking hard, and a door appears. [[dobby]] tells Harry about it, and it becomes the training room of [[dumbledores-army]], with cushions, books and even a whistle.","6: [[draco-malfoy]] needs a place to mend a cabinet, and it obliges him as well. Harry hides [[the-princes-textbook]] in it. | 7: A thousand years of hidden junk is stacked inside, with one of the [[horcruxes]] on top. It burns.","Does it take sides?","No. It asks what you need, and never why.","assuming it shows up on the Marauder's Map. It doesn't, and neither does anyone inside it.","hogwarts"],
+["Department of Mysteries",3,5,"A floor deep in the Ministry where people study time, death, thought and love, and don't discuss it.","Harry dreams of its corridor all year, because [[voldemort]] wants him to. He's lured there to save [[sirius-black]], who was never in it. Six students fight a dozen [[death-eaters]] among spinning doors, tanks of brains and shelves of glass spheres. Then Sirius does come, and falls through an old stone arch with a veil across it.","","What's behind the veil?","Voices, if you stand close. Then someone pulls you away.","asking what the archway is for. It's one of the few things the books leave properly unexplained.","ministry-of-magic"],
+["Godric's Hollow",3,7,"The village where the story began: the Potters' ruined house, their grave, and more old secrets than it has streets.","[[harry-potter]] and [[hermione-granger]] arrive in the snow on Christmas Eve, with carols coming from the church. They find [[james-and-lily]]'s grave, one belonging to [[albus-dumbledore]]'s family, and an older stone with the mark of the [[deathly-hallows]]. An old historian beckons them indoors. She has been dead for some time, and [[voldemort]]'s snake is waiting.","","Can you see the house?","If you're a wizard. It's been left just as it was, with years of kind messages on the sign.","the film's version, where they go as themselves. In the book they're wearing borrowed faces, as a middle-aged Muggle couple.","invisibility-cloak"],
+["Philosopher's Stone",4,1,"A blood-red stone that turns metal to gold and brews an elixir that puts off dying. Everyone who wants it wants the second part.","It belongs to Nicolas Flamel, who is six hundred and sixty-five and a friend of [[albus-dumbledore]]. It's moved from [[gringotts]] to [[hogwarts]] just in time, and set behind [[fluffy]] and a run of traps, one from each of several teachers. [[professor-quirrell]] wants it for [[voldemort]]. Harry gets it by not wanting to use it. It's destroyed afterwards, and Flamel agrees.","","Wouldn't you want to live for ever?","Flamel tried it for six centuries and decided that he was ready for bed.","looking for a Sorcerer's Stone in alchemy books. That name was made up for the American edition.","hagrid"],
+["Invisibility Cloak",4,1,"Light, silvery and cool as water. Put it on, and only your footsteps are left.","It comes to [[harry-potter]] at Christmas with an unsigned note saying that it was his father's. It gets him into the library after dark, to the [[mirror-of-erised]], and up the tallest tower with one of the [[dragons]] in a crate. He then leaves it at the top, which is how he comes to be caught.","3: His father used it for much the same purposes. | 7: Ordinary cloaks wear out. This one never has, because it's one of the three [[deathly-hallows]], handed down through his family from the youngest of three brothers.","What's the best use for it?","The kitchens. His father would say the same.","thinking it hides more than sight. You can still be heard, smelled and walked into.","james-and-lily marauders-map"],
+["Sorting Hat",4,1,"A thousand-year-old hat that reads your mind, picks your house and writes one song a year.","It once belonged to Godric Gryffindor. Every first-year at [[hogwarts]] sits on a stool with it over their eyes while it thinks about [[the-four-houses]]. With [[harry-potter]] it thinks for a long time, and it likes him for Slytherin. He asks it, as hard as he can, for anything else.","2: Worn in the [[chamber-of-secrets]], it drops the [[sword-of-gryffindor]] on Harry's head. | 5: Its song turns into a warning. | 7: [[voldemort]] sets fire to it on [[neville-longbottom]]'s head, and it gives up the sword a second time.","What does it do for the rest of the year?","It works on the song. You can tell which years it had help.","thinking that it decides on its own. It weighs what you are, and it listens to what you want.","albus-dumbledore"],
+["Mirror of Erised",4,1,"A tall mirror that shows not your face but whatever your heart wants most.","[[harry-potter]] finds it in an empty classroom at Christmas and sees his whole family standing behind him. Ron sees himself with every trophy going. [[albus-dumbledore]] warns that people have wasted away in front of it. It later guards the [[philosophers-stone]], giving it only to someone who wants to find it and not to use it.","7: Dumbledore once claimed that he saw himself holding a pair of socks. When you know about his family, that answer reads very differently.","What's the happiest person in the world see?","Themselves. They fix their hair and move on.","taking it for a glimpse of the future. It knows what you want and nothing about what you'll get. Try reading its name backwards.",""],
+["Wands",4,1,"Wood on the outside, something from a magical creature on the inside. The wand has a say in who gets it.","In Ollivander's dusty shop [[harry-potter]] tries wand after wand until holly and phoenix feather gives off sparks. The same bird gave just one other feather, Ollivander says, and that wand gave Harry his scar. It belongs to [[voldemort]]. [[hagrid]]'s was snapped when he was expelled, in theory.","4: The bird is [[fawkes]]. When the twin wands meet in a duel they refuse to fight properly, and that saves Harry's life. | 7: Win a wand from its owner, and it may change sides. The fate of the [[elder-wand]] turns on this.","Can you use someone else's?","You can write with someone else's pen, too. It's never quite your handwriting.","thinking a better wand makes a better wizard. It helps far more to have one that likes you.","lumos disarming-charm"],
+["Deluminator",4,1,"Dumbledore's pocket gadget. It looks like a cigarette lighter, and it takes light in where a lighter gives it out.","In the first chapter [[albus-dumbledore]] clicks it twelve times and puts out every street lamp in Privet Drive, one by one, so that a baby can be left on [[the-dursleys]]' doorstep unseen. Then he clicks it once and hands all the light back. At this point it's called the Put-Outer.","5: It darkens the street outside [[grimmauld-place]]. | 7: He leaves it to [[ron-weasley]], and nobody knows why. It turns out to do one thing more: when someone who loves you says your name, it can take you to them.","What was he really giving Ron?","A way back. He guessed that Ron would need one, and would want it.","overlooking it. It's the first piece of magic used in the first book, and it's still working in the last.","lumos"],
+["Polyjuice Potion",4,2,"Thick, vile, a month in the making. With one hair, it turns you into someone else for an hour.","[[hermione-granger]] brews it in [[moaning-myrtle]]'s bathroom so that Harry and Ron can question [[draco-malfoy]] as his own two friends. They learn that he isn't the heir. Hermione's stolen hair turns out to be from a cat, and she spends some weeks in the hospital wing with whiskers.","4: A Death Eater lives on it for a whole school year as [[mad-eye-moody]]. | 7: Six people drink it at once to become Harry, and later Hermione walks into [[gringotts]] as [[bellatrix-lestrange]].","What does it taste of?","The other person. Choose politely.","the film's version, where the voice stays yours. In the book the voice changes with the face.","godrics-hollow"],
+["Sword of Gryffindor",4,2,"A silver sword set with rubies. It comes to a true Gryffindor who needs it badly enough.","In the [[chamber-of-secrets]], with [[the-basilisk]] closing in, Harry puts on the [[sorting-hat]] and wishes for help. The sword falls out. Afterwards [[albus-dumbledore]] points to the name engraved on it, as an answer to the boy's fear that he belongs in Slytherin.","7: It soaked up the venom that day, so it can destroy [[horcruxes]]. [[severus-snape]] leaves it in a frozen pool for Harry to find, a goblin claims it back, and it still comes to [[neville-longbottom]] when he needs it.","Can you just ask for it?","You can ask. You also have to be about to do something very brave or very stupid.","believing that it was Gryffindor's by rights. Ask a goblin who made it, and leave time for the answer.","the-four-houses"],
+["Lumos",4,2,"The spell that lights the tip of your wand. Small, early, and used more than any other in the books.","Harry lights his wand with it to follow the spiders into the [[forbidden-forest]], with [[ron-weasley]] beside him wishing that he hadn't. It's one of the first things a young wizard learns and the last thing anyone stops needing. The word for putting it out is nox.","5: Said in panic, with [[dementors]] closing in and the wand lost in the dark, it works from the ground. | 7: Every trip underground on the run begins with it.","Isn't it a bit basic?","So is a window. Try managing without one.","the film that opens with him practising it under the bedclothes. In the book he has an ordinary torch, because magic at home would break the rules.","wands"],
+["Disarming Charm",4,2,"Expelliarmus. It knocks the wand out of your opponent's hand and, in the right mood, the opponent across the room.","[[severus-snape]] teaches it to the whole school by blasting [[gilderoy-lockhart]] into a wall at the one meeting of the Duelling Club. [[harry-potter]] picks it up and uses it on Lockhart himself by the end of the year. It isn't glamorous. It ends fights without ending anybody.","4: He uses it against [[voldemort]]'s Killing Curse in the graveyard, and lives. | 5: It's the first thing he teaches [[dumbledores-army]]. | 7: He's told that it's become his signature and that he ought to grow out of it. He doesn't, and it wins him the [[elder-wand]] and the war.","Why not use something stronger?","It's been tried on him. Ask how that went.","calling it a beginner's spell. The last duel of the series is settled by it.","wands"],
+["Marauder's Map",4,3,"A blank old parchment that becomes a map of Hogwarts, showing every person in it, and where they are right now.","[[fred-and-george]] give it to [[harry-potter]] as an early Christmas present. It shows seven secret passages out of [[hogwarts]] and can't be fooled by disguises. Its four makers signed with nicknames: Moony, Wormtail, Padfoot and Prongs. They were [[remus-lupin]], [[peter-pettigrew]], [[sirius-black]] and Harry's father.","4: It shows a Barty Crouch in Snape's office, and Harry picks the wrong one. | 6: He watches [[draco-malfoy]] vanish off it all year, which is how he guesses at the [[room-of-requirement]]. | 7: On the run, he looks at it just to see [[ginny-weasley]]'s dot.","What if you don't know the password?","It insults you, in four different handwritings.","relying on the third film to say who made it. It never does, and that's a good reason to read the book.","james-and-lily animagi"],
+["Time-Turner",4,3,"A tiny hourglass on a long chain. One turn takes you back one hour.","[[minerva-mcgonagall]] gets one for [[hermione-granger]] so that she can sit in three lessons at once. At the end of the year [[albus-dumbledore]] hints that three turns should do it. She and Harry go back, save [[buckbeak]], then [[sirius-black]], and find that the stranger who saved Harry across the lake was Harry.","5: The Ministry's whole stock is smashed in the [[department-of-mysteries]], which saves a great many awkward questions.","Can you change the past?","You can only do what you'd already done. Try not to think about it at dinner.","asking why nobody went back for the Potters. These are for hours, not years, and what happened has already happened.","ministry-of-magic"],
+["Patronus Charm",4,3,"A guardian made from your happiest memory, bright silver, in the shape of an animal that's yours.","It's the one real defence against [[dementors]], and it's hard for grown wizards. [[remus-lupin]] teaches [[harry-potter]] using chocolate and a great deal of patience. Harry's is a stag, the animal that his father used to become. He sends it across the lake to save [[sirius-black]] and himself.","5: He teaches it to [[dumbledores-army]]: an otter for [[hermione-granger]], a hare for [[luna-lovegood]]. The [[order-of-the-phoenix]] sends messages by them. | 7: A silver doe leads him to the sword. It's [[severus-snape]]'s, and it's the same as his mother's.","What should you think about?","Something so good that you'd want it even if it never happened again.","thinking that any nice memory will do. It has to be one that holds up when everything else is going dark.","animagi james-and-lily"],
+["Pensieve",4,4,"A stone basin for thoughts. Pour a memory in, lean over, and you're standing inside it.","Harry finds it in [[albus-dumbledore]]'s office and falls into three old trials: a traitor naming names, a famous player let off, and a father sentencing his own son to [[azkaban]]. It explains half the year, if only he knew which half.","5: He looks into [[severus-snape]]'s worst memory and sees his own father behaving badly. | 6: Dumbledore uses it to walk him through the life of [[tom-riddle]], one memory at a time. | 7: Snape's last memories go into it, and everything Harry believed about him comes out different.","Does it show what really happened?","What the owner saw, and more than they noticed. Unless someone has been tampering.","confusing it with the memory itself. Pouring one in doesn't make you forget; it gives you room to think.","horcruxes"],
+["The Prophecy",4,5,"A few lines spoken by an unreliable fortune-teller in a pub. They got Harry's parents killed.","Sybill Trelawney, who teaches Divination and is usually wrong, was right that time. She foretold a boy, born at the end of July, with the power to defeat [[voldemort]]. Only half of it reached him, so he acted on half. It could have meant [[neville-longbottom]]. By choosing [[harry-potter]], Voldemort made it Harry. The glass record breaks in the [[department-of-mysteries]], and nobody hears it.","6: The eavesdropper who carried half of it to Voldemort was [[severus-snape]].","So was it fate?","It came true because he believed it. Dumbledore says most of them never do.","thinking that it forced anyone's hand. Voldemort's fear did the work.","james-and-lily hogsmeade"],
+["Felix Felicis",4,6,"Liquid luck: a small golden potion that makes everything go right for a few hours. Banned in sport, for obvious reasons.","Harry wins a tiny bottle in [[horace-slughorn]]'s first lesson, with help from [[the-princes-textbook]]. He lets [[ron-weasley]] think he's had some before a [[quidditch]] match, and Ron, who hasn't, plays brilliantly. The real thing later gets him Slughorn's true memory. What's left keeps his friends alive on the night of the [[astronomy-tower]].","","Why not take it every day?","Too much makes you reckless, and then it makes you ill. Luck doesn't care to be leaned on.","giving the bottle credit for Ron's best match. He was that good already, and that was the lesson.",""],
+["The Prince's Textbook",4,6,"A battered copy of Advanced Potion-Making, its margins crammed with better instructions than the printed ones.","It once belonged to someone who signed as the Half-Blood Prince. With its help Harry becomes [[horace-slughorn]]'s star pupil, to [[hermione-granger]]'s disgust. Then he tries one of its spells on [[draco-malfoy]] without knowing what it does, and nearly kills him. The Prince was [[severus-snape]], whose mother's maiden name it was.","7: The spell comes up again in the dark over Surrey, and costs George an ear by accident.","Was Hermione just jealous of the marks?","Partly. She was also right. Both can be true before breakfast.","trying a spell because the handwriting seems friendly. Harry had met a book like that once before.",""],
+["Deathly Hallows",4,7,"Three legendary objects from a children's story: an unbeatable wand, a stone that calls back the dead, and a perfect cloak.","In the tale, three brothers cheat Death at a river, and he offers each of them a prize. One asks for power and one for a lost love, and both die of it. The third asks to go unnoticed, and grows old. [[harry-potter]] works out that his own [[invisibility-cloak]] is the last of the three, and that [[albus-dumbledore]] left him the stone inside a Snitch.","","What does having all three make you?","Master of death, they say. It turns out to mean knowing when to stop running from it.","collecting them. The one who owns all three in the end is the one who drops the stone and gives up the wand.","elder-wand voldemort luna-lovegood horcruxes"],
+["Elder Wand",4,7,"The most powerful wand ever made, with the bloodiest list of owners. It follows whoever beat the last one.","[[albus-dumbledore]] won it from Gellert Grindelwald, his old friend, in a famous duel. [[voldemort]] breaks open his tomb to get it, and it never quite works for him. He kills [[severus-snape]] to fix that, and he's wrong. [[draco-malfoy]] had disarmed Dumbledore, and Harry had disarmed Draco.","","Did Voldemort lose because of a technicality?","He lost because he never thinks to ask how things work for other people.","the film's ending, where Harry snaps it. In the book he mends his own old wand with it first, then puts it back in the tomb.","astronomy-tower battle-of-hogwarts"],
+["Hedwig",5,1,"Harry's snowy owl. She brings his post, bites when she's ignored, and is the first birthday present he's ever really had.","[[hagrid]] buys her in [[diagon-alley]] on [[harry-potter]]'s eleventh birthday, and Harry finds her name in a history book. She carries his letters between Hogwarts and everywhere else, and always seems to know when he needs company more than post.","2: [[the-dursleys:The Dursleys]] lock her in her cage for a whole summer. | 5: [[dolores-umbridge]] has the post watched, and Hedwig comes back hurt. | 7: She's killed in her cage in the escape from Privet Drive. Harry's childhood ends about there.","Do owls really understand addresses?","Better than people do. They've never once asked for the postcode.","treating her as equipment. She has opinions, and a sharp beak to put them with.",""],
+["Fluffy",5,1,"A dog the size of a corridor, with three heads and one weakness.","[[hagrid]] bought him from a man in a pub and lent him to [[albus-dumbledore]] to sit on the trapdoor above the [[philosophers-stone]]. Harry, Ron, Hermione and [[neville-longbottom]] meet him by opening the wrong door at midnight. Play him a little music and he's asleep before the second line. [[professor-quirrell]] brings a harp; Harry has a wooden flute.","","Who names a thing like that Fluffy?","The same man who'd call a dragon Norbert.","looking at the teeth. Hermione looks at the floor, and she's the only one who sees the trapdoor.","dragons"],
+["Dragons",5,1,"Real, illegal to keep, impossible to tame, and Hagrid has always wanted one.","[[hagrid]] wins an egg from a stranger at cards and hatches Norbert, a Norwegian Ridgeback, in a wooden hut. Harry and Hermione smuggle the baby out by the tallest tower to Ron's brother Charlie, who works with dragons in Romania. The stranger, of course, wanted something in return.","4: In the first task of the [[triwizard-tournament]], Harry out-flies a Hungarian Horntail to steal a golden egg. | 7: A pale, half-blind one guards the deepest vaults at [[gringotts]], and becomes the getaway. Norbert, it turns out, is Norberta.","Can you train one?","No. You can move it somewhere with fewer curtains.","trusting a stranger who happens to have a dragon's egg in his pocket. Hagrid didn't wonder, and it nearly cost everything.","fluffy"],
+["Centaurs",5,1,"The proud people of the Forbidden Forest. They read the stars, dislike being ridden, and rarely give a straight answer.","They've seen trouble in the sky and mean to stay out of it. When something in the [[forbidden-forest]] goes for Harry, a young one named Firenze breaks ranks and carries him to safety, and explains, more or less, what is drinking the unicorns' blood. His herd is furious. [[hagrid]] would settle for one plain sentence.","5: Firenze is cast out for agreeing to teach. [[dolores-umbridge]] calls the herd half-breeds to their faces, and they carry her off. | 7: They come out of the trees for the [[battle-of-hogwarts]].","What do the stars say about tonight?","That they'd rather not say. Ask about the weather and you'll be given a planet.","calling them horses, animals or creatures. They have a long memory and excellent aim.",""],
+["Hallowe'en Troll",5,1,"Twelve feet of mountain troll in the girls' bathroom. It smells terrible, and it's how the three of them become friends.","[[professor-quirrell]] runs into the feast to raise the alarm about it, having let it in. Harry and [[ron-weasley]] remember that [[hermione-granger]], crying over something Ron said, hasn't heard. Harry ends up on its back with his wand up its nose, and Ron knocks it out with its own club, using the levitation charm that she'd corrected him on that morning.","","Is that how you make friends?","It's one way. A shared bathroom troll skips a lot of small talk.","giving the boys all the credit. She told the teachers it was her own fault, and that's the moment it became three.","philosophers-stone"],
+["Quidditch",5,1,"The wizards' sport: seven players a side on broomsticks, four balls, and a rulebook that mostly lists exceptions.","Chasers score, Beaters hit, the Keeper keeps, and the Seeker hunts a golden ball with wings that's worth a hundred and fifty points and ends the match. [[minerva-mcgonagall]] makes [[harry-potter]] the youngest house player in a century. He wins his first match by nearly swallowing the Snitch, while someone tries to jinx him off his broom.","3: [[dementors:Dementors]] invade a match, and Harry falls. Gryffindor finally wins the Cup. | 4: At the World Cup, Bulgaria catches the Snitch and still loses. | 6: He's captain, and [[ginny-weasley]] is one of his Chasers. | 7: That first Snitch, left to him by [[albus-dumbledore]], has something inside it.","Isn't the scoring a bit unfair?","Say that to a Chaser, somewhere with a clear exit.","thinking that the Seeker always decides it. Fall far enough behind, and catching the Snitch only ends your misery.","the-four-houses"],
+["Fawkes",5,2,"Dumbledore's phoenix. He bursts into flame when he's old, and starts again from the ashes.","Harry first sees him on a very bad day, just before the fire. Then, in the [[chamber-of-secrets]], he comes because Harry has stayed loyal to [[albus-dumbledore]]. He brings the [[sorting-hat]], blinds [[the-basilisk]], and heals Harry's poisoned arm with his tears. Then he flies four people out, hanging on to his tail.","4: One feather of his is in Harry's wand, and another is in Voldemort's. | 5: He swallows a Killing Curse meant for Dumbledore, and is reborn as a chick. | 6: He sings once over the grounds after Dumbledore's death, and leaves.","Does it hurt, the fire?","He looks a good deal better afterwards. Not everyone can say that about a Monday.","calling him a pet. He comes when he's needed, which isn't the same as when he's called.",""],
+["Dobby",5,2,"A house-elf in a pillowcase who keeps trying to save Harry's life, at some risk to Harry's life.","House-elves serve one family for good, unless they're given clothes. Dobby belongs to the family of [[draco-malfoy]], who treat him badly, and he sneaks off to warn Harry of a plot. His methods include a smashed pudding, a sealed platform and a rogue Bludger. Harry thanks him by tricking his master into throwing him a sock.","4: He works in the school kitchens, for wages, and wears as many clothes as he can at once. | 5: He tells Harry about the [[room-of-requirement]]. | 7: He gets everyone out of the cellar at Malfoy Manor, and [[bellatrix-lestrange]]'s knife catches him on the way. Harry digs the grave by hand.","Why a sock?","It's clothing, and it was to hand. Freedom isn't fussy.","the gap in the films, where he vanishes for years. In the books he keeps turning up, better dressed each time.","kreacher"],
+["The Basilisk",5,2,"A serpent longer than a classroom, hatched to live for centuries. If you meet its eyes, you die.","It moves through the pipes of [[hogwarts]], which is why only Harry, who understands snakes, hears a voice in the walls. By luck nobody looks at it straight: they see it through a camera, a ghost, a puddle or a mirror, and are only petrified. [[hermione-granger]] works it out just before it reaches her. Harry kills it with the [[sword-of-gryffindor]].","7: Its fangs are still down there, and the venom is one of the few things that can destroy [[horcruxes]].","Why were the spiders all leaving?","Better informed than the staff.","forgetting the roosters. Someone had been killing the school's, because a cock's crow is fatal to it.","hagrid"],
+["Buckbeak",5,3,"A hippogriff: half eagle, half horse, all dignity. Bow first, and don't blink too much.","He's the star of [[hagrid]]'s first lesson. Harry bows and gets a short, bumpy flight. [[draco-malfoy]] insults him and gets a scratched arm, and his father has the animal condemned to death. With a [[time-turner]], Harry and Hermione untie him minutes before the axe, and [[sirius-black]] escapes on his back.","6: He's back with Hagrid under another name, which fools exactly the people it needs to. | 7: He fights in the [[battle-of-hogwarts]], in the air, against giants.","What if he doesn't bow back?","Then you walk away. Backwards. Quite soon.","the film's long, dreamy flight over the lake. In the book it's one lap of the paddock, and Harry is mostly trying not to slide off.","grimmauld-place"],
+["Animagi",5,3,"Wizards who can become one particular animal at will. It's difficult, dangerous, and supposed to be registered.","[[minerva-mcgonagall]] is a tabby cat, properly on the list. Three schoolboys weren't. They spent years learning it in secret so that they could keep [[remus-lupin]] company at full moon, since a werewolf is only a danger to people. James was a stag, [[sirius-black]] is a dog, and [[peter-pettigrew]] is a rat.","4: Rita Skeeter, a reporter who always seems to overhear everything, is a beetle. Hermione catches her in a jar.","Can you choose your animal?","No. It chooses for you, and it's rarely flattering.","mixing it up with being a werewolf. One is a skill you learn, the other an illness you're given.","marauders-map"],
+["Triwizard Tournament",5,4,"Three schools, three champions, three dangerous tasks. It was stopped for centuries because too many people died.","Beauxbatons and Durmstrang come to Hogwarts for the year. The Goblet of Fire picks a champion for each, then spits out a fourth name, [[harry-potter]], who never entered. He gets past [[dragons]], breathes underwater to save [[ron-weasley]], and reaches the middle of a maze beside [[cedric-diggory]]. The cup is a trap, and it takes them to [[voldemort]].","","Why couldn't he just refuse?","Coming out of the Goblet is a binding contract. Nobody had thought to ask who read the small print.","the films' schools, one all girls and one all boys. In the books both of them have both.",""],
+["Kreacher",5,5,"The ancient, muttering house-elf of the Black family. He insults everyone quite audibly and believes that he's thinking it.","He worships [[sirius-black]]'s dead mother and hates the guests at [[grimmauld-place]]. Sirius is unkind to him, and it costs him everything: Kreacher carries secrets to [[bellatrix-lestrange]]'s sister, and lies to Harry on the one night when it matters most.","6: Sirius leaves the house to Harry, and Kreacher comes with it. | 7: He'd been trying for years to destroy the locket, one of the [[horcruxes]], as Sirius's brother Regulus had begged him to before he died. Harry gives him a keepsake and some respect, and he changes. He leads the kitchen elves into the last battle.","Is he wicked?","He's loyal to whoever was kind to him. It was a short list.","seeing him as a villain. He's what a lifetime of being spoken to like that produces.","dobby blood-status"],
+["Thestrals",5,5,"Black, skeletal, winged horses that only people who have seen death can see. They've been pulling the school carriages all along.","Harry sees them for the first time after [[cedric-diggory]]'s death and thinks he's losing his mind. [[luna-lovegood]] tells him kindly that he isn't, and that she has always seen them too. [[hagrid]] has trained a herd, and when the six of them need to reach the [[department-of-mysteries]] in a hurry, thestrals fly them there, three of the riders sitting on nothing that they can see.","7: Some of Harry's escort leave Privet Drive on them, and the herd fights in the final battle.","Are they unlucky?","No. They're gentle, clever, and tired of the rumour.","asking why he didn't see them sooner, having been there when his mother died. He was a baby in a cot, and hadn't taken it in.",""],
+["Dumbledore's Army",5,5,"A secret club in which students teach themselves to fight, because the teacher in charge of it won't.","[[hermione-granger]] has the idea, [[harry-potter]] does the teaching, and [[ginny-weasley]] thinks of the name. They meet in the [[room-of-requirement]], call each other with enchanted coins, and get properly good. When [[dolores-umbridge]] catches them, [[albus-dumbledore]] claims that it was all his doing, and leaves in a flash of fire.","6: On the night of the [[astronomy-tower]], only a few answer the coins, and those few matter. | 7: [[neville-longbottom]] keeps it going under the new regime, and it becomes the heart of the [[battle-of-hogwarts]].","What's the hardest thing they learned?","That they could.","blaming Cho. In the book it's her friend who tells, and the spots spell out what she did.","order-of-the-phoenix ron-weasley"],
+["Astronomy Tower",5,6,"The tallest tower in the castle, and the place where the story loses its safest pair of hands.","[[albus-dumbledore]] and Harry come back from a sea cave with a locket, to find Voldemort's mark over the school. Dumbledore, already dying, freezes Harry out of sight under the [[invisibility-cloak]] and uses his last free second to do it. [[draco-malfoy]] disarms him and can't go further. [[severus-snape]] can, and does.","7: It was agreed between them long before. The one thing that nobody planned was whose wand had been won.","Why didn't Harry do something?","He couldn't move. Dumbledore had made sure of it, to keep him alive.","the film, where Harry is free to act and holds back. In the book he's been frozen, and that's a different kind of awful.","horcruxes"],
+["Battle of Hogwarts",5,7,"One night in May when the school fights back: teachers, students, parents, house-elves, statues and all.","[[harry-potter]] comes back for the last hidden Horcrux, and [[voldemort]] comes for Harry. [[neville-longbottom]] and [[dumbledores-army]] have kept the door open. The castle holds, at a terrible price: [[fred-and-george:Fred]], [[remus-lupin]] and Tonks, and some fifty more. Then Harry goes to the [[forbidden-forest]] alone, and returns, and it ends in the Great Hall as the sun comes up.","","Who won it?","The people Voldemort never counted. Start with the elves and work up.","the film's last duel, fought alone in an empty courtyard. In the book it happens in front of everyone, with the two of them circling and talking.","molly-and-arthur bellatrix-lestrange horcruxes elder-wand"]
+];
+
+/* ---------- build graph ---------- */
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const T=RAW.map((r,i)=>({i,id:slug(r[0]),n:r[0],N:r[0].toUpperCase(),c:r[1],b:r[2],s:r[3],f:r[4],m:r[5]?r[5].split(' | ').map(p=>[+p[0],p.slice(3)]):[],q:r[6],a:r[7],v:r[8],l:r[9].split(' ').filter(Boolean)}));
+const byId={};T.forEach(t=>byId[t.id]=t);
+/* every link knows the book it belongs to: where both ends have appeared and something has joined them */
+const LK=new Map();
+const link=(a,id,b)=>{const o=byId[id];if(!o){console.warn('missing',id);return}if(o.i===a)return;const k=a<o.i?a*1000+o.i:o.i*1000+a,v=Math.max(b,T[a].b,o.b);if(!(LK.get(k)<=v))LK.set(k,v)};
+const inline=(i,s,b)=>s.replace(/\[\[([a-z0-9-]+)/g,(_,id)=>link(i,id,b));
+T.forEach(t=>{t.l.forEach(x=>{const[id,b]=x.split('@');link(t.i,id,+b||t.b)});inline(t.i,t.f,t.b);t.m.forEach(([b,s])=>inline(t.i,s,b))});
+const ALL=[...LK].map(([k,b])=>[k/1000|0,k%1000,b]);
+/* how far you've read: nb and E only ever hold what belongs to the books on this side of it */
+let upto=7,nb=T.map(()=>new Set()),E=[];
+const isIn=i=>T[i].b<=upto;
+function wire(){nb=T.map(()=>new Set());E=[];for(const[a,b,k]of ALL)if(k<=upto){nb[a].add(b);nb[b].add(a);E.push([a,b])}}
+wire();
+const NT=T.length;
+
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const AN=[[1,.2,.3],[-.2,1,-.3],[.3,-.4,1],[-1,-.2,.2],[.2,-1,-.4],[-.3,.3,-1]].map(v=>{const l=Math.hypot(...v);return v.map(x=>x/l*175)});
+const P3=T.map(t=>{const a=AN[t.c];return{x:a[0]+(rnd()-.5)*120,y:a[1]+(rnd()-.5)*120,z:a[2]+(rnd()-.5)*120,vx:0,vy:0,vz:0}});
+for(let it=0;it<520;it++){
+  const cool=1-it/600;
+  for(let i=0;i<NT;i++)for(let j=i+1;j<NT;j++){const p=P3[i],q=P3[j];let dx=p.x-q.x,dy=p.y-q.y,dz=p.z-q.z;const d2=dx*dx+dy*dy+dz*dz+1,d=Math.sqrt(d2),f=2600/d2/d;p.vx+=dx*f;p.vy+=dy*f;p.vz+=dz*f;q.vx-=dx*f;q.vy-=dy*f;q.vz-=dz*f}
+  for(const[a,b]of E){const p=P3[a],q=P3[b];const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz)+.01,k=(d-85)*.012/d;p.vx+=dx*k;p.vy+=dy*k;p.vz+=dz*k;q.vx-=dx*k;q.vy-=dy*k;q.vz-=dz*k}
+  T.forEach((t,i)=>{const p=P3[i],a=AN[t.c];p.vx+=(a[0]-p.x)*.005-p.x*.002;p.vy+=(a[1]-p.y)*.005-p.y*.002;p.vz+=(a[2]-p.z)*.005-p.z*.002;p.vx*=.8*cool;p.vy*=.8*cool;p.vz*=.8*cool;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz});
+}
+{let cx=0,cy=0,cz=0;P3.forEach(p=>{cx+=p.x;cy+=p.y;cz+=p.z});cx/=NT;cy/=NT;cz/=NT;let mx=0;P3.forEach(p=>{p.x-=cx;p.y-=cy;p.z-=cz;mx=Math.max(mx,Math.hypot(p.x,p.y,p.z))});const sc=315/mx;P3.forEach(p=>{p.x*=sc;p.y*=sc;p.z*=sc})}
+const size0=i=>(5.5+Math.sqrt(nb[i].size)*2.55)*(1+(7-upto)*.05);
+T.forEach((t,i)=>{t.r=t.R=size0(i);t.tone=rnd()*.28;t.ph=rnd()*6.28});
+
+/* the opening unspools along real links: parent and step of every entry, counted from a root */
+const HUB=byId['harry-potter'].i;
+let TREE=[];
+function unspool(rt){TREE=[];const par=new Map([[rt,-1]]);let q=[rt],step=0;while(q.length){const nx=[];for(const i of q){TREE.push({i,p:par.get(i),t0:step*230+(step?rnd()*210:0)});for(const j of nb[i])if(!par.has(j)){par.set(j,i);nx.push(j)}}q=nx;step++}T.forEach((_,i)=>{if(!par.has(i)&&isIn(i))TREE.push({i,p:-1,t0:500})});for(const n of TREE)if(n.p>=0)n.t0=Math.max(n.t0,TREE.find(m=>m.i===n.p).t0+140)}
+
+/* ---------- state ---------- */
+const $=s=>document.querySelector(s);
+const root=document.documentElement,body=document.body;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mob=()=>innerWidth<=720;
+const store={get(k,d){try{const v=localStorage.getItem('wand.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wand.'+k,JSON.stringify(v))}catch(e){}}};
+const visited=new Set(store.get('seen',[]).map(id=>byId[id]?byId[id].i:-1).filter(i=>i>=0));
+let trail=store.get('trail',[]).filter(id=>byId[id]);
+let sel=null,hov=null,chipHov=null,hoverCat=null,catF=null,q='',fset=null,act=-1;
+const BASE=780,SHF=.58,TOPM=64;
+const baseD=()=>(mob()?560:BASE)*HOME.k,MIND=300;
+/* the middle and the reach of what's on show, so a short shelf still fills the screen */
+const HOME={x:0,y:0,z:0,k:1};
+upto=clampBook(store.get('upto',7));
+function clampBook(n){return n>=1&&n<=7?n|0:7}
+function settle(){wire();if(upto===7){HOME.x=HOME.y=HOME.z=0;HOME.k=1}else{const v=T.filter(t=>isIn(t.i)).map(t=>P3[t.i]),n=v.length,far=(ps,o)=>ps.map(p=>Math.hypot(p.x-o.x,p.y-o.y,p.z-o.z)).sort((a,b)=>a-b)[ps.length*.8|0];for(const a of['x','y','z'])HOME[a]=v.reduce((m,p)=>m+p[a],0)/n;HOME.k=Math.max(.8,Math.min(1,far(v,HOME)/far(P3,{x:0,y:0,z:0})))}T.forEach(t=>t.R=size0(t.i))}
+settle();T.forEach(t=>t.r=t.R);
+const cam={yaw:.7,pitch:-.22,dist:baseD(),tx:HOME.x,ty:HOME.y,tz:HOME.z},goal={dist:baseD(),tx:HOME.x,ty:HOME.y,tz:HOME.z};
+const vel={dist:0,tx:0,ty:0,tz:0,pw:0,sh:0,orb:0};
+let camW=5.6,orbG=0,hop=0,hopT=-1e9,drift=0,floaty=0,lagY=cam.yaw,lagP=cam.pitch,lagVY=0,lagVP=0;
+let yawV=0,pitchV=0,idleUntil=0,bloom=null;const side={pw:0,sh:0};
+
+/* ---------- colours ---------- */
+let BG=[14,21,38],INK=[241,232,211];
+const hex=s=>{s=s.trim();if(s[0]!=='#'){const m=s.match(/[\d.]+/g);if(m&&m.length>2)return m.slice(0,3).map(v=>/^color\(/.test(s)?v*255:+v)}s=s.replace('#','');if(s.length===3)s=s.split('').map(c=>c+c).join('');const n=parseInt(s,16);return[n>>16&255,n>>8&255,n&255]};
+let GOLD=[245,184,76],FLY=[221,232,248];
+function readCols(){const cs=getComputedStyle(root);BG=hex(cs.getPropertyValue('--bg'));INK=hex(cs.getPropertyValue('--ink'));GOLD=hex(cs.getPropertyValue('--gold'));FLY=hex(cs.getPropertyValue('--fly'))}
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const mix=(t,a=1)=>{t=Math.max(0,Math.min(1,t));return`rgba(${INK[0]+(BG[0]-INK[0])*t|0},${INK[1]+(BG[1]-INK[1])*t|0},${INK[2]+(BG[2]-INK[2])*t|0},${a})`};
+const PALS=['midnight','snow','common','forest'];const PALN={midnight:'Midnight Castle',snow:'First Snow',common:'Common Room',forest:'Forbidden Forest'};
+let pal=store.get('pal',null);if(pal&&PALS.includes(pal))root.dataset.pal=pal;
+readCols();let fadeTill=performance.now()+1500;setTimeout(()=>root.classList.add('live'),200);
+new MutationObserver(()=>{fadeTill=performance.now()+900}).observe(root,{attributes:true,attributeFilter:['data-theme','data-pal']});
+
+/* ---------- sound ---------- */
+let ac=null,snd=store.get('snd',false);
+const NOTES=[329.63,369.99,277.18,415.3,493.88,554.37];
+function tone(f,dur=.09,g=.035,type='triangle',when=0){if(!snd||!ac)return;const t0=ac.currentTime+when;dur=Math.max(dur*2.6,.25);[[1,1],[2,.35],[3,.12]].forEach(([h,m])=>{const o=ac.createOscillator(),v=ac.createGain();o.type=h===1?type:'sine';o.frequency.value=f*h;v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g*m,t0+.006);v.gain.exponentialRampToValueAtTime(.0001,t0+dur/h);o.connect(v).connect(ac.destination);o.start(t0);o.stop(t0+dur+.05)})}
+const sndB=$('#sndB');
+function setSnd(on){snd=on;sndB.classList.toggle('off',!on);store.set('snd',on);if(on&&!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){snd=false}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
+sndB.classList.toggle('off',!snd);
+sndB.onclick=()=>{setSnd(!snd);if(snd){tone(293.66,.12,.04);tone(440,.14,.03,'triangle',.09);tone(587.33,.18,.025,'triangle',.18)}};
+
+const PALC={midnight:['#0e1526','#f5b84c'],snow:['#cfdbe8','#17233b'],common:['#f3dcc0','#b4470f'],forest:['#0b1613','#a5d8e8']};
+const curPal=()=>PALS.includes(root.dataset.pal)?root.dataset.pal:'midnight';
+function setPal(p){pal=p;root.dataset.pal=pal;store.set('pal',pal);say(PALN[pal]);tone({midnight:220,snow:440,common:330,forest:165}[pal],.3,.035,'triangle')}
+$('#palB').onclick=()=>setPal(PALS[(PALS.indexOf(curPal())+1)%PALS.length]);
+
+/* ---------- canvas ---------- */
+const cv=$('#g'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0}
+addEventListener('resize',size);size();
+const PJ=T.map(()=>({x:0,y:0,r:0,d:0,z:0,b:0}));
+let order=T.map((_,i)=>i),CX=0,CY=0;
+const STONE=byId['philosophers-stone'].i,CLOAK=byId['invisibility-cloak'].i,LUM=byId['lumos'].i,cmpS=$('#cmpS');
+const SN=Array.from({length:100},(_,k)=>({x:Math.random(),y:Math.random(),p:Math.random()*6.28,s:k%3/3+Math.random()*.33}));
+const CD=Array.from({length:12},(_,k)=>({x:(k+.5)/12+(Math.random()-.5)*.05,y:.1+Math.random()*.3,p:Math.random()*6.28,s:.6+Math.random()*.5}));
+let candle=0,blaze=-1e9;
+/* one soft disc of light in the current gold, drawn once per colour and stamped wherever something shines */
+const GL=document.createElement('canvas');GL.width=GL.height=96;let glOf='';
+function glow(x,y,r,a){if(a<=.004)return;const k=GOLD.join();if(k!==glOf){glOf=k;const g=GL.getContext('2d'),d=g.createRadialGradient(48,48,0,48,48,48);for(const[p,v]of[[0,1],[.18,.62],[.42,.24],[.7,.06],[1,0]])d.addColorStop(p,rgba(GOLD,v));g.clearRect(0,0,96,96);g.fillStyle=d;g.fillRect(0,0,96,96)}const was=ctx.globalAlpha;ctx.globalAlpha=was*a;ctx.drawImage(GL,x-r,y-r,r*2,r*2);ctx.globalAlpha=was}
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
+const soft=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+/* Critically damped spring: starts gently, lands gently, and can be re-aimed mid-flight without a jolt. */
+function spring(o,k,to,w,dt){const d=o[k]-to,t=(vel[k]+w*d)*dt,e=Math.exp(-w*dt);vel[k]=(vel[k]-w*t)*e;o[k]=to+(d+t)*e}
+/* What each sphere is showing right now. It always moves toward what it should show, so nothing pops. */
+const A=T.map((_,i)=>({c:.8,a:1,l:0,fz:12,g:1,k:0,sel:0,v:isIn(i)?1:0,p:-1}));   /* v: how far onto the shelf's side it is; p: the entry it came out from */
+/* One entry per sphere whose threads are out: w fades them in and out, t is how long they've been unspooling. */
+const stars=new Map();
+const psz={w:0,h:0};
+{const ms=()=>{psz.w=panelEl.offsetWidth;psz.h=panelEl.offsetHeight},panelEl=$('#panel');ms();if('ResizeObserver'in window)new ResizeObserver(ms).observe(panelEl);addEventListener('resize',ms)}
+const tip=$('#tip');
+const F=760;let K=1,cy=1,sy=0,cp=1,sp=0;
+const TH=.5,reach=(j,s)=>s.len[j]*.0006;           /* a thread takes half a second; far ends start a little later */
+function star(c){let s=stars.get(c);if(!s){s={w:0,t:0,len:{},hit:{}};for(const j of nb[c])s.len[j]=Math.hypot(P3[j].x-P3[c].x,P3[j].y-P3[c].y,P3[j].z-P3[c].z);stars.set(c,s)}return s}
+const spun=(s,j)=>RM?1:1-Math.pow(1-clamp((s.t-reach(j,s))/TH,0,1),2.2);
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  const to=(r)=>RM?1:1-Math.exp(-dt*r);
+  if(now<fadeTill)readCols();
+  /* camera */
+  const hv=chipHov!=null?chipHov:hov,focus=sel!=null?sel:hv;
+  if(RM){for(const k in goal)cam[k]=goal[k]}
+  else{const u=(now-hopT)/820,lift=u>0&&u<1?hop*Math.sin(Math.PI*u)**2:0;for(const k in goal)spring(cam,k,goal[k]+(k==='dist'?lift:0),camW,dt)}
+  if(!RM){const b=orbC.orb;spring(orbC,'orb',orbG,4.2,dt);cam.yaw+=orbC.orb-b}
+  if(!drag){const f60=dt*60;cam.yaw+=yawV*f60;cam.pitch=clamp(cam.pitch+pitchV*f60,-1.25,1.25);yawV*=Math.pow(.955,f60);pitchV*=Math.pow(.92,f60)}
+  if(!RM){const want=drag||menuOn||now<idleUntil?0:hov!=null?.012:sel!=null?.045:.038;drift+=(want-drift)*to(menuOn?9:1.6);cam.yaw+=dt*drift;floaty+=((drag?0:1)-floaty)*to(1.2)}
+  const pitch=cam.pitch+(RM?0:Math.sin(now/4700)*.03*floaty);
+  /* the threads' own sense of direction trails the camera on a loose spring, so they bow when you turn and settle after */
+  if(RM){lagY=cam.yaw;lagP=pitch}
+  else for(let n=0;n<2;n++){const h=dt/2;lagVY+=((cam.yaw-lagY)*74-lagVY*7.4)*h;lagVP+=((pitch-lagP)*74-lagVP*7.4)*h;lagY+=lagVY*h;lagP+=lagVP*h;lagY=clamp(lagY,cam.yaw-.5,cam.yaw+.5);lagP=clamp(lagP,pitch-.4,pitch+.4)}
+  const open=body.classList.contains('open'),pwG=open&&!mob()?psz.w:0,shG=open&&mob()?Math.max(0,psz.h-pull):0;
+  if(RM){side.pw=pwG;side.sh=shG}else{spring(side,'pw',pwG,8,dt);spring(side,'sh',shG,8,dt)}
+  const vw=W-side.pw,vh=H-side.sh,sk=mob()?clamp(side.sh/150,0,1):0,tm=sk*TOPM;CX=vw/2;CY=tm+(vh-tm)/2-(mob()?22*(1-sk):H*.045);   /* a little high, to leave the castle its sky */
+  K=Math.max(.42,Math.min(vw,vh)/700);
+  cy=Math.cos(cam.yaw);sy=Math.sin(cam.yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
+  const ly=Math.cos(lagY),lsy=Math.sin(lagY),lp=Math.cos(lagP),lsp=Math.sin(lagP);
+  /* positions: at rest in place with a small float; while opening, on the way out from the entry before it */
+  const age=bloom==null?-1:now-bloom,opening=age<3200;
+  for(let i=0;i<NT;i++){const p=P3[i],w=WP[i],ph=T[i].ph,b=RM?0:1;w.x=p.x+b*Math.cos(now/2300+ph*1.7)*1.6;w.y=p.y+b*Math.sin(now/1600+ph)*2.2;w.z=p.z+b*Math.sin(now/2700+ph*.6)*1.6;w.u=1}
+  if(opening)for(const n of TREE){const w=WP[n.i],u=ease((age-n.t0)/1050),f=n.p>=0?WP[n.p]:ORG;w.x=f.x+(w.x-f.x)*u;w.y=f.y+(w.y-f.y)*u;w.z=f.z+(w.z-f.z)*u;w.u=clamp((age-n.t0)/420,0,1)}
+  for(let i=0;i<NT;i++){const n=A[i],t=T[i],on=isIn(i)?1:0;t.r+=(t.R-t.r)*to(6);
+    if(RM)n.v=on;else n.v=clamp(n.v+(on?dt/1.1:-dt/.45),0,1);
+    if(n.v<1&&n.p>=0&&on){const w=WP[i],f=WP[n.p],u=ease(n.v);w.x=f.x+(w.x-f.x)*u;w.y=f.y+(w.y-f.y)*u;w.z=f.z+(w.z-f.z)*u}}
+  if(bloom==null)for(const w of WP)w.u=0;
+  for(let i=0;i<NT;i++){
+    const w=WP[i],t=T[i],x=w.x-cam.tx,y=w.y-cam.ty,z=w.z-cam.tz;
+    const x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+    const zc=Math.max(40,z2+cam.dist),s=F/zc*K,o=PJ[i];
+    o.b=w.u*soft(A[i].v)*clamp((zc-90)/120,0,1);
+    o.x=CX+x1*s;o.y=CY+y1*s;o.r=t.r*s*(.35+.65*o.b)*A[i].g;o.z=zc;o.s=s;
+    o.d=clamp((zc-(cam.dist-300))/600,0,1);
+  }
+  order.sort((a,b)=>PJ[b].z-PJ[a].z);
+  if(focus!=null){const k=order.indexOf(focus);order.splice(k,1);order.push(focus)}
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.lineCap=ctx.lineJoin='round';
+  weather(now,dt,0);
+  cmpS.style.transform=`rotate(${(-cam.yaw*57.3).toFixed(1)}deg)`;
+  /* threads */
+  if(focus!=null)star(focus);
+  if(sel!=null&&hv!=null&&hv!==sel)star(hv);
+  const fs=focus!=null?stars.get(focus):null;
+  const EDGE=a=>rgba(GOLD,a),pr=mob()?1.9:1.5;
+  if(opening&&age>0){const tw=mob()?1.2:1;for(const n of TREE)if(n.p>=0){const a=WP[n.i].u*(1-soft((age-n.t0-700)/900));if(a<.02)continue;const f=PJ[n.p],p=PJ[n.i];ctx.lineWidth=tw;ctx.strokeStyle=EDGE(.5*a);ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(p.x,p.y);ctx.stroke()}}
+  if(fset&&focus==null)fsetS=fset;
+  famA+=((fset&&focus==null?1:0)-famA)*to(7);
+  if(famA>.01&&fsetS){ctx.lineWidth=.8;ctx.strokeStyle=mix(.55,.35*famA);ctx.beginPath();for(const[a,b]of E)if(fsetS.has(a)&&fsetS.has(b)){ctx.moveTo(PJ[a].x,PJ[a].y);ctx.lineTo(PJ[b].x,PJ[b].y)}ctx.stroke()}
+  for(const[c,s]of stars){
+    const main=c===focus,want=main?1:c===hv?.42:0;
+    s.w+=(want-s.w)*to(want?9:6.5);s.t+=want?dt:0;
+    if(!want&&s.w<.015){stars.delete(c);continue}
+    const f=PJ[c],a=WP[c];
+    for(const j of nb[c]){
+      const p=PJ[j],g=spun(s,j),m=Math.min(f.b,p.b)*s.w;if(g<=0||m<=.01)continue;
+      if(main&&g>.92&&!s.hit[j]){s.hit[j]=1;A[j].k=1}
+      /* the middle of the thread, seen from where the camera was a moment ago, with a little slack */
+      const b=WP[j],mx=(a.x+b.x)/2-cam.tx,my=(a.y+b.y)/2-cam.ty+s.len[j]*.045,mz=(a.z+b.z)/2-cam.tz;
+      const x1=mx*ly-mz*lsy,z1=mx*lsy+mz*ly,ms=F/Math.max(60,my*lsp+z1*lp+cam.dist)*K;
+      const hx=(f.x+p.x)/2,hy=(f.y+p.y)/2;let ox=CX+x1*ms-hx,oy=CY+(my*lp-z1*lsp)*ms-hy;
+      const bow=Math.hypot(ox,oy),most=.2*Math.hypot(f.x-p.x,f.y-p.y);if(bow>.01){const q=most*Math.tanh(bow/(most+.01))/bow;ox*=q;oy*=q}
+      const qx=hx+2*ox,qy=hy+2*oy;
+      const as=clamp((f.s+p.s)/2,.6,2.6);
+      const at=u=>{const v=1-u;tx=v*v*f.x+2*v*u*qx+u*u*p.x;ty=v*v*f.y+2*v*u*qy+u*u*p.y};
+      const near=1-.45*p.d;
+      ctx.lineWidth=(mob()?1.5:1)*(.7+.3*as);ctx.strokeStyle=EDGE(.76*m*near);
+      ctx.beginPath();ctx.moveTo(f.x,f.y);
+      if(g>=1)ctx.quadraticCurveTo(qx,qy,p.x,p.y);else{at(g);ctx.quadraticCurveTo(f.x+(qx-f.x)*g,f.y+(qy-f.y)*g,tx,ty)}
+      {const lw=ctx.lineWidth;ctx.lineWidth=lw*5;ctx.strokeStyle=EDGE(.13*m*near);ctx.stroke();ctx.lineWidth=lw;ctx.strokeStyle=EDGE(.8*m*near);ctx.stroke()}
+      if(RM)continue;
+      if(g<1){glow(tx,ty,pr*9,.9*m);ctx.fillStyle=mix(0,m);ctx.beginPath();ctx.arc(tx,ty,pr*(.6+.4*as),0,6.2832);ctx.fill();continue}
+      /* light running along the thread toward the chosen entry: a bead with a short tail */
+      const sp0=.2+(j*37%10)*.009;
+      for(let k=0;k<2;k++){const u=(now/1000*sp0+k/2+j*.137)%1,al=Math.min(1,Math.min(u,1-u)*7)*m*soft((s.t-TH-.25)/.6);if(al<.02)continue;
+        const h=1-u;ctx.strokeStyle=EDGE(.95*al);ctx.lineWidth=(mob()?2.5:1.9)*(.6+.4*as);ctx.beginPath();at(Math.min(1,h+.11));ctx.moveTo(tx,ty);at(Math.min(1,h+.055));ctx.lineTo(tx,ty);at(h);ctx.lineTo(tx,ty);ctx.stroke();
+        glow(tx,ty,pr*5.5,.7*al);
+        ctx.fillStyle=mix(0,.95*al);ctx.beginPath();ctx.arc(tx,ty,pr*(.45+.55*(f.s+(p.s-f.s)*h)),0,6.2832);ctx.fill()}
+    }
+  }
+  /* the lighting spell: a wave of light that runs out along every thread */
+  if(now-blaze<3200){ctx.lineWidth=mob()?1.5:1.2;const o=WP[LUM];for(const[a,b]of E){const p=WP[a],r=WP[b],d=Math.hypot((p.x+r.x)/2-o.x,(p.y+r.y)/2-o.y,(p.z+r.z)/2-o.z)/300,u=(now-blaze)/1000-d;if(u<0)continue;const al=(RM?.5:Math.min(1,u*7))*Math.exp(-u*1.9)*Math.min(PJ[a].b,PJ[b].b);if(al<.02)continue;ctx.strokeStyle=EDGE(.9*al);ctx.beginPath();ctx.moveTo(PJ[a].x,PJ[a].y);ctx.lineTo(PJ[b].x,PJ[b].y);ctx.stroke()}}
+  /* spheres */
+  const kc=to(9),kg=to(12);
+  for(const i of order){
+    const o=PJ[i],t=T[i],n=A[i];
+    let c=.1+.58*o.d+t.tone,a=1;
+    if(fs&&i!==focus&&!nb[focus].has(i)){c=Math.max(c,.8+.1*o.d);a=.55}
+    if(fset&&!fset.has(i)&&i!==sel){c=Math.max(c,.88);a=Math.min(a,.7)}
+    if(hoverCat!=null&&!fs&&t.c!==hoverCat)c=Math.max(c,.82);
+    if(i===sel)c=.04;else if(i===hv)c=Math.min(c,.14);
+    n.c+=(c-n.c)*kc;n.a+=(a-n.a)*kc;n.k*=1-to(5);n.sel+=((i===sel?1:0)-n.sel)*to(8);
+    n.g+=((i===hv&&i!==sel?1.13:1)+n.k*.16-n.g)*kg;
+    if(o.b<=0||o.r<.5)continue;
+    a=n.a*o.b;c=n.c;
+    if(i===STONE){const g=.5+.5*Math.sin(now/1100),x=o.x,y=o.y,r=o.r*.92;   /* the Stone: cut like a gem, blood red */
+      {const h=ctx.createRadialGradient(x,y,r*.5,x,y,r*(2.2+.3*g));h.addColorStop(0,`rgba(214,28,44,${.5*a})`);h.addColorStop(.5,`rgba(214,28,44,${.14*a})`);h.addColorStop(1,'rgba(214,28,44,0)');ctx.fillStyle=h;ctx.beginPath();ctx.arc(x,y,r*2.6,0,6.2832);ctx.fill()}
+      const P=[];for(let k=0;k<7;k++){const u=k/7*6.2832-1.2,q=r*(1+.1*Math.sin(k*2.4));P.push([x+Math.cos(u)*q,y+Math.sin(u)*q])}
+      ctx.fillStyle=`rgba(150,14,30,${a})`;ctx.beginPath();P.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();
+      const cx=x-r*.12,cy0=y-r*.18;for(let k=0;k<7;k++){const q=P[k],n2=P[(k+1)%7],l=[.34,.5,.2,.05,0,.08,.22][k];if(!l)continue;ctx.fillStyle=`rgba(255,120,110,${l*a})`;ctx.beginPath();ctx.moveTo(cx,cy0);ctx.lineTo(q[0],q[1]);ctx.lineTo(n2[0],n2[1]);ctx.closePath();ctx.fill()}continue}
+    if(i===LUM){const g=.5+.5*Math.sin(now/700),r=o.r;   /* the spell: a point of light */
+      glow(o.x,o.y,r*(3.6+.4*g),.95*a);
+      ctx.strokeStyle=EDGE(.6*a);ctx.lineWidth=Math.max(.7,r*.07);ctx.beginPath();for(let k=0;k<8;k++){const u=k*.7854+.2,q=r*(k%2?1.35:1.75+.12*g);ctx.moveTo(o.x+Math.cos(u)*r*.8,o.y+Math.sin(u)*r*.8);ctx.lineTo(o.x+Math.cos(u)*q,o.y+Math.sin(u)*q)}ctx.stroke();
+      ctx.fillStyle=BG[0]<80?mix(0,a):EDGE(a);ctx.beginPath();ctx.arc(o.x,o.y,r*.58,0,6.2832);ctx.fill();continue}
+    if(i===CLOAK&&i!==sel&&i!==hv){   /* the Cloak: barely there, until you look straight at it */
+      ctx.strokeStyle=mix(.25,.3*a);ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(o.x,o.y,o.r,now/5000,now/5000+6.2832);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle=mix(0,.5*a);ctx.beginPath();ctx.arc(o.x,o.y,o.r*.82,-2.3+now/2600,-1.5+now/2600);ctx.stroke();continue}
+    ctx.fillStyle=mix(c,a);ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,6.2832);ctx.fill();
+    if(visited.has(i)&&o.r>5&&i!==sel){ctx.fillStyle=mix(1,.75*a);ctx.beginPath();ctx.arc(o.x,o.y,Math.max(1.2,o.r*.16),0,6.2832);ctx.fill()}
+  }
+  for(let i=0;i<NT;i++){const q=A[i].sel;if(q<.02)continue;const o=PJ[i],gap=5+(1-q)*13;
+    ctx.strokeStyle=mix(1,q);ctx.lineWidth=3;ctx.beginPath();ctx.arc(o.x,o.y,o.r+2.5,0,6.2832);ctx.stroke();
+    ctx.strokeStyle=mix(.05,.9*q);ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(o.x,o.y,o.r+gap,0,6.2832);ctx.stroke();
+    if(!RM&&i===sel){const u=(now%2400)/2400;ctx.strokeStyle=mix(.3,.35*(1-u)*q);ctx.beginPath();ctx.arc(o.x,o.y,o.r+5+u*22,0,6.2832);ctx.stroke()}}
+  weather(now,dt,1);
+  /* labels: decide who gets one, then fade toward that decision */
+  const cand=[];
+  for(const i of order){const o=PJ[i],t=T[i];if(o.b<.6)continue;let pri=0,la=0,big=0;
+    if(i===sel){pri=1e4;la=1;big=2}else if(i===hv){pri=9e3;la=1;big=1}
+    else if(fs){if(nb[focus].has(i)){pri=500+o.r;la=spun(fs,i)>.85?.9-.35*o.d:0}else{pri=o.r*.1;la=o.d<.35?.13:0}}
+    else if(fset){if(fset.has(i)){pri=400+o.r;la=.95-.3*o.d}}
+    else if(hoverCat!=null&&t.c===hoverCat){pri=300+o.r;la=.9-.3*o.d}
+    else{la=o.d<.6?.78-o.d*1.05:0;pri=o.r-o.d*30}
+    if(la>.06)cand.push([pri+(LT[i]>0?14:0),i,la,big])}
+  cand.sort((a,b)=>b[0]-a[0]);LT.fill(0);
+  const placed=[],kl=to(10);
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  for(const[pri,i,la,big]of cand){const o=PJ[i],n=A[i],fz=n.fz;
+    const w=(LW[i]||(LW[i]=measure(T[i].N)))*fz,x0=o.x-w/2-3,y1=o.y-o.r-6,y0=y1-fz-2;
+    if(pri<9e3&&placed.some(r=>x0<r[2]&&x0+w+6>r[0]&&y0<r[3]&&y1+2>r[1]))continue;
+    placed.push([x0,y0,x0+w+6,y1+2]);LT[i]=la;LB[i]=big}
+  for(const i of order){const o=PJ[i],n=A[i],big=LT[i]>0?LB[i]:0;n.l+=(LT[i]*o.b-n.l)*kl;
+    const zz=big===2?19:big===1?17:clamp(o.s*3.4+10,12,18);n.fz+=(zz-n.fz)*kl;if(n.l<.03)continue;
+    const fz=Math.round(n.fz*2)/2,y1=o.y-o.r-6;
+    ctx.font=`${big?700:500} ${fz}px "Alegreya SC","Alegreya",Georgia,serif`;if('letterSpacing'in ctx)ctx.letterSpacing=(fz*.09).toFixed(1)+'px';
+    ctx.lineWidth=3;ctx.strokeStyle=mix(1,.7*n.l);ctx.strokeText(T[i].N,o.x,y1);
+    ctx.fillStyle=mix(big?0:.15,n.l);ctx.fillText(T[i].N,o.x,y1)}
+  if('letterSpacing'in ctx)ctx.letterSpacing='0px';
+  /* tooltip */
+  if(hov!=null&&hov!==sel&&!touchy){const o=PJ[hov];let x=o.x+o.r+14,y=o.y-18;if(x+260>W-side.pw)x=o.x-o.r-14-250;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,Math.min(H-110,y))+'px';if(tip.dataset.i!=hov){tip.dataset.i=hov;tip.innerHTML=`<b>${CATS[T[hov].c]}</b>${esc(T[hov].s)}`}tip.classList.add('on')}else tip.classList.remove('on');
+  requestAnimationFrame(frame);
+}
+/* snow that swings round with the view, sparks in the common room, and candles that hang where they're put */
+function weather(now,dt,front){
+  const p=curPal(),sparks=p==='common',n=({midnight:86,snow:100,common:44,forest:52}[p]*(mob()?.62:1))|0,fade=bloom==null?0:Math.min(1,(now-bloom)/1500),turn=(cam.yaw+side.pw*.0002)*.12;
+  if(!front){candle+=((p==='midnight'||p==='common'?1:0)-candle)*(RM?1:1-Math.exp(-dt*2.5));
+    for(let k=0;k<n&&!RM;k++){const f=SN[k];f.y+=dt*(sparks?-(.012+f.s*.03):.016+f.s*.045);f.x+=Math.sin(now/(sparks?900:2300)+f.p)*dt*(sparks?.02:.011);if(f.y>1.03){f.y=-.03;f.x=Math.random()}else if(f.y<-.03){f.y=1.03;f.x=Math.random()}}
+    if(candle>.02)for(let k=0;k<(mob()?6:12);k++){const c=CD[k*(mob()?2:1)],z=c.s*(mob()?.9:1.15),x=wrap(c.x+turn*.3*c.s)*W,y=c.y*(H-(mob()?side.sh:0))+(RM?0:Math.sin(now/1900+c.p)*5),a=candle*fade*.85,fl=RM?0:Math.sin(now/130+c.p*9)*.5+Math.sin(now/310+c.p)*.8;
+      glow(x,y-5*z,(40+fl*1.2)*z,.42*a);
+      ctx.fillStyle=BG[0]<80?mix(.12,.8*a):`rgba(255,250,238,${.95*a})`;ctx.fillRect(x-1.9*z,y,3.8*z,15*z);
+      ctx.fillStyle=EDGE0(.95*a);ctx.beginPath();ctx.moveTo(x-1.9*z,y-3.4*z);ctx.quadraticCurveTo(x-1.8*z,y-6.5*z,x+fl*z,y-11*z);ctx.quadraticCurveTo(x+2*z,y-6.4*z,x+1.9*z,y-3.4*z);ctx.quadraticCurveTo(x,y-.3*z,x-1.9*z,y-3.4*z);ctx.fill()}}
+  /* far flakes first, in one go per depth; the nearest fall in front of everything */
+  for(let b=front?2:0;b<(front?3:2);b++){ctx.fillStyle=rgba(FLY,[.34,.55,.5][b]*fade*(sparks?.9:1));ctx.beginPath();
+    for(let k=b;k<n;k+=3){const f=SN[k],r=(sparks?.5:.7)+f.s*(b===2?2:1.5),x=wrap(f.x+turn*(.25+f.s))*W,y=f.y*H;ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.2832)}ctx.fill()}
+}
+const wrap=v=>((v+.04)%1.08+1.08)%1.08-.04,EDGE0=a=>rgba(GOLD,a);
+const WP=T.map(()=>({x:0,y:0,z:0,u:0})),ORG={x:0,y:0,z:0},orbC={orb:0},LT=new Float32Array(NT),LB=new Uint8Array(NT),LW=[];
+let tx=0,ty=0,famA=0,fsetS=null,pull=0;   /* pull: how far down the phone sheet is held */
+/* label width per pixel of type size, measured once the fonts are in */
+function measure(s){ctx.font='500 20px "Alegreya SC","Alegreya",Georgia,serif';if('letterSpacing'in ctx)ctx.letterSpacing='0px';return ctx.measureText(s).width/20+s.length*.09}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{LW.length=0});
+
+/* ---------- pointer ---------- */
+let drag=false,moved=0,lx=0,ly=0,touchy=false,lt=0,vX=0,vY=0;const pts=new Map();let pinch0=0,pinchD=0;
+function pick(x,y){for(let k=order.length-1;k>=0;k--){const i=order[k],o=PJ[i];if(o.b<.5)continue;if(fset&&!fset.has(i)&&i!==sel)continue;const dx=x-o.x,dy=y-o.y,r=Math.max(o.r+3,touchy?14:7);if(dx*dx+dy*dy<r*r)return i}return null}
+cv.addEventListener('pointerdown',e=>{touchy=e.pointerType==='touch';if(e.button>0)return;held=null;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);pinchD=goal.dist}drag=true;moved=0;lx=e.clientX;ly=e.clientY;lt=performance.now();vX=vY=0;yawV=pitchV=0;idleUntil=performance.now()+900;if(touchy&&pts.size===1&&!noTap)startHold(e);else unhold()});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerId===held||menuOn)return;
+  if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8)unhold();
+  if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(drag&&pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);camW=11;if(pinch0)goal.dist=Math.max(MIND,Math.min(1500,pinchD*pinch0/d));moved=99;return}
+  if(drag){const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);const tn=performance.now(),dm=Math.max(4,tn-lt);lt=tn;const SX=touchy?.0062:.005,SY=touchy?.005:.004;vX=vX*.55+dx*SX/dm*.45;vY=vY*.55+dy*SY/dm*.45;if(moved>4){cv.classList.add('drag');cam.yaw+=dx*SX;cam.pitch=Math.max(-1.25,Math.min(1.25,cam.pitch+dy*SY));idleUntil=performance.now()+900}return}
+  const h=pick(e.clientX,e.clientY);if(h!==hov){hov=h;cv.classList.toggle('hot',h!=null);if(h!=null)tone(NOTES[T[h].c]*(PJ[h].d>.5?.5:1),.07,.022)}
+});
+const up=e=>{pts.delete(e.pointerId);unhold();if(e.pointerId===held){held=null;drag=false;pinch0=0;return}if(pts.size>0){vX=vY=0;return}cv.classList.remove('drag');if(drag&&moved>=6&&pinch0===0){const fresh=performance.now()-lt<90,cl=v=>Math.max(-.11,Math.min(.11,v));yawV=fresh?cl(vX*16.7):0;pitchV=fresh?cl(vY*12):0}if(drag&&moved<6&&!noTap&&e.type!=='pointercancel'){const h=pick(e.clientX,e.clientY);if(h!=null)select(h);else if(sel!=null)close()}drag=false;pinch0=0};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{if(!drag){hov=null;cv.classList.remove('hot')}});
+cv.addEventListener('wheel',e=>{e.preventDefault();closeMenu();camW=9;goal.dist=Math.max(MIND,Math.min(1500,goal.dist*Math.exp(e.deltaY*.0011)));idleUntil=performance.now()+500},{passive:false});
+
+/* ---------- panel ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const disp=t=>t.n;
+const rich=s=>esc(s).replace(/\[\[([a-z0-9-]+)(?::([^\]]+))?\]\]/g,(_,id,tx)=>{const t=byId[id],w=tx||CALL[id]||disp(t);return isIn(t.i)?`<a class="tl" href="#${id}" data-id="${id}">${w}</a>`:w});
+const plain=s=>s.replace(/\[\[([a-z0-9-]+)(?::([^\]]+))?\]\]/g,(_,id,tx)=>tx||CALL[id]||disp(byId[id]));
+const pin=$('#pin'),panel=$('#panel');
+const ic={copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg>',link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',dice:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".8" fill="currentColor"/><circle cx="15" cy="15" r=".8" fill="currentColor"/><circle cx="15" cy="9" r=".8" fill="currentColor"/><circle cx="9" cy="15" r=".8" fill="currentColor"/></svg>'};
+/* the entries on show, in order, and the next one along */
+const shelf=()=>T.filter(t=>isIn(t.i)).map(t=>t.i);
+const step=(i,d)=>{do i=(i+d+NT)%NT;while(!isIn(i));return i};
+const later=(t,md)=>t.m.filter(m=>m[0]<=upto).map(([b,x])=>(md?`**Book ${b}:** `:`Book ${b}: `)+plain(x)).join('\n\n');
+function render(i){const t=T[i];const links=[...nb[i]].sort((a,b)=>T[a].n.localeCompare(T[b].n));
+  const tr=trail.filter(id=>id!==t.id&&isIn(byId[id].i)).slice(-6),on=shelf(),at=on.indexOf(i),more=t.m.filter(m=>m[0]<=upto),left=t.m.length-more.length;
+  pin.innerHTML=`<div class="ph"><span class="mono" style="color:var(--mute)">${esc(CATS[t.c])}</span><span class="idx mono"><b>${at+1}</b> / ${on.length}</span><button class="circ" id="xB" aria-label="Close entry"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
+  <div class="ct"><span class="bk mono"><b>${t.b}</b>${esc(BOOKS[t.b-1])}</span><h2 id="pt">${esc(t.n)}</h2><p class="lede">${esc(t.s)}</p>
+  <div class="sec"><span class="lab mono">From the library</span><p class="full">${rich(t.f)}</p></div>
+  ${t.m.length?`<div class="sec"><span class="lab mono">Later on</span>${more.length?`<div class="on7">${more.map(([b,x])=>`<b title="${esc(BOOKS[b-1])}">${b}</b><p>${rich(x)}</p>`).join('')}</div>`:''}${left?`<p class="wait">${more.length?'And more':'There\'s more'}, from book ${t.m[more.length][0]} on. It's keeping.</p>`:''}</div>`:''}
+  <div class="sec"><span class="lab mono">Overheard on a moving staircase</span><div class="chat"><p class="q">${esc(t.q)}</p><p class="a">${esc(t.a)}</p></div></div>
+  <div class="sec"><span class="lab mono">Mind the trick step</span><p class="avoid">${esc(t.v.charAt(0).toUpperCase()+t.v.slice(1))}</p></div>
+  <div class="sec"><span class="lab mono">Passages lead to · ${links.length}</span><div class="chips">${links.map(j=>`<button data-id="${T[j].id}" class="${visited.has(j)?'v':''}">${esc(T[j].n)}</button>`).join('')}</div></div>
+  <div class="acts"><button class="btn pri" id="mdB">${ic.copy}Copy as markdown</button><button class="btn" id="lkB">${ic.link}Copy link</button><button class="btn" id="rnB">${ic.dice}Wander after hours</button></div>
+  ${tr.length?`<div class="trail mono">Your footprints <i>·</i> ${tr.map(id=>`<button data-id="${id}">${esc(byId[id].n)}</button>`).join('<i>→</i>')}</div>`:''}</div>`;
+  [...pin.querySelector('.ct').children].forEach((el,k)=>el.style.setProperty('--n',Math.min(k,7)));
+  const pv=T[step(i,-1)],nx=T[step(i,1)];$('#prevN').textContent=pv.n;$('#nextN').textContent=nx.n;pin.scrollTop=0;
+}
+pin.addEventListener('click',e=>{const el=e.target.closest('[data-id],button');if(!el)return;
+  if(el.dataset.id){e.preventDefault();chipHov=null;select(byId[el.dataset.id].i);return}
+  if(el.id==='xB')close();
+  else if(el.id==='mdB'){const t=T[sel];copy(`## ${t.n}\n\n*${t.s}*\n\nFirst matters in book ${t.b}, ${BOOKS[t.b-1]}\n\n${plain(t.f)}${later(t)?'\n\n'+later(t,1):''}\n\n> ${t.q}\n> ${t.a}\n\n**Mind the trick step:** ${t.v}\n\n**Passages lead to:** ${[...nb[sel]].map(j=>T[j].n).join(', ')}\n`,'Markdown copied')}
+  else if(el.id==='lkB')copy(linkTo(sel),'Link copied');
+  else if(el.id==='rnB')random();
+});
+pin.addEventListener('pointerover',e=>{const el=e.target.closest('[data-id]');chipHov=el?byId[el.dataset.id].i:null});
+pin.addEventListener('pointerleave',()=>chipHov=null);
+$('#prevB').onclick=()=>sel!=null&&select(step(sel,-1),-1);
+$('#nextB').onclick=()=>sel!=null&&select(step(sel,1),1);
+
+/* going from entry to entry: the old words step aside, the new ones follow from the side you're heading to */
+let ghost=null;
+function turnPage(was,dir){
+  if(ghost){ghost.remove();ghost=null}
+  panel.style.setProperty('--wait',was==null?'170ms':'50ms');
+  panel.style.setProperty('--sx',was==null?'0px':dir*26+'px');panel.style.setProperty('--sy',was==null?'12px':'0px');
+  if(was==null||RM)return;
+  const old=pin.querySelector('.ct');if(!old)return;
+  const g=document.createElement('div'),c=old.cloneNode(true);g.className='ghost';g.setAttribute('aria-hidden','true');g.inert=true;
+  c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));[...old.children].forEach((e,k)=>c.children[k].style.opacity=getComputedStyle(e).opacity);
+  g.style.setProperty('--sx',-dir*26+'px');
+  const a=old.getBoundingClientRect(),b=panel.getBoundingClientRect();c.style.cssText=`position:absolute;top:${a.top-b.top}px;left:${a.left-b.left}px;width:${a.width}px`;
+  g.style.bottom=b.bottom-pin.getBoundingClientRect().bottom+'px';
+  if(mob())g.style.clipPath=`inset(${Math.max(0,pin.querySelector('.ph').getBoundingClientRect().bottom-b.top)}px 0 0 0)`;
+  g.append(c);panel.append(g);ghost=g;setTimeout(()=>{g.remove();if(ghost===g)ghost=null},220)}
+
+function select(i,dir){
+  if(!isIn(i)){say(`That one waits in book ${T[i].b}`,2600);return}
+  letGo();closeMenu();
+  if(i===sel){goal.tx=P3[i].x;goal.ty=P3[i].y;goal.tz=P3[i].z;closeSearchList();return}
+  const t=T[i],was=sel;turnPage(was,dir||(PJ[i].x<CX?-1:1));sel=i;hov=null;
+  goal.tx=P3[i].x;goal.ty=P3[i].y;goal.tz=P3[i].z;goal.dist=fitD(i);body.classList.remove('tall');
+  render(i);body.classList.add('open');panel.setAttribute('aria-hidden','false');
+  visited.add(i);store.set('seen',[...visited].map(j=>T[j].id));
+  trail=trail.filter(id=>id!==t.id);trail.push(t.id);trail=trail.slice(-12);store.set('trail',trail);
+  if(location.hash.slice(1)!==t.id){try{history[was==null?'pushState':'replaceState'](null,'','#'+t.id)}catch(e){location.hash=t.id}}
+  if(!RM){const c=PJ[i],far=was==null?0:Math.hypot(P3[i].x-P3[was].x,P3[i].y-P3[was].y,P3[i].z-P3[was].z);
+    camW=5.6;hop=Math.min(130,far*.34);hopT=performance.now();orbG+=(c.x<CX?1:-1)*(was==null?.2:.3)}
+  idleUntil=performance.now()+900;yawV*=.2;
+  tone(NOTES[t.c],.14,.04);tone(NOTES[t.c]*1.5,.22,.03,'sine',.08);
+  seenTxt();closeSearchList();
+}
+function fitD(i){if(!mob())return 450;const p=P3[i],ds=[...nb[i]].map(j=>Math.hypot(P3[j].x-p.x,P3[j].y-p.y,P3[j].z-p.z)).sort((a,b)=>a-b);
+  const r=Math.max(60,ds.length?ds[Math.min(ds.length-1,Math.floor(ds.length*.8))]:60),sh=innerHeight*SHF,vh=innerHeight-sh-TOPM;
+  const R=Math.max(70,Math.min(innerWidth/2-28,vh/2-14)),K=Math.max(.42,Math.min(innerWidth,innerHeight-sh)/700);
+  return Math.max(260,Math.min(900,760*K*r/R))}
+pin.addEventListener('scroll',()=>{if(mob()&&pin.scrollTop>24)body.classList.add('tall')},{passive:true});
+function close(fromHash){letGo();closeMenu();if(sel==null)return;sel=null;body.classList.remove('open','tall');panel.setAttribute('aria-hidden','true');refocus();
+  if(!fromHash&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}tone(294,.12,.025,'triangle')}
+/* ---------- phone sheet: swipe down on the header strip to put it away ---------- */
+let grab=null,swiped=-1e9;
+function letGo(){if(!grab&&!pull)return;grab=null;pull=0;panel.classList.remove('held');panel.style.transform=panel.style.transition=''}
+panel.addEventListener('pointerdown',e=>{if(grab||!mob()||sel==null||e.button>0||!e.target.closest('.ph'))return;grab={id:e.pointerId,y:e.clientY,ly:e.clientY,lt:performance.now(),v:0,on:false}});
+panel.addEventListener('pointermove',e=>{const g=grab;if(!g||e.pointerId!==g.id)return;
+  const n=performance.now(),dt=Math.max(4,n-g.lt);g.v=g.v*.5+(e.clientY-g.ly)/dt*.5;g.ly=e.clientY;g.lt=n;
+  if(!g.on){if(e.clientY-g.y<6)return;g.on=true;g.y+=6;try{panel.setPointerCapture(g.id)}catch(x){}panel.classList.add('held');panel.style.transition='none'}
+  pull=Math.max(0,e.clientY-g.y);panel.style.transform=`translateY(${pull}px)`});
+const drop=e=>{const g=grab;if(!g||e.pointerId!==g.id)return;if(!g.on){grab=null;return}
+  swiped=performance.now();const v=e.type==='pointercancel'||swiped-g.lt>90?0:g.v,h=psz.h,far=pull;
+  if(e.type==='pointercancel'||v<-.15||!(far>Math.min(150,h*.28)||v>.45&&far>14)){letGo();return}
+  /* keep the finger's speed on the way out */
+  const ms=clamp(3.4*(h-far)/Math.max(v,.5),200,420);close();panel.style.transition=['transform','height'].map(p=>`${p} ${ms|0}ms cubic-bezier(.2,.7,.3,1)`).join();
+  setTimeout(()=>{if(!grab)panel.style.transition=''},ms+40)};
+panel.addEventListener('pointerup',drop);panel.addEventListener('pointercancel',drop);
+panel.addEventListener('click',e=>{if(performance.now()-swiped<250){e.stopPropagation();e.preventDefault()}},true);
+/* keep the page around us (pull to refresh, an app's own swipe) out of it */
+panel.addEventListener('touchmove',e=>{if(grab&&e.cancelable)e.preventDefault()},{passive:false});
+
+function refocus(){if(sel!=null)return;camW=5;if(fset&&fset.size){let x=0,y=0,z=0;fset.forEach(i=>{x+=P3[i].x;y+=P3[i].y;z+=P3[i].z});const n=fset.size;x/=n;y/=n;z/=n;let r=0;fset.forEach(i=>r=Math.max(r,Math.hypot(P3[i].x-x,P3[i].y-y,P3[i].z-z)));goal.tx=x;goal.ty=y;goal.tz=z;goal.dist=Math.max(380,Math.min(baseD(),260+r*1.9))}else{goal.tx=HOME.x;goal.ty=HOME.y;goal.tz=HOME.z;goal.dist=baseD()}}
+function random(){const all=T.filter(t=>isIn(t.i)&&t.i!==sel),pool=all.filter(t=>!visited.has(t.i));const list=pool.length?pool:all;select(list[Math.floor(Math.random()*list.length)].i)}
+addEventListener('hashchange',()=>{const t=byId[location.hash.slice(1)];if(t&&isIn(t.i)){if(sel!==t.i)select(t.i)}else{if(t)select(t.i);close(true)}});
+const toast=$('#toast');let tt;
+function say(m,ms=1600){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),ms)}
+const linkTo=i=>location.href.split('#')[0]+'#'+T[i].id;
+function copy(txt,msg){const fb=()=>{const was=document.activeElement,a=document.createElement('textarea');a.value=txt;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(was&&was!==body&&was.isConnected)was.focus({preventScroll:true});ok?say(msg):byHand(txt)};try{navigator.clipboard.writeText(txt).then(()=>say(msg),fb)}catch(e){fb()}}
+
+/* ---------- search & legend ---------- */
+/* three words that do more than search */
+const chime=(...f)=>f.forEach((x,k)=>tone(x,.3,.035,'triangle',k*.12));
+const SPELL={
+  lumos(){setPal('snow');blaze=performance.now()+(RM?0:250);say('And there was light',2200);chime(440,554.37,659.25,880);if(isIn(LUM))select(LUM)},
+  nox(){close();setPal('midnight');say('Lights out',2200);chime(440,349.23,293.66,220)},
+  alohomora(){say('Click. You may regret this one.',2800);chime(293.66,293.66,587.33);select(byId['fluffy'].i)}};
+const qi=$('#q'),srch=$('#srch'),res=$('#res'),cnt=$('#cnt');
+function applyFilter(){
+  const qq=q.trim().toLowerCase();
+  if(!qq&&catF==null){fset=null;cnt.textContent='';res.innerHTML='';srch.classList.remove('list');refocus();return}
+  const hits=T.map(t=>{if(!isIn(t.i)||catF!=null&&t.c!==catF)return null;if(!qq)return[t,1];const n=t.n.toLowerCase();let s=n.startsWith(qq)?4:n.includes(qq)?3:t.s.toLowerCase().includes(qq)?2:(t.f+' '+later(t)).toLowerCase().includes(qq)?1:0;return s?[t,s]:null}).filter(Boolean).sort((a,b)=>b[1]-a[1]||a[0].n.localeCompare(b[0].n));
+  fset=new Set(hits.map(h=>h[0].i));
+  cnt.textContent=hits.length+(hits.length===1?' entry':' entries')+(catF!=null?' · '+CATS[catF]:'');
+  act=hits.length?0:-1;
+  const hl=s=>{const e=esc(s);if(!qq)return e;const k=e.toLowerCase().indexOf(esc(qq));return k<0?e:e.slice(0,k)+'<mark>'+e.slice(k,k+esc(qq).length)+'</mark>'+e.slice(k+esc(qq).length)};
+  res.innerHTML=qq?(hits.length?hits.slice(0,8).map((h,k)=>`<li role="option" data-id="${h[0].id}" class="${k===0?'act':''}"><span>${hl(h[0].n)}</span><em>${esc(CATS[h[0].c])}</em></li>`).join(''):`<li class="none">Not on these shelves.${T.some(t=>!isIn(t.i)&&t.n.toLowerCase().includes(qq))?' It may be waiting in a later book.':''}</li>`):'';
+  srch.classList.toggle('list',!!qq&&document.activeElement===qi);
+  refocus();
+}
+function closeSearchList(){srch.classList.remove('list');qi.blur()}
+qi.addEventListener('focus',()=>{srch.classList.add('on');if(q.trim())srch.classList.add('list')});
+qi.addEventListener('blur',()=>setTimeout(()=>{if(!q)srch.classList.remove('on');srch.classList.remove('list')},150));
+qi.addEventListener('input',()=>{q=qi.value;const w=q.trim().toLowerCase();if(SPELL[w]){qi.value='';q='';srch.classList.remove('has');applyFilter();qi.blur();SPELL[w]();return}srch.classList.toggle('has',!!q);applyFilter()});
+$('#cmpB').onclick=()=>{goal.dist=sel!=null?goal.dist:baseD();yawV=pitchV=0;const p0=cam.pitch;const tgt=.7+Math.round((cam.yaw-.7)/6.2832)*6.2832;const y0=cam.yaw,t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/700),e=1-Math.pow(1-k,3);cam.yaw=y0+(tgt-y0)*e;cam.pitch=p0+(-.22-p0)*e;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);idleUntil=performance.now()+2500;tone(440,.1,.03)};
+qi.addEventListener('keydown',e=>{const items=[...res.querySelectorAll('li[data-id]')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;act=(act+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items.forEach((li,k)=>li.classList.toggle('act',k===act));items[act].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){const li=items[Math.max(0,act)];if(li)select(byId[li.dataset.id].i)}
+  else if(e.key==='Escape'){e.stopPropagation();if(q){qi.value='';q='';srch.classList.remove('has');applyFilter()}else qi.blur()}});
+res.addEventListener('pointerdown',e=>{const li=e.target.closest('li[data-id]');if(li){e.preventDefault();select(byId[li.dataset.id].i)}});
+res.addEventListener('pointerover',e=>{const li=e.target.closest('li[data-id]');chipHov=li?byId[li.dataset.id].i:null});
+res.addEventListener('pointerleave',()=>chipHov=null);
+$('#qx').onclick=()=>{qi.value='';q='';srch.classList.remove('has');applyFilter();qi.focus()};
+const leg=$('#leg');
+const drawLeg=()=>leg.innerHTML=CATS.map((c,k)=>`<button class="mono${catF===k?' on':''}" data-c="${k}"><i></i>${esc(c)} <b>${T.filter(t=>t.c===k&&isIn(t.i)).length}</b></button>`).join('');drawLeg();
+leg.addEventListener('pointerover',e=>{const b=e.target.closest('button');hoverCat=b?+b.dataset.c:null});
+leg.addEventListener('pointerleave',()=>hoverCat=null);
+leg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.c;catF=catF===k?null:k;[...leg.children].forEach((x,j)=>x.classList.toggle('on',j===catF));applyFilter();tone(NOTES[k],.1,.03,'triangle')});
+
+/* ---------- menu: right click, press and hold, or M ---------- */
+const menu=$('#menu');let menuOn=false,menuWas=null,hold=null,held=null,noTap=false;
+const mic={open:'<svg viewBox="0 0 24 24"><circle cx="8" cy="16" r="4"/><path d="M11 13 19 5M13 5h6v6"/></svg>',close:'<svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>',find:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',text:'<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h8"/></svg>'};
+const mitem=(act,icon,label)=>`<button role="menuitem" tabindex="-1" data-act="${act}">${icon}<span>${label}</span></button>`;
+/* where: [x, y] on the screen; i: the entry under it, or null for empty space; how: 'mouse', 'touch' or 'key' */
+function openMenu(x,y,i,how){
+  if(!menuOn)menuWas=document.activeElement;
+  menu.dataset.i=i==null?'':i;
+  menu.setAttribute('aria-label',i==null?'Graph menu':'Menu for '+T[i].n);
+  menu.innerHTML=i!=null
+    ?`<div class="mh"><small class="mono">${esc(CATS[T[i].c])}</small>${esc(T[i].n)}</div>${i===sel?mitem('close',mic.close,'Close'):mitem('open',mic.open,'Open')}${mitem('link',ic.link,'Copy link')}${mitem('text',mic.text,'Copy text')}`
+    :`${mitem('find',mic.find,'Search')}<div class="mp" role="group" aria-label="Colours"><small class="mono">Colours</small><div>${PALS.map(p=>`<button role="menuitemradio" tabindex="-1" data-pal-to="${p}" aria-checked="${p===curPal()}" aria-label="${PALN[p]}" title="${PALN[p]}" style="--a:${PALC[p][0]};--b:${PALC[p][1]}"></button>`).join('')}</div></div>`;
+  showMenu(x,y,how);chipHov=i;tone(i==null?330:NOTES[T[i].c],.08,.025);
+}
+function showMenu(x,y,how){
+  const w=menu.offsetWidth,h=menu.offsetHeight,gap=how==='touch'?18:2;
+  /* a finger hides what's under it, so there the menu opens above */
+  let l=how==='touch'?x-w/2:x+gap+w>W-8?x-gap-w:x+gap,t=how==='touch'?(y-gap-h<8?y+gap:y-gap-h):y+gap+h>H-8?y-gap-h:y+gap;
+  l=clamp(l,8,Math.max(8,W-w-8));t=clamp(t,8,Math.max(8,H-h-8));
+  menu.style.left=l+'px';menu.style.top=t+'px';menu.style.transformOrigin=`${clamp(x-l,0,w)}px ${clamp(y-t,0,h)}px`;
+  menuOn=true;hov=null;menu.classList.add('on');
+  (how==='key'?menu.querySelector('button'):menu).focus({preventScroll:true});
+}
+function closeMenu(back){if(!menuOn)return;menuOn=false;chipHov=null;menu.classList.remove('on');
+  if(menu.contains(document.activeElement)){document.activeElement.blur();if(back&&menuWas&&menuWas!==body&&menuWas.isConnected)menuWas.focus({preventScroll:true})}menuWas=null}
+/* the browser or app refused to copy: hand the text over, ready to copy by hand */
+function byHand(txt){
+  menu.setAttribute('aria-label','Copy by hand');menu.innerHTML=`<div class="mh"><small class="mono">Couldn't copy here</small></div><p>Copying is blocked in this app. Select the text to copy it yourself.</p><textarea readonly rows="4" aria-label="Text to copy"></textarea>`;
+  const a=menu.querySelector('textarea');a.value=txt;menu.dataset.i='';showMenu((W-menu.offsetWidth)/2,(H-menu.offsetHeight)/2,'mouse');a.focus({preventScroll:true});a.select()}
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.palTo){setPal(b.dataset.palTo);menu.querySelectorAll('[data-pal-to]').forEach(x=>x.setAttribute('aria-checked',x===b));return}
+  const i=+menu.dataset.i,a=b.dataset.act;closeMenu(a!=='find'&&a!=='open');
+  if(a==='open')select(i);else if(a==='close')close();else if(a==='find')qi.focus();
+  else if(a==='link')copy(linkTo(i),'Link copied');
+  else if(a==='text')copy([T[i].n,T[i].s,plain(T[i].f),later(T[i])].filter(Boolean).join('\n\n'),'Text copied')});
+menu.addEventListener('keydown',e=>{e.stopPropagation();
+  if(e.key==='Escape'){e.preventDefault();closeMenu(true);return}
+  if(e.target.matches('textarea'))return;
+  const b=[...menu.querySelectorAll('button')],k=b.indexOf(document.activeElement),n=b.length;if(!n)return;
+  const go={ArrowDown:k+1,ArrowRight:k+1,ArrowUp:k<0?n-1:k-1,ArrowLeft:k<0?n-1:k-1,Home:0,End:n-1,Tab:e.shiftKey?(k<0?n-1:k-1):k+1}[e.key];
+  if(go!=null){e.preventDefault();b[(go+n)%n].focus()}});
+menu.addEventListener('contextmenu',e=>{if(!e.target.matches('textarea'))e.preventDefault()});
+/* any press elsewhere puts it away; on the graph that press does nothing more */
+addEventListener('pointerdown',e=>{noTap=false;if(menuOn&&!menu.contains(e.target)){noTap=e.target===cv;closeMenu()}},true);
+addEventListener('resize',()=>{if(!menu.querySelector('textarea'))closeMenu()});
+pin.addEventListener('scroll',()=>closeMenu(),{passive:true});
+/* press and hold: half a second without moving; the threads come out while you wait */
+function unhold(){if(!hold)return;clearTimeout(hold.a);clearTimeout(hold.b);hold=null;if(!menuOn)chipHov=null}
+function startHold(e){unhold();const x=e.clientX,y=e.clientY,i=pick(x,y),id=e.pointerId;
+  hold={x,y,a:setTimeout(()=>{if(i!=null)chipHov=i},160),b:setTimeout(()=>{hold=null;held=id;drag=false;cv.classList.remove('drag');try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}openMenu(x,y,i,'touch')},480)}}
+cv.addEventListener('contextmenu',e=>{e.preventDefault();
+  if(touchy){if(held==null&&!menuOn&&hold&&pts.size<2){const h=hold;held=[...pts.keys()][0];const i=pick(h.x,h.y);unhold();drag=false;openMenu(h.x,h.y,i,'touch')}return}
+  if(performance.now()-keyMenu<800)return;
+  drag=false;cv.classList.remove('drag');openMenu(e.clientX,e.clientY,pick(e.clientX,e.clientY),'mouse')});
+let keyMenu=-1e9;
+body.addEventListener('contextmenu',e=>{if(performance.now()-keyMenu<800)e.preventDefault()});
+function menuByKey(){keyMenu=performance.now();const i=sel!=null?sel:hov;if(i!=null){const o=PJ[i];openMenu(clamp(o.x+o.r,8,W-8),clamp(o.y,8,H-8),i,'key')}else openMenu(CX,CY,null,'key')}
+
+/* ---------- about, counters, keys ---------- */
+const about=$('#about');
+function seenTxt(){const on=shelf(),n=on.filter(i=>visited.has(i)).length;$('#seen').innerHTML=`<b>${n}</b> / ${on.length} windows lit`;$('#sV').textContent=n;$('#sT').textContent=on.length;$('#sE').textContent=E.length;light()}
+
+/* ---------- the shelf: how far you've read ---------- */
+const spines=$('#shelf .sp');
+spines.innerHTML=BOOKS.map((b,k)=>`<button role="radio" data-n="${k+1}" aria-label="Up to book ${k+1}, ${esc(b)}" title="Up to ${esc(b)}"><i style="--h:${[27,29,30,36,38,33,35][k]}px">${k+1}</i></button>`).join('');
+function drawShelf(){[...spines.children].forEach((b,k)=>{b.classList.toggle('in',k<upto);b.setAttribute('aria-checked',k===upto-1);b.tabIndex=k===upto-1?0:-1});$('#shT').textContent=upto===7?'All seven books':upto===1?'Just the first book':'Up to book '+upto}
+let hinted=store.get('hint',false);
+function setUpto(n){n=clampBook(n);if(!hinted){hinted=true;store.set('hint',true)}if(n===upto){say(n===7?'All seven books are out':'You\'re up to '+BOOKS[n-1],2200);return}
+  const was=shelf(),old=upto;upto=n;store.set('upto',n);stars.clear();chipHov=hov=null;closeMenu();settle();
+  /* what's new comes out from the best-connected entry it knows */
+  for(const t of T){const n2=A[t.i];n2.p=-1;if(isIn(t.i)&&t.b>old)n2.p=[...nb[t.i]].filter(j=>T[j].b<=old).sort((a,b)=>nb[b].size-nb[a].size)[0]??-1}
+  if(sel!=null){if(isIn(sel))render(sel);else close()}
+  drawShelf();drawLeg();applyFilter();refocus();seenTxt();
+  const d=shelf().length-was.length;say(d>0?`${BOOKS[n-1]}: ${d} more entries`:`Back to ${BOOKS[n-1]}: ${-d} put away`,2600);
+  NOTES.slice(0,n>old?4:2).forEach((f,k)=>tone(n>old?f:f/1.5,.2,.025,'triangle',k*.07))}
+spines.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setUpto(+b.dataset.n)});
+spines.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const n=Math.max(1,Math.min(7,upto+d));if(n!==upto)setUpto(n);spines.children[n-1].focus()});
+
+/* ---------- the castle: one window for every entry ---------- */
+/* towers: [left, width, height of the wall, height of the roof, columns of windows] */
+const TW=[[560,64,92,0,3],[624,46,150,54,2],[672,120,112,0,0],[792,54,196,70,2],[846,96,134,0,4],[884,34,206,58,1],[942,70,242,86,3],[1012,86,128,0,4],[1098,48,172,60,2],[1146,58,98,0,3],[1204,36,128,46,1]];
+const sky=$('#sky'),GY=336;let wins=[];
+{let h='',caps='',ws=[],sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+  for(const[x,w,t,r,c]of TW){const y=GY-t;h+=`<rect x="${x}" y="${y}" width="${w}" height="${t+20}"/>`;
+    if(r){h+=`<path d="M${x-5} ${y}h${w+10}l${-w/2-5} ${-r}z"/>`;caps+=`<path d="M${x+w/2} ${y-r}l${w*.26} ${r*.47}q${-w*.13} -5 ${-w*.26} 3t${-w*.26} -2z"/>`}
+    else{for(let k=0;k*12<w-6;k++)h+=`<rect x="${x+k*12+1}" y="${y-6}" width="7" height="7"/>`;caps+=`<rect x="${x}" y="${y-1.5}" width="${w}" height="3" rx="1.5"/>`}
+    for(let k=0;k<c;k++)for(let j=0;j*21<t-26;j++)ws.push([x+w*(k+.5)/c-2.6+(rn()-.5)*3,y+11+j*21+(rn()-.5)*3])}
+  /* the great hall: tall windows, always lit, so the castle is never quite dark */
+  let hall='';for(let k=0;k<6;k++){const x=682+k*17.6;hall+=`<path d="M${x} ${GY-20}v-52q5.4 -13 10.8 0v52z"/>`}
+  while(ws.length<NT){const t=TW[ws.length%TW.length];ws.push([t[0]+8+rn()*(t[1]-16),GY-14-rn()*(t[2]-30)])}
+  for(let k=ws.length-1;k>0;k--){const j=rn()*(k+1)|0;[ws[k],ws[j]]=[ws[j],ws[k]]}ws=ws.slice(0,NT);
+  let trees='';for(const[a,b,n]of[[120,540,26],[1250,1500,20]])for(let k=0;k<n;k++){const x=a+(b-a)*(k+rn()*.8)/n,q=16+rn()*30;trees+=`<path d="M${x} ${GY+14}l${q*.24} 0l${-q*.24} ${-q}l${-q*.24} ${q}z"/>`}
+  sky.innerHTML=`<svg viewBox="0 0 1800 360"><defs><radialGradient id="glo"><stop offset="0" stop-opacity=".55"/><stop offset=".45" stop-opacity=".17"/><stop offset="1" stop-opacity="0"/></radialGradient></defs><path class="hill" d="M0 360V232Q150 150 300 214T560 176Q760 96 960 190T1330 150Q1500 116 1640 196T1800 210V360z"/><g class="wall">${trees}${h}</g><g class="cap">${caps}</g><path class="land" d="M0 360V338Q240 316 470 332Q900 350 1300 332Q1560 318 1800 340V360z"/><g class="halo"><ellipse cx="732" cy="286" rx="170" ry="92"/></g><g class="hall">${hall}</g><g>${ws.map(([x,y])=>`<ellipse class="g" cx="${(x+2.6).toFixed(1)}" cy="${(y+4.5).toFixed(1)}" rx="15" ry="17"/>`).join('')}</g><g>${ws.map(([x,y])=>`<path class="w" d="M${x.toFixed(1)} ${(y+9).toFixed(1)}v-6.5q2.6 -4.4 5.2 0v6.5z"/>`).join('')}</g></svg>`;
+  const g=sky.querySelectorAll('.g'),w=sky.querySelectorAll('.w');wins=ws.map((_,k)=>[g[k],w[k]])}
+function light(){for(let i=0;i<NT;i++){const on=visited.has(i)&&isIn(i);if(wins[i].on!==on){wins[i].on=on;wins[i].forEach(e=>e.classList.toggle('on',on))}}}
+drawShelf();seenTxt();
+let rstArm=0;$('#rstB').onclick=()=>{const b=$('#rstB');if(!visited.size&&!trail.length){$('#rstT').textContent='Nothing to reset yet.';return}if(Date.now()-rstArm>3500){rstArm=Date.now();b.textContent='Tap again to reset';b.classList.add('warn');setTimeout(()=>{if(Date.now()-rstArm>=3400){b.textContent='Reset progress';b.classList.remove('warn')}},3500);return}visited.clear();trail=[];store.set('seen',[]);store.set('trail',[]);rstArm=0;b.textContent='Reset progress';b.classList.remove('warn');$('#rstT').textContent='Every window is dark again. Fresh start.';seenTxt();if(sel!=null)render(sel);tone(220,.2,.03,'triangle')};
+const openAbout=on=>{about.classList.toggle('on',on);if(on){seenTxt();$('#abX').focus()}};
+$('#infoB').onclick=()=>openAbout(true);$('#abX').onclick=()=>openAbout(false);
+about.addEventListener('click',e=>{if(e.target===about)openAbout(false)});
+addEventListener('keydown',e=>{
+  const typing=e.target.matches('input,textarea');
+  if(menuOn){if(e.key==='Escape')closeMenu(true);return}
+  if((e.key==='ContextMenu'||e.key==='F10'&&e.shiftKey)&&!typing&&!about.classList.contains('on')&&!$('#intro')){e.preventDefault();menuByKey();return}
+  if(e.key==='Escape'){if(about.classList.contains('on'))openAbout(false);else if(sel!=null)close();else if(catF!=null){catF=null;[...leg.children].forEach(x=>x.classList.remove('on'));applyFilter()}return}
+  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='/'){e.preventDefault();qi.focus()}
+  else if(e.key==='?'){openAbout(!about.classList.contains('on'))}
+  else if(e.key==='ArrowRight'&&sel!=null){select(step(sel,1),1)}
+  else if(e.key==='ArrowLeft'&&sel!=null){select(step(sel,-1),-1)}
+  else if(e.key==='r'||e.key==='R'){random()}
+  else if(/^[1-7]$/.test(e.key)&&!about.classList.contains('on')&&!$('#intro')){setUpto(+e.key)}
+  else if((e.key==='m'||e.key==='M')&&!about.classList.contains('on')&&!$('#intro')){menuByKey()}
+});
+
+/* ---------- intro ---------- */
+const intro=$('#intro');
+let li=0;intro.querySelectorAll('.ln').forEach(el=>{el.innerHTML=[...el.dataset.w].map(ch=>`<span style="--i:${li++}">${ch}</span>`).join('')});
+const start=location.hash.slice(1);
+const begin=byId[start]&&isIn(byId[start].i)?byId[start].i:-1;
+const finish=()=>{if(bloom==null){unspool(begin>=0?begin:HUB);bloom=performance.now()-(RM?9000:0);if(!RM){cam.dist=baseD()*.7;yawV=.028}}intro.classList.add('gone');if(begin>=0){intro.remove();setTimeout(()=>select(begin),RM?0:420)}else{setTimeout(()=>intro.remove(),600);if(byId[start])setTimeout(()=>select(byId[start].i),900);else if(!hinted)setTimeout(()=>{if(!hinted&&sel==null){hinted=true;store.set('hint',true);say('Reading along? Tap a book to stop the story there',5200)}},3400)}};
+if(RM||begin>=0){finish()}
+else{const t1=setTimeout(()=>intro.classList.add('out'),1500),t2=setTimeout(finish,1880);
+  intro.addEventListener('click',()=>{clearTimeout(t1);clearTimeout(t2);intro.classList.add('out');setTimeout(finish,350)},{once:true})}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

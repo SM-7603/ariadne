@@ -6,9 +6,10 @@ Attach `SM-7603/ariadne`, read this file, check for any open PRs, then do what "
 
 ## Where things stand (2026-12-31, v0.6 alive threads)
 
-- Two editions work: `editions/agent-lexicon/` and `editions/middle-earth/`. Both are also published as private Claude artifacts (slugs in PROJECT-NOTES).
+- **v0.7 (Wandlight Lexicon, the Harry Potter edition)** is on branch `harry-potter-edition`, with a PR into `alive-threads`. Merge v0.6 first; then point this PR at `main`. Only `editions/wandlight/`, the landing page, tests and docs change; the other two editions are untouched.
+- Two editions are live: `editions/agent-lexicon/` and `editions/middle-earth/`. Both are also published as private Claude artifacts (slugs in PROJECT-NOTES).
 - v0.1 to v0.5 are merged into `main`. v0.6 (alive threads, from Shubham's computer recording of the reference) is on branch `alive-threads` in its own PR.
-- `python3 tests/run_tests.py` gave 51/51 on v0.5. v0.6 adds 24 checks (75) that **have not been run yet**: no browser was available when it was built. Run the suite first.
+- `python3 tests/run_tests.py` gave 51/51 on v0.5. v0.6 adds 24 checks (75) and v0.7 another 43 (118) that **have not been run yet**: no browser was available when it was built. Run the suite first.
 - The project is registered in Orca at `~/code/projects/ariadne`.
 - The repo is **public** with an MIT licence. Circe stays private; nothing from it goes here.
 - GitHub Pages is on, from `main` / root. Live at `sm-7603.github.io/ariadne`.
@@ -29,18 +30,21 @@ A 3D concept-graph glossary. Each edition is one HTML file: the content (`CATS`,
 - `turnPage()`: the outgoing entry's copy (`.ghost`) and the direction the new words come from. Paper colours are registered with `@property` and animated on `:root.live`; `readCols()` follows them while `fadeTill` is ahead.
 - `select()` / `close()` / `refocus()`: camera goals, panel, hash, visited set, trail.
 - `render()`: panel HTML. `applyFilter()`: search and family filter.
-- Storage keys: `ariadne.<edition>.` + `seen`, `trail`, `pal`, `snd`. A new edition needs its own `KEY`: all editions share one address on the live site. The old shared `lex.` keys are read once as a starting point and never written.
+- Wandlight only: `BOOKS`, `CALL` (what people are called in running text), `LK` / `wire()` (each link knows the book it belongs to; `nb` and `E` hold only what's on show), `isIn()`, `setUpto()` (the shelf), `HOME` (where the view rests on a short shelf), `A[i].v` (an entry coming out or going away), `weather()` (snow, sparks, candles), `glow()`, `SPELL` (the three words), `light()` / `wins` (the castle windows). The castle is an inline SVG behind the canvas, coloured by the same CSS variables, so it fades with the paper colour.
+- Storage keys: `ariadne.<edition>.` + `seen`, `trail`, `pal`, `snd`. A new edition needs its own `KEY`: all editions share one address on the live site. The old shared `lex.` keys are read once as a starting point and never written. Wandlight came with its own (`wand.`), so there was nothing to carry over.
 
 ## Broken or unconfirmed
 
 - v0.6: Shubham tried the Middle-earth preview on his Android phone (2026-12-31): "This feels very good". He tried the swipe-to-close there too ("Amazing"); it showed text behind the bar, fixed since and to be looked at once more. No automated run in a real browser yet.
 - v0.4 was tried on Shubham's Android phone (recording, 2026-12-09); v0.5 not yet. Tablet and Safari unchecked.
 - Web fonts are untested in CI (offline); fallbacks were used in the screenshots.
-- The Middle-earth edition copies the engine code. A fix to one edition must be made to the other too.
+- Wandlight: the shelf, the castle on a real screen, the panel's new parts and the fonts have only been seen drawn outside a browser, or not at all.
+- The editions copy the engine code. A fix to one must be made to the others too.
 
 ## Next
 
-1. Run the suite on v0.6, then Shubham looks at the bar once more on his phone and tries the whole thing on a computer.
+0. Shubham tries Wandlight (v0.7) and says how it feels.
+1. Run the suite on v0.6 and v0.7, then Shubham looks at the bar once more on his phone and tries the whole thing on a computer.
 2. Once it feels right, bring the motion to other projects. These parts carry over as they are: `spring()`, the eased `A[]` state, threads with slack, `turnPage()`, and the `@property` colour fade.
 3. Next phone items from his review: stops for the sheet handle (peek / half / full; swipe down to close is done), pinch that zooms between the fingers.
 4. Split engine and data (PROJECT-NOTES → Later ideas), then a markdown importer, which leads straight toward Circe.
