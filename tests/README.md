@@ -13,7 +13,8 @@ This needs Python 3 with Playwright and a Chromium build (`pip install playwrigh
 | Middle-earth only: password opens Moria, palette reaches Mordor | 2 | – | 2 |
 | Phone: no sideways scroll, bottom sheet, sheet leaves room then grows as you read, no text behind the bar at any scroll position, a short pull on its header eases back, a swipe down puts it away, press and hold opens the menu, moving cancels it, no errors | 9 | 9 | 9 |
 | Phone, Middle-earth only (the compass shows the turn): a flick keeps turning, a hold-then-lift doesn't | 1 | – | 1 |
-| **Total** | | **35** | **38** (73) |
+| Both editions on one address: old progress carried over, neither touches the other's | 2 | – | – |
+| **Total** | | **35** | **38** (73, plus 2 shared = 75) |
 
 ## By hand
 

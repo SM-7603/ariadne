@@ -8,7 +8,7 @@ Attach `SM-7603/ariadne`, read this file, check for any open PRs, then do what "
 
 - Two editions work: `editions/agent-lexicon/` and `editions/middle-earth/`. Both are also published as private Claude artifacts (slugs in PROJECT-NOTES).
 - v0.1 to v0.5 are merged into `main`. v0.6 (alive threads, from Shubham's computer recording of the reference) is on branch `alive-threads` in its own PR.
-- `python3 tests/run_tests.py` gave 51/51 on v0.5. v0.6 adds 22 checks (73) that **have not been run yet**: no browser was available when it was built. Run the suite first.
+- `python3 tests/run_tests.py` gave 51/51 on v0.5. v0.6 adds 24 checks (75) that **have not been run yet**: no browser was available when it was built. Run the suite first.
 - The project is registered in Orca at `~/code/projects/ariadne`.
 - The repo is **public** with an MIT licence. Circe stays private; nothing from it goes here.
 - GitHub Pages is on, from `main` / root. Live at `sm-7603.github.io/ariadne`.
@@ -29,7 +29,7 @@ A 3D concept-graph glossary. Each edition is one HTML file: the content (`CATS`,
 - `turnPage()`: the outgoing entry's copy (`.ghost`) and the direction the new words come from. Paper colours are registered with `@property` and animated on `:root.live`; `readCols()` follows them while `fadeTill` is ahead.
 - `select()` / `close()` / `refocus()`: camera goals, panel, hash, visited set, trail.
 - `render()`: panel HTML. `applyFilter()`: search and family filter.
-- Storage keys: `lex.seen`, `lex.trail`, `lex.pal`, `lex.snd`. Both editions share the `lex.` prefix but use different ids. Fine for now; note it if editions ever share an origin.
+- Storage keys: `ariadne.<edition>.` + `seen`, `trail`, `pal`, `snd`. A new edition needs its own `KEY`: all editions share one address on the live site. The old shared `lex.` keys are read once as a starting point and never written.
 
 ## Broken or unconfirmed
 
