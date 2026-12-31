@@ -252,6 +252,25 @@ async def page_checks(b, ed, path, names, ids, book=None):
     check(f"{ed}: no script errors (phone)", not merrs, "; ".join(merrs))
     await m.close()
 
+async def progress_checks(b):
+    """Both editions on one address, as on the live site: neither may touch the other's saved progress."""
+    c = await b.new_context()
+    pair = [EDITIONS["agent-lexicon"], EDITIONS["middle-earth"]]
+    a_ids, m_ids = ([slug(n) for n in parse(p.read_text(encoding="utf-8"))[0]] for p in pair)
+    a_url, m_url = (p.as_uri() for p in pair)
+    async def visit(url, *ids):
+        pg = await c.new_page(); await pg.goto(url + (f"#{ids[0]}" if ids else "")); await pg.wait_for_timeout(1200)
+        for i in ids[1:]:
+            await pg.evaluate(f"location.hash='{i}'"); await pg.wait_for_timeout(50)
+        seen = (await pg.inner_text("#seen")).split("/")[0].strip(); await pg.close(); return int(seen)
+    pg = await c.new_page(); await pg.goto(a_url)  # what v0.5 and earlier left behind, both editions in one list
+    await pg.evaluate("l=>{localStorage.clear();localStorage.setItem('lex.seen',JSON.stringify(l))}", a_ids[:2] + m_ids[:3]); await pg.close()
+    got = [await visit(a_url), await visit(m_url)]
+    check("progress: what was saved before is carried over to each edition", got == [2, 3], str(got))
+    got = [await visit(a_url, a_ids[5]), await visit(m_url, m_ids[6], m_ids[7]), await visit(a_url), await visit(m_url)]
+    check("progress: reading in one edition leaves the other alone", got[2:] == [3, 5], str(got))
+    await c.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -259,6 +278,7 @@ async def main():
             html = path.read_text(encoding="utf-8")
             names, ids = data_checks(ed, html)
             await page_checks(b, ed, path, names, ids, book_checks(ed, html) if ed == "wandlight" else None)
+        await progress_checks(b)
         await b.close()
     print(f"\n{count - fails}/{count} checks passed")
     print("ALL GOOD" if not fails else "SOMETHING FAILED")

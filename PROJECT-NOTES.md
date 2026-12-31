@@ -70,12 +70,11 @@ Shubham: "Should we add a Harry Potter Flavor to it too, something as rich as th
 - **Three words** in the search: lumos, nox and alohomora.
 - **Name:** "Wandlight" is ours. "Harry Potter Lexicon" is a well-known fan site, so the name stays clear of it.
 - **Originality:** own words throughout; no lines from the books or films, no film art, crests, logos or lettering. Fonts are Sorts Mill Goudy, Alegreya and Alegreya SC, all under the Open Font License.
-- **Progress is saved under `wand.`**, not the `lex.` the other two share (see Found, not fixed).
+- **Progress is saved under `wand.`**, apart from the other two. Building this showed that they shared one name and erased each other's progress on the live site; that's fixed in v0.6.
 - **Facts** checked against the Harry Potter Wiki, Wikipedia, MuggleNet and book-versus-film lists where there was doubt. The books win over the films.
 - The other two editions are untouched.
 - **Tested** outside a browser (jsdom with a real 2D canvas and a hand-driven clock), at 1400×860 and 390×844: 24/24 for the new parts (all 84 entries at every shelf setting, with a check that no later title is named early), and the v0.6 behaviour checks: 25/25, 28/28 for the swipe, 47/47 for the menu, reduced motion included.
-- **Not tested:** any real browser or phone. So the buttons, shelf, panel and landing-page card have not been seen on a screen, nor has `tests/run_tests.py` been run (116 checks expected).
-- **Found, not fixed:** on the live site, Agent Lexicon and Middle-earth save progress under the same name and wipe each other's.
+- **Not tested:** any real browser or phone. So the buttons, shelf, panel and landing-page card have not been seen on a screen, nor has `tests/run_tests.py` been run (118 checks expected).
 
 ### v0.6: alive threads (2026-12-31)
 Shubham recorded the reference on his computer. His verdict: our own design is ahead in many ways, but certain things there "just feel so much more alive & smoother". Frame by frame, the difference was that nothing over there snaps: every change fades or glides, and the lines react when the view turns. Ours switched hover, labels, dimming and colours in a single frame, started flights at full speed and drew stiff lines. What changed (both editions):
@@ -88,11 +87,11 @@ Shubham recorded the reference on his computer. His verdict: our own design is a
 - **A menu** (Shubham: "do we have the right click like thing that Matt has?", "Add it"). Right click, press and hold on a phone, or M. On an entry: open it, copy its link, copy its text. On empty space: search and the paper colours, each as a swatch. The entry's threads come out and the graph waits while the menu is up. Holding is cancelled by moving 8 px, a second finger or letting go early; holding text in the panel still selects it. If copying is blocked, the menu shows the text to copy by hand (before, it said "copied" even when it wasn't).
 - **Paper colour** fades across the page and the graph together (0.7 s).
 - The drift eases back about a second after you let go (it was a dead stop for three seconds, then a sudden start), and slows under the pointer.
-- **Fixed:** opening a shared link drew half the title over the entry; label outlines had small spikes; the compass on phones reset to the computer's distance; a right click opened the entry under it.
+- **Fixed:** opening a shared link drew half the title over the entry; label outlines had small spikes; the compass on phones reset to the computer's distance; a right click opened the entry under it; **on the live site the two editions erased each other's reading progress, trail and paper colour**, because both saved under the same names on the same address. Each now has its own, and what people already had is carried over.
 - Kept on purpose: tones by depth, labels that don't collide, tooltip, legend, trail, phone framing and the closest zoom from v0.5.
 - Nothing is copied from the reference: no code, text or look.
-- **Tested:** both editions' own scripts run outside a browser (jsdom with a real 2D canvas and a hand-driven clock) at 1400×860 and 390×844: a port of the suite's behaviour checks plus the new ones, 24/24 and 26/26, reduced motion included, plus 44/44 and 47/47 for the menu, 28/28 per edition for the swipe (short, long, quick, interrupted, begun on the X, on the text). Shubham tried the Middle-earth preview on his Android phone before the swipe was added and liked how it feels. Drawing work per frame in that setup, on the median: lower than v0.5 in 14 of 16 measurements; Agent Lexicon at computer size is slightly higher in flight (0.86 ms against 0.78) and while dragging (0.65 against 0.63).
-- **Not tested:** the menu in a real browser or on a phone, the last sheet fix on a real phone, real frame rate, and `tests/run_tests.py` itself (73 checks expected). Safari.
+- **Tested:** both editions' own scripts run outside a browser (jsdom with a real 2D canvas and a hand-driven clock) at 1400×860 and 390×844: a port of the suite's behaviour checks plus the new ones, 24/24 and 26/26, reduced motion included, plus 44/44 and 47/47 for the menu, 11/11 for saved progress across both editions (the same steps fail on v0.5), 28/28 per edition for the swipe (short, long, quick, interrupted, begun on the X, on the text). Shubham tried the Middle-earth preview on his Android phone before the swipe was added and liked how it feels. Drawing work per frame in that setup, on the median: lower than v0.5 in 14 of 16 measurements; Agent Lexicon at computer size is slightly higher in flight (0.86 ms against 0.78) and while dragging (0.65 against 0.63).
+- **Not tested:** the menu in a real browser or on a phone, the last sheet fix on a real phone, real frame rate, and `tests/run_tests.py` itself (75 checks expected). Safari.
 - **Found, not fixed:** pinch still zooms to the screen centre.
 
 ### v0.5: phone feel (2026-12-09)

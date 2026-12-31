@@ -345,9 +345,13 @@ const $=s=>document.querySelector(s);
 const root=document.documentElement,body=document.body;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mob=()=>innerWidth<=720;
-const store={get(k,d){try{const v=localStorage.getItem('lex.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lex.'+k,JSON.stringify(v))}catch(e){}}};
+/* Each edition saves under its own name: they share one address on the live site. Up to v0.5 both used 'lex.' and wiped
+   each other's progress, so what's there is still read (never written) until this edition has saved something of its own. */
+const KEY='ariadne.middle-earth.';
+const store={get(k,d){try{const v=localStorage.getItem(KEY+k)??localStorage.getItem('lex.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}};
 const visited=new Set(store.get('seen',[]).map(id=>byId[id]?byId[id].i:-1).filter(i=>i>=0));
 let trail=store.get('trail',[]).filter(id=>byId[id]);
+if(visited.size)store.set('seen',[...visited].map(i=>T[i].id));if(trail.length)store.set('trail',trail);
 let sel=null,hov=null,chipHov=null,hoverCat=null,catF=null,q='',fset=null,act=-1;
 const BASE=780,SHF=.58,TOPM=64;
 const baseD=()=>mob()?560:BASE,MIND=300;
