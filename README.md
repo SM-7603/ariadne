@@ -31,7 +31,7 @@ Each edition is one self-contained `index.html` with no build step and no depend
 - **Track progress**: a dot in a sphere marks an entry you've read. Your count shows at the top right, and you can reset it from About. Progress stays in your browser.
 - **Share** an entry with its link (`#environment`, `#the-one-ring`), or copy it as markdown.
 - **Sound** (off by default) and **paper colours**: grey, rose and night for Agent Lexicon; Red Book, Shire, Rivendell and Mordor for Middle-earth.
-- Works on phones: the entry becomes a bottom sheet.
+- Works on phones: the entry becomes a bottom sheet. Swipe its top strip down to put it away.
 
 ## Run it
 

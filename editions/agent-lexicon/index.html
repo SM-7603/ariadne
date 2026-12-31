@@ -25,7 +25,7 @@
 :root[data-pal=rose]{--bg:#efe0da;--ink:#1f1514;color-scheme:light}
 :root{--mute:color-mix(in srgb,var(--ink) 52%,var(--bg));--faint:color-mix(in srgb,var(--ink) 28%,var(--bg));--line:color-mix(in srgb,var(--ink) 13%,var(--bg));--soft:color-mix(in srgb,var(--ink) 4%,var(--bg))}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .mono{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
@@ -154,7 +154,11 @@ a.tl:hover{text-decoration-color:var(--ink)}
 .pf small{display:block;color:var(--mute)}.pf span{font-size:13px;font-weight:500}
 @media (max-width:720px){
  #panel{top:auto;left:0;width:100%;height:58svh;transition:transform .6s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(102%);box-shadow:0 -12px 40px rgba(0,0,0,.08)}
- #panel::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+ #panel::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--faint);z-index:3;pointer-events:none;transition:transform .2s,background-color .2s}
+ #panel.held::before{transform:scaleX(1.3);background:var(--mute)}
+ /* the header strip stays put while you read, and doubles as the handle: hold it and swipe down to put the entry away */
+ .ph{position:sticky;top:0;z-index:2;margin:-22px -20px 0;padding:22px 20px 14px;border-bottom:0;border-radius:16px 16px 0 0;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+ .ph::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:var(--line)}
  .pin{padding:22px 20px 28px}.ct h2{margin-top:22px}.pf button{padding:12px 16px;gap:10px}
 }
 </style>
@@ -394,7 +398,7 @@ function frame(now){
   /* the threads' own sense of direction trails the camera on a loose spring, so they bow when you turn and settle after */
   if(RM){lagY=cam.yaw;lagP=pitch}
   else for(let n=0;n<2;n++){const h=dt/2;lagVY+=((cam.yaw-lagY)*74-lagVY*7.4)*h;lagVP+=((pitch-lagP)*74-lagVP*7.4)*h;lagY+=lagVY*h;lagP+=lagVP*h;lagY=clamp(lagY,cam.yaw-.5,cam.yaw+.5);lagP=clamp(lagP,pitch-.4,pitch+.4)}
-  const open=body.classList.contains('open'),pwG=open&&!mob()?psz.w:0,shG=open&&mob()?psz.h:0;
+  const open=body.classList.contains('open'),pwG=open&&!mob()?psz.w:0,shG=open&&mob()?Math.max(0,psz.h-pull):0;
   if(RM){side.pw=pwG;side.sh=shG}else{spring(side,'pw',pwG,8,dt);spring(side,'sh',shG,8,dt)}
   const vw=W-side.pw,vh=H-side.sh,sk=mob()?clamp(side.sh/150,0,1):0,tm=sk*TOPM;CX=vw/2;CY=tm+(vh-tm)/2+(mob()?14*(1-sk):0);
   K=Math.max(.42,Math.min(vw,vh)/700);
@@ -503,7 +507,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 const WP=T.map(()=>({x:0,y:0,z:0,u:0})),ORG={x:0,y:0,z:0},orbC={orb:0},LT=new Float32Array(NT),LB=new Uint8Array(NT),LW=[];
-let tx=0,ty=0,famA=0,fsetS=null;
+let tx=0,ty=0,famA=0,fsetS=null,pull=0;   /* pull: how far down the phone sheet is held */
 /* label width per pixel of type size, measured once the fonts are in */
 function measure(s){ctx.font='400 20px "JetBrains Mono",ui-monospace,monospace';if('letterSpacing'in ctx)ctx.letterSpacing='0px';return ctx.measureText(s).width/20+s.length*.07}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{LW.length=0});
@@ -569,9 +573,11 @@ function turnPage(was,dir){
   g.style.setProperty('--sx',-dir*26+'px');
   const a=old.getBoundingClientRect(),b=panel.getBoundingClientRect();c.style.cssText=`position:absolute;top:${a.top-b.top}px;left:${a.left-b.left}px;width:${a.width}px`;
   g.style.bottom=b.bottom-pin.getBoundingClientRect().bottom+'px';
+  if(mob())g.style.clipPath=`inset(${Math.max(0,pin.querySelector('.ph').getBoundingClientRect().bottom-b.top)}px 0 0 0)`;
   g.append(c);panel.append(g);ghost=g;setTimeout(()=>{g.remove();if(ghost===g)ghost=null},220)}
 
 function select(i,dir){
+  letGo();
   if(i===sel){goal.tx=P3[i].x;goal.ty=P3[i].y;goal.tz=P3[i].z;closeSearchList();return}
   const t=T[i],was=sel;turnPage(was,dir||(PJ[i].x<CX?-1:1));sel=i;hov=null;
   goal.tx=P3[i].x;goal.ty=P3[i].y;goal.tz=P3[i].z;goal.dist=fitD(i);body.classList.remove('tall');
@@ -590,8 +596,27 @@ function fitD(i){if(!mob())return 450;const p=P3[i],ds=[...nb[i]].map(j=>Math.hy
   const R=Math.max(70,Math.min(innerWidth/2-28,vh/2-14)),K=Math.max(.42,Math.min(innerWidth,innerHeight-sh)/700);
   return Math.max(260,Math.min(900,760*K*r/R))}
 pin.addEventListener('scroll',()=>{if(mob()&&pin.scrollTop>24)body.classList.add('tall')},{passive:true});
-function close(fromHash){if(sel==null)return;sel=null;body.classList.remove('open','tall');panel.setAttribute('aria-hidden','true');refocus();
+function close(fromHash){letGo();if(sel==null)return;sel=null;body.classList.remove('open','tall');panel.setAttribute('aria-hidden','true');refocus();
   if(!fromHash&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}tone(294,.12,.025,'triangle')}
+/* ---------- phone sheet: swipe down on the header strip to put it away ---------- */
+let grab=null,swiped=-1e9;
+function letGo(){if(!grab&&!pull)return;grab=null;pull=0;panel.classList.remove('held');panel.style.transform=panel.style.transition=''}
+panel.addEventListener('pointerdown',e=>{if(grab||!mob()||sel==null||e.button>0||!e.target.closest('.ph'))return;grab={id:e.pointerId,y:e.clientY,ly:e.clientY,lt:performance.now(),v:0,on:false}});
+panel.addEventListener('pointermove',e=>{const g=grab;if(!g||e.pointerId!==g.id)return;
+  const n=performance.now(),dt=Math.max(4,n-g.lt);g.v=g.v*.5+(e.clientY-g.ly)/dt*.5;g.ly=e.clientY;g.lt=n;
+  if(!g.on){if(e.clientY-g.y<6)return;g.on=true;g.y+=6;try{panel.setPointerCapture(g.id)}catch(x){}panel.classList.add('held');panel.style.transition='none'}
+  pull=Math.max(0,e.clientY-g.y);panel.style.transform=`translateY(${pull}px)`});
+const drop=e=>{const g=grab;if(!g||e.pointerId!==g.id)return;if(!g.on){grab=null;return}
+  swiped=performance.now();const v=e.type==='pointercancel'||swiped-g.lt>90?0:g.v,h=psz.h,far=pull;
+  if(e.type==='pointercancel'||v<-.15||!(far>Math.min(150,h*.28)||v>.45&&far>14)){letGo();return}
+  /* keep the finger's speed on the way out */
+  const ms=clamp(3.4*(h-far)/Math.max(v,.5),200,420);close();panel.style.transition=['transform','height'].map(p=>`${p} ${ms|0}ms cubic-bezier(.2,.7,.3,1)`).join();
+  setTimeout(()=>{if(!grab)panel.style.transition=''},ms+40)};
+panel.addEventListener('pointerup',drop);panel.addEventListener('pointercancel',drop);
+panel.addEventListener('click',e=>{if(performance.now()-swiped<250){e.stopPropagation();e.preventDefault()}},true);
+/* keep the page around us (pull to refresh, an app's own swipe) out of it */
+panel.addEventListener('touchmove',e=>{if(grab&&e.cancelable)e.preventDefault()},{passive:false});
+
 function refocus(){if(sel!=null)return;camW=5;if(fset&&fset.size){let x=0,y=0,z=0;fset.forEach(i=>{x+=P3[i].x;y+=P3[i].y;z+=P3[i].z});const n=fset.size;x/=n;y/=n;z/=n;let r=0;fset.forEach(i=>r=Math.max(r,Math.hypot(P3[i].x-x,P3[i].y-y,P3[i].z-z)));goal.tx=x;goal.ty=y;goal.tz=z;goal.dist=Math.max(380,Math.min(baseD(),260+r*1.9))}else{goal.tx=goal.ty=goal.tz=0;goal.dist=baseD()}}
 function random(){const pool=T.filter(t=>!visited.has(t.i)&&t.i!==sel);const list=pool.length?pool:T.filter(t=>t.i!==sel);select(list[Math.floor(Math.random()*list.length)].i)}
 addEventListener('hashchange',()=>{const t=byId[location.hash.slice(1)];if(t){if(sel!==t.i)select(t.i)}else close(true)});

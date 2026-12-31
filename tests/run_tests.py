@@ -141,6 +141,18 @@ async def page_checks(b, ed, path, names, ids):
             await touch("touchMove", 60 + k * 20); await m.wait_for_timeout(16)
         if hold: await m.wait_for_timeout(200)
         await touch("touchEnd", 0); a = await rot(); await m.wait_for_timeout(700); return abs(await rot() - a)
+    async def pull(dist):  # hold the sheet's header strip and swipe down
+        await m.evaluate(f"location.hash='{ids[2]}'"); await m.wait_for_timeout(900)
+        y = await m.evaluate("document.getElementById('panel').getBoundingClientRect().top") + 20
+        at = lambda k: [{"x": 150, "y": y + dist * k / 10}]
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": at(0)})
+        for k in range(1, 11):
+            await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": at(k)}); await m.wait_for_timeout(16)
+        await m.wait_for_timeout(200)
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); await m.wait_for_timeout(700)
+        return await m.evaluate("[document.body.classList.contains('open'), document.getElementById('panel').style.transform, location.hash]")
+    check(f"{ed}: a short pull on the sheet eases back", (await pull(50))[:2] == [True, ""])
+    check(f"{ed}: swiping the sheet down puts it away", await pull(260) == [False, "", ""])
     if ed == "middle-earth":  # the compass needle shows the camera's turn
         flung = await swipe(False); await m.wait_for_timeout(1200); held = await swipe(True)
         check(f"{ed}: a flick keeps turning; holding still before lifting doesn't", flung > 8 and held < 1, f"flick {flung:.1f}, held {held:.1f}")
