@@ -47,4 +47,10 @@ How Ariadne came together, in pictures. All screenshots show the real pages with
 |---|---|
 | ![](15-alive-threads-before-after.jpg) | **Alive threads, v0.6.** Shubham recorded the reference on his computer: our design was ahead, but the other site felt more alive and smoother. Left: before, the same turn with stiff straight threads and solid grey neighbours in the way. Right: after, threads bow behind the turn with light running along them, and unrelated spheres turn to glass. Drawn by the page's own code outside a browser, with fallback fonts and without the reading panel. |
 
-Add later screenshots here as `16-…`.
+## Stage 7: Wandlight Lexicon (v0.7)
+
+| Picture | What it shows |
+|---|---|
+| ![](16-wandlight-castle.jpg) | **A castle that wakes up as you read, v0.7.** Shubham was re-reading the first book in new snow and asked for a Harry Potter edition as rich as the Middle-earth one. Left: Midnight Castle, one lit window per entry read. Middle: the word lumos, sending light down every thread over First Snow. Right: a phone with only the first book on the shelf. Drawn by the page's own code outside a browser, without the buttons, legend and shelf. |
+
+Add later screenshots here as `17-…`.

@@ -8,6 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 EDITIONS = {
     "agent-lexicon": ROOT / "editions/agent-lexicon/index.html",
     "middle-earth": ROOT / "editions/middle-earth/index.html",
+    "wandlight": ROOT / "editions/wandlight/index.html",
 }
 fails = 0
 count = 0
@@ -31,7 +32,7 @@ def parse(html):
     links = []
     for r in rows:
         cols = re.findall(r'"((?:[^"\\]|\\.)*)"', r[2])
-        links.append((cols[-1].split(), re.findall(r"\[\[([a-z0-9-]+)", r[2])))
+        links.append(([x.split("@")[0] for x in cols[-1].split()], re.findall(r"\[\[([a-z0-9-]+)", r[2])))
     return names, links
 
 def data_checks(ed, html):
@@ -51,7 +52,62 @@ def data_checks(ed, html):
     check(f"{ed}: has a claude:search meta", 'name="claude:search"' in html)
     return names, ids
 
-async def page_checks(b, ed, path, names, ids):
+def book_checks(ed, html):
+    """Wandlight only: every entry carries a book, and nothing points ahead of the book it is shown in."""
+    raw = html[html.index("const RAW=["):html.index("/* ---------- build graph")]
+    rows = re.findall(r'^\["((?:[^"\\]|\\.)*)",\d,(\d),(.*)\],?$', raw, re.M)
+    book = {slug(n): int(b) for n, b, _ in rows}
+    early = []
+    for n, b, rest in rows:
+        short, full, notes, *others = re.findall(r'"((?:[^"\\]|\\.)*)"', rest)
+        early += [f"{n} > {x}" for x in re.findall(r"\[\[([a-z0-9-]+)", full) if book.get(x, 9) > int(b)]
+        last = int(b)
+        for note in filter(None, notes.split(" | ")):
+            at = int(note[0])
+            if not (note[1:3] == ": " and last < at <= 7): early.append(f"{n}: note order {note[:12]}")
+            last = at
+            early += [f"{n} ({at}) > {x}" for x in re.findall(r"\[\[([a-z0-9-]+)", note) if book.get(x, 9) > at]
+        if any("[[" in o for o in [short] + others[:3]): early.append(f"{n}: a [[link]] outside the text")
+    ok = len(book) == len(rows) and set(book.values()) == set(range(1, 8))
+    check(f"{ed}: every entry has a book, and nothing links ahead of it", ok and not early, "; ".join(early[:5]))
+    return book
+
+async def shelf_checks(pg, ed, book, names, ids):
+    shown = "+document.getElementById('sT').textContent"
+    lit = "document.querySelectorAll('#sky .w.on').length"
+    pal = "document.documentElement.dataset.pal"
+    is_open = "document.body.classList.contains('open')"
+    await pg.keyboard.press("Escape"); await pg.evaluate("document.activeElement.blur()")
+    bad = []
+    for n in range(1, 8):
+        await pg.keyboard.press(str(n)); await pg.wait_for_timeout(30)
+        want = [i for i in ids if book[i] <= n]
+        if await pg.evaluate(shown) != len(want): bad.append(f"count at {n}")
+        for i in want[::3]:
+            await pg.evaluate(f"location.hash='{i}'"); await pg.wait_for_timeout(12)
+            ahead = await pg.evaluate("[...document.querySelectorAll('#pin [data-id]')].map(e=>e.dataset.id)")
+            bad += [f"{n}: {i} > {x}" for x in ahead if book[x] > n]
+    check(f"{ed}: each shelf setting shows its own books and no later ones", not bad, "; ".join(bad[:5]))
+    await pg.keyboard.press("1"); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(60)
+    late = next(i for i in ids if book[i] == 7)
+    await pg.evaluate(f"location.hash='{late}'"); await pg.wait_for_timeout(60)
+    refused = not await pg.evaluate(is_open) and "book 7" in await pg.inner_text("#toast")
+    check(f"{ed}: a link to a later entry says which book it waits in", refused)
+    n = int((await pg.inner_text("#seen")).split("/")[0])
+    check(f"{ed}: one castle window is lit per entry read", n > 0 and await pg.evaluate(lit) == n, str(n))
+    async def say(word):
+        await pg.keyboard.press("/"); await pg.keyboard.type(word); await pg.wait_for_timeout(200)
+    await pg.keyboard.press("7"); await say("lumos")
+    light = await pg.evaluate(pal) == "snow" and await pg.inner_text("#pt") == "Lumos"
+    await say("nox")
+    check(f"{ed}: lumos brings light, nox takes it away", light and await pg.evaluate(pal) == "midnight" and not await pg.evaluate(is_open))
+    await say("alohomora")
+    check(f"{ed}: alohomora opens the locked door", await pg.inner_text("#pt") == "Fluffy")
+    await pg.keyboard.press("Escape")
+    box = await pg.evaluate("(()=>{const a=document.getElementById('shelf').getBoundingClientRect(),b=document.getElementById('leg').getBoundingClientRect();return a.height>40&&a.top>=b.bottom-1&&a.bottom<=innerHeight})()")
+    check(f"{ed}: the shelf sits clear of the legend", box)
+
+async def page_checks(b, ed, path, names, ids, book=None):
     pg = await b.new_page(viewport={"width": 1400, "height": 860})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -110,6 +166,8 @@ async def page_checks(b, ed, path, names, ids):
         for _ in range(3):
             await pg.click("#palB"); await pg.wait_for_timeout(60)
         check(f"{ed}: palette cycles to Mordor", (await pg.evaluate("document.documentElement.dataset.pal")) == "mordor")
+    if ed == "wandlight":
+        await shelf_checks(pg, ed, book, names, ids)
     # the menu: right click on empty space, then on the open entry with the keyboard
     menu_on = "document.getElementById('menu').classList.contains('on')"
     await pg.mouse.click(1380, 430, button="right"); await pg.wait_for_timeout(250)
@@ -188,7 +246,7 @@ async def page_checks(b, ed, path, names, ids):
     gone = not await m.evaluate("document.getElementById('menu').classList.contains('on')")
     check(f"{ed}: press and hold opens the menu, a tap elsewhere closes it", kept and gone)
     check(f"{ed}: moving the finger cancels the hold", not await hold(30, 700))
-    if ed == "middle-earth":  # the compass needle shows the camera's turn
+    if ed != "agent-lexicon":  # the compass needle, or the weathervane, shows the camera's turn
         flung = await swipe(False); await m.wait_for_timeout(1200); held = await swipe(True)
         check(f"{ed}: a flick keeps turning; holding still before lifting doesn't", flung > 8 and held < 1, f"flick {flung:.1f}, held {held:.1f}")
     check(f"{ed}: no script errors (phone)", not merrs, "; ".join(merrs))
@@ -200,7 +258,7 @@ async def main():
         for ed, path in EDITIONS.items():
             html = path.read_text(encoding="utf-8")
             names, ids = data_checks(ed, html)
-            await page_checks(b, ed, path, names, ids)
+            await page_checks(b, ed, path, names, ids, book_checks(ed, html) if ed == "wandlight" else None)
         await b.close()
     print(f"\n{count - fails}/{count} checks passed")
     print("ALL GOOD" if not fails else "SOMETHING FAILED")

@@ -1,6 +1,6 @@
 # Project notes
 
-Last updated: 2026-12-31 (v0.6, alive threads)
+Last updated: 2026-12-31 (v0.7, Wandlight Lexicon)
 
 ## Facts
 
@@ -40,6 +40,16 @@ const RAW = [
 - In `full` and `more`, `[[id]]` links with the entry's display name and `[[id:text]]` links with custom text. Links are made two-way automatically.
 - `more` may be `""` (then there is no Read more).
 
+Wandlight rows have two differences:
+
+```js
+[name, familyIndex, book, short, full, "4: later note | 7: later note", question, answer, mind, "id id@7 id"]
+```
+
+- `book` (1 to 7) is where the entry first matters. Everything but the later notes must hold for a reader who has just finished that book.
+- Each later note opens with the book it belongs to and shows once the reader has got that far. Notes go in book order.
+- A link shows from the later of its two entries' books. `id@7` holds it back further, and a link inside a later note waits for that note.
+
 ## Later ideas
 
 - Split into `engine.js` and `editions/*/data.js`, with a tiny build that inlines them. That would make new editions a data-only change.
@@ -50,6 +60,22 @@ const RAW = [
 - Real touch testing on a tablet and in Safari.
 
 ## Change log
+
+### v0.7: Wandlight Lexicon (2026-12-31)
+Shubham: "Should we add a Harry Potter Flavor to it too, something as rich as the lotr one? With the new snow, I've started re-reading it." On the first book again, and has read them all before.
+- **84 entries, 463 threads**, over all seven books: 10 students, 13 grown-ups, 11 from the Dark, 14 places, 19 spells and objects, 17 creatures and turning points. Each has a short line, a "From the library" text, dated later notes, an exchange overheard on a moving staircase (invented), and a "Mind the trick step" note, often on where the films differ.
+- **The shelf.** Seven spines at the bottom left; tap one, or press 1 to 7, and the graph, search, counts, links and later paragraphs stop at that book. New entries come out along the thread of an entry already there. It starts with all seven books out, because Shubham knows the story.
+- **A castle that lights a window for every entry read.** It replaces a plain "discovered" count. The great hall is always lit, so it's never quite dark. The castle is generic, drawn in code, and copies no film or book artwork.
+- **Look:** Midnight Castle (the start, whatever the device's setting), First Snow, Common Room and Forbidden Forest. Snow swings round as you turn; the Common Room has sparks; candles hang in two of the four. Threads glow. Three spheres are special: the Stone is a red gem, Lumos a point of light, and the Invisibility Cloak is hardly there until you look at it.
+- **Three words** in the search: lumos, nox and alohomora.
+- **Name:** "Wandlight" is ours. "Harry Potter Lexicon" is a well-known fan site, so the name stays clear of it.
+- **Originality:** own words throughout; no lines from the books or films, no film art, crests, logos or lettering. Fonts are Sorts Mill Goudy, Alegreya and Alegreya SC, all under the Open Font License.
+- **Progress is saved under `wand.`**, not the `lex.` the other two share (see Found, not fixed).
+- **Facts** checked against the Harry Potter Wiki, Wikipedia, MuggleNet and book-versus-film lists where there was doubt. The books win over the films.
+- The other two editions are untouched.
+- **Tested** outside a browser (jsdom with a real 2D canvas and a hand-driven clock), at 1400×860 and 390×844: 24/24 for the new parts (all 84 entries at every shelf setting, with a check that no later title is named early), and the v0.6 behaviour checks: 25/25, 28/28 for the swipe, 47/47 for the menu, reduced motion included.
+- **Not tested:** any real browser or phone. So the buttons, shelf, panel and landing-page card have not been seen on a screen, nor has `tests/run_tests.py` been run (116 checks expected).
+- **Found, not fixed:** on the live site, Agent Lexicon and Middle-earth save progress under the same name and wipe each other's.
 
 ### v0.6: alive threads (2026-12-31)
 Shubham recorded the reference on his computer. His verdict: our own design is ahead in many ways, but certain things there "just feel so much more alive & smoother". Frame by frame, the difference was that nothing over there snaps: every change fades or glides, and the lines react when the view turns. Ours switched hover, labels, dimming and colours in a single frame, started flights at full speed and drew stiff lines. What changed (both editions):
