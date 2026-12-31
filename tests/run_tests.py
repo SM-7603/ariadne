@@ -110,6 +110,18 @@ async def page_checks(b, ed, path, names, ids):
         for _ in range(3):
             await pg.click("#palB"); await pg.wait_for_timeout(60)
         check(f"{ed}: palette cycles to Mordor", (await pg.evaluate("document.documentElement.dataset.pal")) == "mordor")
+    # the menu: right click on empty space, then on the open entry with the keyboard
+    menu_on = "document.getElementById('menu').classList.contains('on')"
+    await pg.mouse.click(1380, 430, button="right"); await pg.wait_for_timeout(250)
+    box = await pg.evaluate("(()=>{const b=document.getElementById('menu').getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight})()")
+    check(f"{ed}: right click offers search and colours, inside the screen", await pg.evaluate(menu_on) and box and await pg.locator("#menu [data-pal-to]").count() >= 3)
+    await pg.keyboard.press("Escape")
+    check(f"{ed}: Escape closes the menu", not await pg.evaluate(menu_on))
+    await pg.evaluate(f"location.hash='{ids[0]}'"); await pg.wait_for_timeout(300)
+    await pg.keyboard.press("m"); await pg.keyboard.press("ArrowDown")
+    act = await pg.evaluate("document.activeElement.dataset.act")
+    check(f"{ed}: the menu works by keyboard and leaves the entry alone", act == "link" and (await pg.inner_text("#pt")) == names[0], str(act))
+    await pg.keyboard.press("Escape"); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(100)
     ink = "getComputedStyle(document.documentElement).getPropertyValue('--bg')"
     before = await pg.evaluate(ink)
     await pg.click("#palB"); await pg.wait_for_timeout(250); half = await pg.evaluate(ink)
@@ -166,6 +178,16 @@ async def page_checks(b, ed, path, names, ids):
     short_ok = (await pull(50))[:2] == [True, ""] and await m.evaluate(solid)
     check(f"{ed}: a short pull on the sheet eases back", short_ok)
     check(f"{ed}: swiping the sheet down puts it away", await pull(260) == [False, "", ""] and all(held))
+    async def hold(move, ms):
+        await touch("touchStart", 60)
+        if move: await touch("touchMove", 60 + move)
+        await m.wait_for_timeout(ms); on = await m.evaluate("document.getElementById('menu').classList.contains('on')")
+        await touch("touchEnd", 0); await m.wait_for_timeout(60); return on
+    kept = await hold(0, 700) and await m.evaluate("document.getElementById('menu').classList.contains('on')")
+    await hold(0, 60)  # a tap elsewhere puts it away
+    gone = not await m.evaluate("document.getElementById('menu').classList.contains('on')")
+    check(f"{ed}: press and hold opens the menu, a tap elsewhere closes it", kept and gone)
+    check(f"{ed}: moving the finger cancels the hold", not await hold(30, 700))
     if ed == "middle-earth":  # the compass needle shows the camera's turn
         flung = await swipe(False); await m.wait_for_timeout(1200); held = await swipe(True)
         check(f"{ed}: a flick keeps turning; holding still before lifting doesn't", flung > 8 and held < 1, f"flick {flung:.1f}, held {held:.1f}")

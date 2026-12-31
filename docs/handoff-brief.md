@@ -8,7 +8,7 @@ Attach `SM-7603/ariadne`, read this file, check for any open PRs, then do what "
 
 - Two editions work: `editions/agent-lexicon/` and `editions/middle-earth/`. Both are also published as private Claude artifacts (slugs in PROJECT-NOTES).
 - v0.1 to v0.5 are merged into `main`. v0.6 (alive threads, from Shubham's computer recording of the reference) is on branch `alive-threads` in its own PR.
-- `python3 tests/run_tests.py` gave 51/51 on v0.5. v0.6 adds twelve checks (63) that **have not been run yet**: no browser was available when it was built. Run the suite first.
+- `python3 tests/run_tests.py` gave 51/51 on v0.5. v0.6 adds 22 checks (73) that **have not been run yet**: no browser was available when it was built. Run the suite first.
 - The project is registered in Orca at `~/code/projects/ariadne`.
 - The repo is **public** with an MIT licence. Circe stays private; nothing from it goes here.
 - GitHub Pages is on, from `main` / root. Live at `sm-7603.github.io/ariadne`.
@@ -25,6 +25,7 @@ A 3D concept-graph glossary. Each edition is one HTML file: the content (`CATS`,
 - Motion (v0.6): `spring()` (critically damped, used for the camera, the panel offset and the small orbit), `A[]` (what each sphere shows now, always easing toward what it should show), `stars` (whose threads are out, how far they've spooled, how visible they are), `lagY` / `lagP` (the trailing view direction that makes threads bow), `unspool()` / `TREE` (the opening, breadth-first along real links).
 - `frame()`: camera, positions, projection, fireflies (Middle-earth), threads and the light on them, spheres, the selection ring, labels (decide, then fade), tooltip.
 - `grab` / `pull` / `letGo()`: the phone sheet's swipe down. The header strip (`.ph`) is the handle and stays put while the text scrolls.
+- `openMenu()` / `startHold()` / `menuByKey()`: the menu, by right click, by press and hold, by M or the menu key. `setPal()` is the one way to set a colour, `linkTo()` and `copy()` the one way to copy; `byHand()` hands the text over when copying is blocked.
 - `turnPage()`: the outgoing entry's copy (`.ghost`) and the direction the new words come from. Paper colours are registered with `@property` and animated on `:root.live`; `readCols()` follows them while `fadeTill` is ahead.
 - `select()` / `close()` / `refocus()`: camera goals, panel, hash, visited set, trail.
 - `render()`: panel HTML. `applyFilter()`: search and family filter.

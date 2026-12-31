@@ -26,6 +26,7 @@ Each edition is one self-contained `index.html` with no build step and no depend
 
 - **Orbit and zoom**: drag to turn, scroll or pinch to zoom. Threads bow as you turn and settle after. The graph drifts on its own when left alone.
 - **Hover** a sphere to light up its threads and read a one-line definition. **Click** to fly there and open the entry: short definition, full text with links to other entries, an example exchange, a "beware" note, and its connections.
+- **Right click** (or press and hold on a phone, or press **M**) for a menu: open or copy an entry, or search and change the paper colour from empty space.
 - **Search** with `/`, then move through results with the arrow keys and open one with Enter. **Filter** by family from the legend.
 - **Step** through entries with ← and →, or press **R** to jump to one you haven't read.
 - **Track progress**: a dot in a sphere marks an entry you've read. Your count shows at the top right, and you can reset it from About. Progress stays in your browser.
