@@ -41,4 +41,10 @@ How Ariadne came together, in pictures. All screenshots show the real pages with
 |---|---|
 | ![](14-phone-camera-before-after.jpg) | **Phone feel, v0.5.** Shubham recorded both sites on his Android phone. Ours had more atmosphere and features, but Matt's felt more alive to move around and kept the chosen term readable above the sheet. Left pair: the overview before and after (now you start inside the cloud). Right pair: Sauron before (a small knot at the top, faint threads) and after (framed between the header and the sheet, gold threads). Demo data, headless Chrome at 360×720. |
 
-Add later screenshots here as `15-…`.
+## Stage 6: alive threads (v0.6)
+
+| Picture | What it shows |
+|---|---|
+| ![](15-alive-threads-before-after.jpg) | **Alive threads, v0.6.** Shubham recorded the reference on his computer: our design was ahead, but the other site felt more alive and smoother. Left: before, the same turn with stiff straight threads and solid grey neighbours in the way. Right: after, threads bow behind the turn with light running along them, and unrelated spheres turn to glass. Drawn by the page's own code outside a browser, with fallback fonts and without the reading panel. |
+
+Add later screenshots here as `16-…`.

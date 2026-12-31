@@ -57,6 +57,7 @@ async def page_checks(b, ed, path, names, ids):
     pg.on("pageerror", lambda e: errs.append(str(e)))
     url = path.as_uri()
     await pg.goto(url + "#" + ids[0])
+    check(f"{ed}: a deep link skips the title", await pg.locator("#intro").count() == 0)
     await pg.wait_for_timeout(1200)
     check(f"{ed}: deep link opens the entry", (await pg.inner_text("#pt")) == names[0])
     bad = []
@@ -67,7 +68,10 @@ async def page_checks(b, ed, path, names, ids):
             bad.append(i)
     check(f"{ed}: every entry opens by hash ({len(ids)})", not bad, ", ".join(bad[:5]))
     await pg.evaluate(f"location.hash='{ids[0]}'"); await pg.wait_for_timeout(50)
-    await pg.keyboard.press("ArrowRight"); await pg.wait_for_timeout(50)
+    await pg.keyboard.press("ArrowRight")
+    leaving = await pg.locator("#panel .ghost").count()
+    await pg.wait_for_timeout(350)
+    check(f"{ed}: the old entry steps aside, then is cleared away", leaving == 1 and await pg.locator("#panel .ghost").count() == 0)
     check(f"{ed}: right arrow goes to the next entry", (await pg.inner_text("#pt")) == names[1])
     await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(50)
     check(f"{ed}: left arrow goes back", (await pg.inner_text("#pt")) == names[0])
@@ -106,6 +110,23 @@ async def page_checks(b, ed, path, names, ids):
         for _ in range(3):
             await pg.click("#palB"); await pg.wait_for_timeout(60)
         check(f"{ed}: palette cycles to Mordor", (await pg.evaluate("document.documentElement.dataset.pal")) == "mordor")
+    # the menu: right click on empty space, then on the open entry with the keyboard
+    menu_on = "document.getElementById('menu').classList.contains('on')"
+    await pg.mouse.click(1380, 430, button="right"); await pg.wait_for_timeout(250)
+    box = await pg.evaluate("(()=>{const b=document.getElementById('menu').getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight})()")
+    check(f"{ed}: right click offers search and colours, inside the screen", await pg.evaluate(menu_on) and box and await pg.locator("#menu [data-pal-to]").count() >= 3)
+    await pg.keyboard.press("Escape")
+    check(f"{ed}: Escape closes the menu", not await pg.evaluate(menu_on))
+    await pg.evaluate(f"location.hash='{ids[0]}'"); await pg.wait_for_timeout(300)
+    await pg.keyboard.press("m"); await pg.keyboard.press("ArrowDown")
+    act = await pg.evaluate("document.activeElement.dataset.act")
+    check(f"{ed}: the menu works by keyboard and leaves the entry alone", act == "link" and (await pg.inner_text("#pt")) == names[0], str(act))
+    await pg.keyboard.press("Escape"); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(100)
+    ink = "getComputedStyle(document.documentElement).getPropertyValue('--bg')"
+    before = await pg.evaluate(ink)
+    await pg.click("#palB"); await pg.wait_for_timeout(250); half = await pg.evaluate(ink)
+    await pg.wait_for_timeout(900); after = await pg.evaluate(ink)
+    check(f"{ed}: paper colour fades instead of snapping", len({before, half, after}) == 3, f"{before} > {half} > {after}")
     check(f"{ed}: no script errors (desktop)", not errs, "; ".join(errs))
     await pg.close()
     m = await b.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
@@ -132,11 +153,65 @@ async def page_checks(b, ed, path, names, ids):
             await touch("touchMove", 60 + k * 20); await m.wait_for_timeout(16)
         if hold: await m.wait_for_timeout(200)
         await touch("touchEnd", 0); a = await rot(); await m.wait_for_timeout(700); return abs(await rot() - a)
+    # every point of the strip at the top of the sheet must be the strip itself, with the text passing underneath
+    solid = """()=>{const p=document.getElementById('panel').getBoundingClientRect(),h=document.querySelector('.ph').getBoundingClientRect();
+      if(h.top-p.top>1.5)return false;for(let y=p.top+3;y<h.bottom-1;y+=4)for(let x=24;x<innerWidth-24;x+=12){const e=document.elementFromPoint(x,y);if(!e||!e.closest('.ph'))return false}return true}"""
+    gaps = []
+    for e in (ids[2], ids[0]):
+        await m.evaluate(f"location.hash='{e}'"); await m.wait_for_timeout(1300)
+        for top in (0, 10, 40, 90, 160, 300, 9999):
+            await m.evaluate(f"document.getElementById('pin').scrollTop={top}"); await m.wait_for_timeout(500 if top == 40 else 60)
+            if not await m.evaluate(solid): gaps.append(top)
+    check(f"{ed}: no text shows behind the bar at any scroll position", not gaps, str(gaps))
+    async def pull(dist):  # hold the sheet's header strip and swipe down
+        await m.evaluate(f"location.hash='{ids[2]}'"); await m.wait_for_timeout(900)
+        y = await m.evaluate("document.getElementById('panel').getBoundingClientRect().top") + 20
+        at = lambda k: [{"x": 150, "y": y + dist * k / 10}]
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": at(0)})
+        for k in range(1, 11):
+            await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": at(k)}); await m.wait_for_timeout(16)
+        held.append(await m.evaluate(solid))
+        await m.wait_for_timeout(200)
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); await m.wait_for_timeout(700)
+        return await m.evaluate("[document.body.classList.contains('open'), document.getElementById('panel').style.transform, location.hash]")
+    held = []
+    short_ok = (await pull(50))[:2] == [True, ""] and await m.evaluate(solid)
+    check(f"{ed}: a short pull on the sheet eases back", short_ok)
+    check(f"{ed}: swiping the sheet down puts it away", await pull(260) == [False, "", ""] and all(held))
+    async def hold(move, ms):
+        await touch("touchStart", 60)
+        if move: await touch("touchMove", 60 + move)
+        await m.wait_for_timeout(ms); on = await m.evaluate("document.getElementById('menu').classList.contains('on')")
+        await touch("touchEnd", 0); await m.wait_for_timeout(60); return on
+    kept = await hold(0, 700) and await m.evaluate("document.getElementById('menu').classList.contains('on')")
+    await hold(0, 60)  # a tap elsewhere puts it away
+    gone = not await m.evaluate("document.getElementById('menu').classList.contains('on')")
+    check(f"{ed}: press and hold opens the menu, a tap elsewhere closes it", kept and gone)
+    check(f"{ed}: moving the finger cancels the hold", not await hold(30, 700))
     if ed == "middle-earth":  # the compass needle shows the camera's turn
         flung = await swipe(False); await m.wait_for_timeout(1200); held = await swipe(True)
         check(f"{ed}: a flick keeps turning; holding still before lifting doesn't", flung > 8 and held < 1, f"flick {flung:.1f}, held {held:.1f}")
     check(f"{ed}: no script errors (phone)", not merrs, "; ".join(merrs))
     await m.close()
+
+async def progress_checks(b):
+    """Both editions on one address, as on the live site: neither may touch the other's saved progress."""
+    c = await b.new_context()
+    pair = [EDITIONS["agent-lexicon"], EDITIONS["middle-earth"]]
+    a_ids, m_ids = ([slug(n) for n in parse(p.read_text(encoding="utf-8"))[0]] for p in pair)
+    a_url, m_url = (p.as_uri() for p in pair)
+    async def visit(url, *ids):
+        pg = await c.new_page(); await pg.goto(url + (f"#{ids[0]}" if ids else "")); await pg.wait_for_timeout(1200)
+        for i in ids[1:]:
+            await pg.evaluate(f"location.hash='{i}'"); await pg.wait_for_timeout(50)
+        seen = (await pg.inner_text("#seen")).split("/")[0].strip(); await pg.close(); return int(seen)
+    pg = await c.new_page(); await pg.goto(a_url)  # what v0.5 and earlier left behind, both editions in one list
+    await pg.evaluate("l=>{localStorage.clear();localStorage.setItem('lex.seen',JSON.stringify(l))}", a_ids[:2] + m_ids[:3]); await pg.close()
+    got = [await visit(a_url), await visit(m_url)]
+    check("progress: what was saved before is carried over to each edition", got == [2, 3], str(got))
+    got = [await visit(a_url, a_ids[5]), await visit(m_url, m_ids[6], m_ids[7]), await visit(a_url), await visit(m_url)]
+    check("progress: reading in one edition leaves the other alone", got[2:] == [3, 5], str(got))
+    await c.close()
 
 async def main():
     async with async_playwright() as p:
@@ -145,6 +220,7 @@ async def main():
             html = path.read_text(encoding="utf-8")
             names, ids = data_checks(ed, html)
             await page_checks(b, ed, path, names, ids)
+        await progress_checks(b)
         await b.close()
     print(f"\n{count - fails}/{count} checks passed")
     print("ALL GOOD" if not fails else "SOMETHING FAILED")
